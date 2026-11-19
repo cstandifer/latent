@@ -41,6 +41,9 @@ _(Drafted from the Project Record. Caitlin to confirm or rewrite.)_
 - [ ] **No new features after Dec 8.**
 - [ ] **Dec 15: submit**
 
+## After Dec 15: wrap-up
+- [ ] Back up the full-size renders and progress sheets (`Assets/01`–`04`, `10`, ~400 MB; local-only and not on GitHub) to Creative Cloud or Google Drive. Destination to be chosen then. (Caitlin asked Nov 18 to do this once the project is done.)
+
 ## Scope risk (orchestrator)
 Caitlin chose to build both 03 and 04, with exploded views, alongside the full site. To protect Dec 15:
 - Each model gets a hard timebox (above). If one runs over, the orchestrator flags it that day; it doesn't wait.
