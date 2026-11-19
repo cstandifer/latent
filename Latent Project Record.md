@@ -472,6 +472,9 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 4. **Choice:** Model 02's ISO dial becomes 100 / 200 / 400, keeping "automatic exposure with no battery". Rejected keeping ISO 800 and dropping the no-battery claim.
 5. **Choice:** add a 1/4"-20 tripod socket to Model 01, under the lens axis. This makes section 3.4 true. Rejected correcting the record instead.
 
+6. **Follow-up (Nov 19):** the reviewer flagged the lever's direction. The camera expert checked the Canon A-1 and Nikon FM2 manuals (research/cameras/model-01.md section 7): real levers park tucked along the back with a stand-off, and the thumb pushes them rearward and around to the end.
+   **Outcome:** Model 01's lever now rests at a 20° stand-off pointing toward the middle and sweeps 140° through the back to the near end. Before, it parked pointing out and ended near the front. Caitlin asked for this check.
+
 ### 11.3 Model changes (`Assets/09 Source code/Latent cameras (master).html`, branch `model/01-02-realism-fixes`)
 - **Model 01:**
   - The door is 48 mm tall over the cartridge end and steps down around the eyepiece and flash-ready light. The latch is re-centred.

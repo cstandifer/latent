@@ -784,8 +784,9 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
 
 {
   // film advance lever, pivoting around the shutter button. Its gloss black hub rings the button's collar,
-  // so the lever still reads as its own part; the arm parks pointing in along the back edge and swings out
-  // around the end of the camera when the thumb pushes the tip.
+  // so the lever still reads as its own part. As on real lever-wind cameras (research/cameras/model-01.md,
+  // section 7), the arm parks along the back edge pointing in toward the middle, and the thumb swings it
+  // back and out around the near end of the camera.
   const adv = new THREE.Group();
   // one solid piece: a round hub that wraps the button and flows into the arm
   // a narrower pedestal lifts the lever off the body, leaving a shadow gap under it
@@ -799,13 +800,15 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
   arm.rotateX(-Math.PI / 2); arm.translate(0, 0.4, 0); arm = crease(arm);
   const armMesh = mesh(arm, M.bodyDS); armMesh.position.y = 0.8; adv.add(armMesh);
   const tip = mesh(latheY([[2.6, 0], [2.6, 0.9], [2.2, 1.3], [0, 1.3]], 40), M.blackGloss); tip.position.set(Ln, 2.4, 0); adv.add(tip);
-  // at rest the arm points to the outer end of the camera, angled a little back toward the thumb;
-  // the stroke sweeps it about 140 degrees around the end toward the front (direction and rest pose still to be confirmed against real cameras)
-  // (K1000 160, OM-1 150, Canon Demi about 145: research/cameras/model-01.md). The lever rides 0.8 mm above
-  // the top on its pedestal, so it clears the body through the whole stroke without a stand-off.
-  adv.rotation.y = Math.PI - 0.26;
+  // Rest and swing, from research/cameras/model-01.md section 7 (Canon A-1, Nikon FM2, Pentax P5 manuals):
+  // home (0 degrees) points the arm along the back edge toward the middle of the camera. At rest the lever sits
+  // at a 20 degree stand-off, tip angled back toward the thumb (K1000 10, OM-1 30, Canon Demi "extra 20"), so a
+  // thumb can get behind it. The stroke turns it a further 140 degrees (K1000 160, OM-1 150, Demi about 145):
+  // through straight back at mid-stroke, out to the near end at full stroke. The tip stays in the back half
+  // (z < -1) the whole way and stops about 9 mm inside the end. The lever rides 0.8 mm above the top on its pedestal.
+  adv.rotation.y = THREE.MathUtils.degToRad(20);
   part('Advance lever', adv, [-29, H, -1], { spec: 'One stroke per photo, about 140 degrees, pivots around the shutter button' });
-  // "Wind on": swing the lever out around the end of the camera and let it spring back
+  // "Wind on": swing the lever back past the thumb and out to the near end, then let it spring back to the stand-off
   const REST = adv.rotation.y, OUT = REST + THREE.MathUtils.degToRad(140), windBtn = root.querySelector('[data-wind]');
   let winding = false;
   windBtn.addEventListener('click', () => {
