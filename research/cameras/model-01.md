@@ -129,3 +129,51 @@ What should *not* change: the 22 mm f/9.5 two-element lens, 1 m to infinity, AAA
 - Canon Camera Museum, Canon Demi: https://global.canon/en/c-museum/product/film44.html
 - Wikipedia, Olympus Pen F: https://en.wikipedia.org/wiki/Olympus_Pen_F
 - Energizer EN92 (AAA) datasheet: https://assets.rs-online.com/v1698850122/Datasheets/986ebeff6fd09018d9db3bc53ec9ec3a.pdf
+
+## 7. Lever rest and swing (added Nov 19, 2026, follow-up on branch `model/01-02-realism-fixes`)
+
+**Question.** The model has a 140° stroke (`master.html` lines ~786–830). At rest the arm points out toward the camera's near end, angled slightly back. The stroke swings it forward around the end, so the tip finishes forward and inward near the front face. Is that how real lever-wind cameras move?
+
+**Answer: no.** The stroke direction is reversed and the rest pose is mirrored. The model's current *rest* pose is roughly where a real lever *finishes* its stroke.
+
+### What the sources say
+| Camera | Source text | What it establishes | Label |
+|---|---|---|---|
+| Canon A-1 | "lightly push the film advance lever **away from the camera body** to its 30 stand-off position… Push it **all the way to the right** in a single, short 120 throw" (A-1 manual p. 22; the degree signs are lost in the page text) | At rest the lever lies against the body. The stand-off moves the tip away from the body (rearward, toward the thumb). The stroke then carries the tip to the photographer's right, toward the near end. | verified |
+| Nikon FM2 | "pulled out to the standoff position… wind the lever **to the right** all the way until it stops… It automatically returns to the standoff position the moment you take your thumb off it" (FM2 manual p. 16) | Same motion: stand-off, then swing to the right, then spring back to stand-off | verified |
+| Pentax P5 | "stand-off position for faster film advance… After completing a series of pictures, the lever should be **pushed in to the original position**" (P5 manual p. 13) | The home position is pushed in against the body. The stand-off is a few degrees out from it. | verified |
+| Pentax K1000 | "160° throw and 10° play" (K1000 manual, Pacific Rim PDF 00027) | Stroke size, plus a 10° stand-off ("play") | verified |
+| Olympus OM-1 (M-1) | "Winding angle 150°", "Play angle 30°" (M-1 brochure) | Stroke size, plus a 30° stand-off | verified |
+| Canon Demi (half-frame) | Top lever, "145 single or partial strokes with extra 20 stroke" (Canon Camera Museum) | A half-frame lever uses a full-size stroke, with about 20° extra that is likely a stand-off or pre-travel. Units are read as degrees. | verified (unit reading is mine) |
+| Olympus Pen F / FT | Double-stroke / single-stroke (Wikipedia) | It confirms the levers exist. No text found on rest pose or direction. | verified (existence only) |
+
+Reasoning from those sources:
+- "To the right", from the photographer's position behind the camera, is the model's **−x** (toward the near end, the grip and strap end).
+- If the stroke ends pointing to the right, the rest pose must point the other way: **inward, toward the camera's middle**, lying along the top near the back edge.
+- "Away from the body" for the stand-off means the tip moves **rearward**. So the swing passes through the rear (over the back edge, toward the thumb), not the front.
+- This is consistent with the original design note at lines 786–788 ("parks pointing in along the back edge and swings out around the end"). The later edit at lines 802–806 reversed it.
+- **Not text-verified:** the exact plan-view path on the K1000 and OM-1. No manual text describes the arc, and the diagrams have no readable text layer. The direction above comes from the Canon and Nikon instructions plus the fact that every lever has a stand-off away from the body. Confirm against the nomenclature figure in the K1000 PDF if this goes in front of a reviewer.
+
+### Who is right
+- **Reviewer ("it should swing behind the body"): right on direction.** The tip travels rearward, toward and over the back edge, then out to the near end. One caveat for this model: the pivot is at z = −1, about mid-depth, and the arm is 15 mm. The tip therefore only reaches about z = −16 at mid-stroke, and with its 2.6 mm knob it overhangs the back face (z = −17) by about 1.6 mm (calc). So it swings *to* the back edge rather than far behind the body. On SLRs, with the pivot near the back and a longer arm, it projects well behind.
+- **Coordinator, rest pose: right.** The rest pose should tuck along the back pointing toward the middle, not outward.
+- **Coordinator, stroke direction: wrong.** The thumb does not push the lever forward and around. On every lever camera checked, the tip starts toward the middle, moves back toward the thumb, and finishes pointing out toward the near end. Nothing in the sources has the tip finishing forward or inward near the front face.
+
+### Recommended values (code convention: arm direction = (cos θ, −sin θ) in x/z, +z = front, pivot at x = −29)
+| Setting | Value | Resulting tip position (calc, 15 mm arm) |
+|---|---|---|
+| Fully tucked "home" (reference only) | θ = 0, pointing +x along the back edge toward the middle | (−14, −1) |
+| **REST (with stand-off)** | `REST = THREE.MathUtils.degToRad(20)`, a 20° stand-off from home (within K1000 10° to OM-1 30°; matches the Demi's "extra 20") | about (−14.9, −6.1): pointing inward, angled slightly back toward the thumb. It clears the frame counter (counter edge at x ≈ −2.4). |
+| **Stroke direction** | Increasing θ, the same sign as now. It passes θ = 90° (pointing straight back) at mid-stroke. | mid-stroke about (−29, −16) |
+| **OUT** | `OUT = REST + THREE.MathUtils.degToRad(140)`, so θ = 160°. Keep about 140°; no source argues against it (A-1 120°, Demi about 145°, OM-1 150°, K1000 160°). | about (−43.1, −6.1): pointing out toward the near end, slightly rearward, about 12 mm in from the end (x = −55) |
+| Stand-off needed? | **Yes, show it.** Every reference has one (10–30°). It is what lets a thumb get behind the tip, and it signals that the lever is ready. A flat park reads as decorative. | — |
+
+In short: the only code change is the rest angle, from `Math.PI - 0.26` to `degToRad(20)`. The `+140°` sign stays, because increasing θ already sweeps through the back once the start point is inward. Also update the comments at lines 802–805 and 808 to say "parks pointing in with a 20° stand-off; swings back past the thumb and out to the end". Optional: animate rest → home (θ = 0) to show the lever pushed in when not in use, as the P5 manual describes. Owner: **3d-designer**. Check the top view: the tip should never cross z > −1 (into the front half) during the stroke.
+
+What should *not* change: the 140° stroke size, the pivot around the shutter button, and the spring-back to rest.
+
+Added sources:
+- Canon A-1 manual, p. 22: https://www.manualslib.com/manual/457582/Canon-A-1.html?page=22
+- Nikon FM2 manual, p. 16: https://www.manualslib.com/manual/111396/Nikon-Fm2.html?page=16
+- Pentax P5 manual, p. 13: https://www.manualslib.com/manual/3374762/Pentax-P5.html?page=13
+- Nikon FM3A manual, p. 25 (stand-off and home position): https://www.manualslib.com/manual/594230/Nikon-Fm3a.html?page=25
