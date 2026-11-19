@@ -434,6 +434,10 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Date | Agent | What it supplied | What Caitlin decided or changed |
 |---|---|---|---|
 | Nov 18 | Claude (project setup) | Proposed an agent team, folder ownership, a roadmap to Dec 15, and five skills adapted from the Hello World course agent library | Chose the full roster to practice a multi-agent workflow (rejected a slimmer start); added a Hardware Engineer agent; set the deadline as Dec 15; chose to build both Models 03 and 04 over 04-only or teasers |
+| Nov 19 | film-camera-expert | Spec accuracy pass with sources | Accepted the findings; chose ISO 100–400 and the 140° lever |
+| Nov 19 | hardware-engineer | Fit and power check, labeled preview or estimate | Chose the taller door and the tripod socket |
+| Nov 19 | 3d-designer | Applied the 10 model changes; proposed the door notch | Chose the notch over an eyepiece-in-door or a taller body |
+| Nov 19 | code-reviewer | Review of the model changes | Flagged the lever swing direction for a check; Caitlin to decide |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -445,3 +449,42 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | code-reviewer | Read-only review of code and design |
 | film-camera-expert | How real film cameras work; notes in `research/cameras/` |
 | hardware-engineer | Whether the designs could physically be built; notes in `research/hardware/` |
+
+---
+
+## 11. Realism checks and fixes (Nov 18–19)
+
+### 11.1 Checks
+1. **Request:** an accuracy pass on the Model 01 and 02 specs against the K1000, OM-1N, Trip and Ektar, plus a hardware check of Model 01's film path, AAA and flash and Model 02's light cell and cartridge chamber.
+   **Outcome:** reports in `research/cameras/model-01.md`, `model-02.md` (film-camera-expert) and `research/hardware/model-01.md`, `model-02.md` (hardware-engineer). The Kodak Ektar H35 is confirmed as Model 01's reference; the two bodies are the same 110 × 62 mm size. Main problems found:
+   - Model 01's film door (39 mm) was too short for a 135 cartridge (about 45 mm).
+   - Model 02's film window sat over the take-up spool.
+   - Model 02's ISO 800 setting went beyond selenium-cell precedent.
+   - Model 01's AAA battery cleared the film path by under 1 mm.
+   - "72 exposures" is only true for 36-exposure rolls.
+   - Model 01 had no tripod socket, although section 3.4 lists one.
+
+### 11.2 Decisions
+2. **Choice:** Model 01's door made taller. Rejected keeping the 39 mm door, because film couldn't load.
+   **Choice, at 62 mm body height:** notch the door around the eyepiece. Rejected putting the eyepiece in the door, and making the body taller (that would lose the H35-matched size).
+   This supersedes the "door stops 2 mm below the eyepiece" rule in 4.3; the 2 mm gap now holds around the eyepiece notch.
+3. **Choice:** Model 01's lever stroke goes from about 70° to about 140°. Real levers swing 145–160° (K1000 160°, OM-1 150°). This corrects the reasoning in 4.4: stroke is set by gearing and feel, not by film travel. Rejected keeping 70°.
+4. **Choice:** Model 02's ISO dial becomes 100 / 200 / 400, keeping "automatic exposure with no battery". Rejected keeping ISO 800 and dropping the no-battery claim.
+5. **Choice:** add a 1/4"-20 tripod socket to Model 01, under the lens axis. This makes section 3.4 true. Rejected correcting the record instead.
+
+### 11.3 Model changes (`Assets/09 Source code/Latent cameras (master).html`, branch `model/01-02-realism-fixes`)
+- **Model 01:**
+  - The door is 48 mm tall over the cartridge end and steps down around the eyepiece and flash-ready light. The latch is re-centred.
+  - The lever stroke is 140°.
+  - A tripod bush was added.
+  - The AAA cap moved 2 mm toward the lens (x −13 → −11).
+  - The rewind release moved to the take-up side (x 10 → −22).
+  - The door lettering now reads "35mm film · half frame", and the caption reads "up to 72 photos per 36-exposure roll".
+- **Model 02:**
+  - The ISO dial is 100/200/400.
+  - The film window moved to the cartridge side (x −30 → +39).
+  - The back door now wraps the cartridge end.
+- **Not changed:** existing renders in `Assets/01`–`04` and the live artifact still show the earlier models. Re-rendering is a separate step.
+- **Still physically unvalidated:** everything in the hardware reports is a geometric preview or planning estimate. A foam-core 1:1 mockup with a real cartridge is proposed.
+
+The AI contributions for this work are logged in section 10.
