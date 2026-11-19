@@ -1,0 +1,447 @@
+# Latent: project record
+
+SVA Interaction Design MFA, UX Essentials. An e-commerce site for Latent, a fictional minimalist film camera brand, styled after Light Phone.
+Record compiled November 18, 2026. Everything in the `Assets` folder next to this file is listed in section 9.
+
+How exact each part is:
+
+| Part | Source | Precision |
+|---|---|---|
+| Figma inventory (section 6) | Read from the Figma file on Nov 18 | Exact: names, node IDs, values |
+| Artifacts (section 7) | Artifact tools | Exact: links, slugs, versions |
+| Renders chat log (section 3) | This chat | Turn by turn, every request and outcome |
+| Branding chat log (section 4) | Searches of that chat | Every major request, change and decision. Not word for word: that chat is about 165 turns and each carries thousands of lines of code |
+| Assets (section 9) | Files on disk | Exact: every file, size and dimensions |
+
+Where something couldn't be captured exactly, it says so and links to the source.
+
+---
+
+## 1. Brief and direction
+
+- **Class:** UX Essentials, SVA Interaction Design MFA.
+- **Assignment:** design an e-commerce site.
+- **Style reference:** Light Phone (the favorite). Analogue and Teenage Engineering were added as references.
+- **Product:** a fictional film camera line inspired by the Kodak Ektar, Pentax K1000, Olympus OM-1N and Olympus Trip. Three to five cameras, priced from under $100 to $500.
+- **Model 04:** $499, the top of the line. Exploded views are planned for models 03 and 04 only.
+- **Look:** retro, aimed at Gen Z. Multiple colors, 3D, plus flat pictures from several angles. Each backdrop matches the camera body.
+- **Accent:** teal (Shutter, #17807B). Brand rule: "teal means press." The one thing to press on a page is teal.
+
+### Research (Figma, Research page, text node 6:11)
+- **Direct competitors:** Leica, Sigma, Fujifilm X.
+- **Direct comparators:** Light Phone, Cowboy, Analogue, Teenage Engineering.
+
+---
+
+## 2. The two chats
+
+| Chat | What happened there | Link |
+|---|---|---|
+| **Camera company branding** | Naming, the 12 logo directions, the 05B logo, the Figma file (brand, components, sitemap, headers, footers), and the combined "Latent cameras" page with all camera detail changes after Nov 16 | https://claude.ai/chat/79072515-65c6-4e64-bc96-6d697238fffa |
+| **This chat (renders)** | 3D camera models 02 and 01, realistic rendering, AI photo tests, PNG angle sets, two new headers, and this record | the current chat |
+
+**The Latent cameras page is the source for the 3D models.** It started from the two Camera Study pages built in the renders chat and was developed further in the branding chat. Every step is listed in section 4.8. The Camera Study pages are retired and kept only for history.
+
+---
+
+## 3. Renders chat, turn by turn
+
+### 3.1 Planning the line
+1. **Request:** Mock up a film camera line, 3 to 5 cameras, under $100 to $500, with exploded views in mind. Talk through the thinking before designing. 3D.
+2. **Request:** Model 04 at $499. Multiple colors on the cheapest model, retro, Gen Z. 3D plus flat pictures from several angles, backdrop matching the body. No exploded view on the cheapest. Teal accent depends on the model.
+   **Outcome:** the line was set up, and model 02 was built first as a Three.js page.
+
+### 3.2 Model 02, from model to realism
+3. **Request:** "3D version looks great." Just the button in teal. Asked whether the back should have a more normal viewfinder, and what other standard features were missing. Asked for a version that looks like a real photograph.
+4. **Request:** Yes to the features recommended, including the battery-free light cell, and no to the ones advised against.
+   **Mid-turn:** "Did you not consider this?" The front should have a large rectangular viewfinder window and the back a small rectangular eyepiece. **Outcome:** both were added.
+5. **AI photo test (Figma Weave, Nano Banana Pro):** Weave was linked to Caitlin Standifer's team. A clean render was uploaded as the reference (`08 AI photo tests/01`) and two runs were approved at 11 credits each (`08/02`, `08/03`). They were only captured as 800 px browser screenshots, because Figma asset downloads are blocked from here.
+6. **Request:** "Let's try option 2 first", meaning push the realtime render itself rather than relying on AI photos. Then: "push the render a bit."
+7. **Request:** The metal was closer but should look more real, and the plastic part of the lens looked rendered.
+   **Outcome:**
+   - a studio environment light
+   - shadowed spot lights
+   - anisotropic brushed steel
+   - normal maps for leatherette and bead-blast
+   - a coated lens with an iridescent reflection
+8. **Request:** Glitchiness under the top accessory shoe while rotating. Some steel parts went close to white.
+   **Outcome:** the shoe geometry was fixed and the steel highlights were brought down.
+9. **Request:** The metal near the shutter button was too bright, especially in three-quarter view.
+   **Outcome:** that area was toned down.
+10. **Request:** The part behind it with the lever should match; the side of the round cap looked bright in comparison.
+    **Mid-turn:** push the lens body a bit, because the lighting looked fake.
+    **Mid-turn:** the plastic top and bottom looked fake, especially on the black body.
+    **Outcome:** the lever housing and cap were matched, then the lens barrel and the plastic top and bottom were retuned, with the Soft black body checked on its own (`02 Model 02 progress sheets/Model 02 three-quarter soft black.png`). Each pass is a numbered sheet in that folder.
+11. "Looks good. That's enough for tonight."
+
+### 3.3 Model 02 PNG angles
+12. **Request:** Show the PNG from each angle.
+    **Outcome:** six angles (three-quarter, front, top, back, side, bottom) at 2400×1800, flat and transparent. These came from the Camera Study page and are now in `10 Earlier renders (Camera Study pages)/Model 02`. The three-quarter and front were also made with a see-through viewfinder window.
+
+### 3.4 Model 01
+13. **Request:** Design model 01 with every small element a camera like this would have. No exploded view.
+    **Outcome:** a half-frame point-and-shoot (22 mm f/9.5 fixed-focus lens, built-in flash, 72 photos per roll, $79) with:
+    - a front viewfinder and flash window, and a flash switch
+    - a finger ridge and strap lug
+    - a shutter button, frame counter, rewind crank, film door with latch, eyepiece and thumb ribs
+    - a battery door and tripod socket
+14. **Request:** Could it have "the crank like 02"? Asked what the red dot is, whether the viewfinder front lens is accurate, whether there should be one neutral color, and what the white band inside the flash is. Yes to the accent button.
+    **Outcome:** each question was answered in the chat and the viewfinder front was revised. The exact answers weren't kept when this chat was compacted, so they aren't restated here.
+15. **Clarification:** She meant the little knob on the top right, the advance lever. On model 02 that's the lever behind the shutter button. "I don't want the other one."
+    **Outcome:** the rewind knob was removed and a film advance lever, pivoting behind the shutter button, was added.
+16. **Mid-turn:** "Yes, for colors let's do 6."
+    **Outcome:** Butter, Sage, Lagoon, Tomato, Lilac and Bone (Bone is the neutral). Values are in section 6.3.
+17. **Mid-turn:** The crank blends in too much and needs another color on the pivot.
+    **Outcome:** the pivot got a contrasting finish (`04 Model 01 progress sheets/Model 01 colors v4.png`).
+    Stills of this stage are in `10 Earlier renders (Camera Study pages)/Model 01`.
+
+### 3.5 Website headers (Figma)
+18. **Request:** "On the website build, can you add two more versions of the header."
+    **Choice:** Floating pill and Ink bar.
+    **Outcome:**
+    - added to the Header component set (22:557) as Style=Pill and Style=Ink bar, desktop and mobile
+    - in-use boards made: Pill on desktop 55:474, Pill on mobile 55:479, Ink bar on desktop 55:496, Ink bar on mobile 55:501
+    - Pill floats the nav in a rounded pill over the hero, built from the camera page pill controls, with the cart as a filled pill
+    - Ink bar is the Bar layout on ink, to pair with the Dark footer
+    - the Footer set was moved down 236 px to make room
+
+### 3.6 This record
+19. **Request:** A document with details of everything done so far, showing the changes with images, saved in a folder on her computer.
+    **Choice:** whole Latent project, a web page, on the Desktop.
+    **Outcome:** `Latent Project Record.html`, first version.
+20. **Request:** "Be more precise with all of this... I need every conversation and every asset documented precisely."
+    **Choice:** record plus Assets folder, set up for a Claude Project.
+    **Outcome:** this file, the HTML version, and the Assets folder.
+
+---
+
+## 4. Branding chat, by request and decision
+
+### 4.1 Name
+- **Directions considered:** Field, Latent, Still, DoF. **Latent won.** It's the name for an exposed but undeveloped image.
+- **Journal:** "Depth of Field" became the journal's name.
+- **Voice ideas:**
+  - "develop, don't pop"
+  - two-digit frame-counter numbering (01, 02...)
+  - the tagline idea "See it later."
+  - packaging ideas
+
+### 4.2 Logo, 12 directions (canvas: Latent logo explorations)
+
+| # | Direction | Typeface |
+|---|---|---|
+| 01 | Undeveloped e | Hanken Grotesk |
+| 02 | Test strip | Archivo, 125 width |
+| 03 | Contact sheet keeper | Libre Caslon italic |
+| 04 | Blind emboss | Manrope 800 |
+| 05 | Bright-line frame | Red Hat Display |
+| 06 | Negative | Schibsted Grotesk |
+| 07 | Edge print | IBM Plex Mono |
+| 08 | Half-frame pair | Archivo 75 |
+| 09 | Shutter e | Figtree |
+| 10 | Lever and button | Barlow Condensed |
+| 11 | Rangefinder patch | Work Sans |
+| 12 | Frame counter | Hanken Grotesk + IBM Plex Mono |
+
+**Round 2 (variations on 05):**
+- 05A Framelines
+- 05B Frame follows format
+- 05C The L is the corner (Barlow Condensed)
+
+**Chosen: 05B.** The mark is an empty frame:
+- landscape 3:2 for models 02 to 04
+- portrait 2:3 for the half-frame model 01
+- the lockup sets LATENT, tracked out, inside the frame
+
+A nested-frames "DoF" idea was discussed; the decision was to keep Latent. The 05B refined row shows the Lockup, the Mark, the mark On the camera, and a site artboard.
+
+### 4.3 Logo on the cameras
+- **Rule:** the empty frame goes on the body, and the name goes on the lens ring.
+- **Model 02:**
+  - The lockup was first matched to the window frames: 13 mm tall, sharing their top and bottom lines, with a 14.5 mm margin from the plate end.
+  - Later it was made **about 15% smaller**, centered on the windows' center line with an even 1 mm inset, and centered under the shutter button and lever.
+- **Model 01:**
+  - Option A: the tall frame sits directly above the finger ridge, on the center line shared by the viewfinder and flash.
+  - The flash switch was centered under the flash.
+  - The film door stops 2 mm below the eyepiece, the thumb ribs moved up beside the eyepiece, and the latch grooves moved down about 4 mm to the middle of the door.
+
+### 4.4 Model 01 top plate
+- **The question:** "Can the counter be balanced better? How does the winder work? Does the trigger get in the way?"
+- **Chosen: option 1**, the K1000 / OM-1 layout:
+  - the shutter button sits inside the lever's pivot
+  - the counter sits on the lens axis
+  - the seam moved back
+- **Lever, step by step:**
+  1. It became one gloss-black piece, with a **Wind on** animation button.
+  2. She asked whether it should be yellow, with the circle above it black, since it looked too close to the body.
+     **Outcome:** the lever turned body-colored and was lifted on a narrower pedestal, with a gloss-black collar around the button. Claude's verdict: "Yes, that reads better."
+  3. The arm was shortened from 23 mm to 15 mm. Half-frame moves the film half as far, so the Wind on stroke went from about 120° to about 70°.
+  4. **"Can the pedestal be black too."** Yes. The yellow lever now sits between two black rings.
+- **Rewind:** a **Rewind** animation button, with a turn arrow molded into the crank.
+- **Battery:** the door became a round coin-slot cap.
+
+### 4.5 Model 02 detail
+- **Bottom ("the bottom of 02 looks fake"):** rebuilt as real geometry, replacing printed circles:
+  - real openings for the tripod bush and rewind button, with countersunk bevels
+  - a steel tripod bush with a threaded bore
+- **Screws:** no visible screws on either base.
+- **Controls:** the pill controls moved to base-4 spacing.
+
+### 4.6 The combined page: Latent cameras
+- **What it is:** one page with both cameras and an 01/02 switch.
+  - Model 01 has Color (6), View (6) and the Wind on and Rewind buttons.
+  - Model 02 has Body (Light gray, Soft black) and View.
+  - Screenshots: `07 Live camera pages`.
+- **Sharing:** the page is shared publicly.
+- **Source:** exported from the page on Nov 18 (version 1794891663-724a, 2,174 lines) and saved as `Assets/09 Source code/Latent cameras (master).html`. Every final render is made from this file.
+
+### 4.7 Figma build-out
+- **Pages:** organized as Brand, Component Library, Sitemap, Research, Playground. Full inventory in section 6.
+- **Foundations:**
+  - base-4 spacing, from 4 to 160
+  - radius 4, 8 and full
+  - Grid/Desktop 1440: 12 columns, 48 margins, 24 gutters
+  - Grid/Mobile 390: 4 columns, 20 margins, 16 gutters
+- **Color proportion:** Bone 50, Paper 20, Ink 15, Stone 10, Line 5. Shutter is used only for things to press.
+- **Sitemap:** Film and Gear each have a nested Product page. Gear means straps, cases, cable release, lens caps and rechargeable AAA batteries.
+- **Headers (Nov 16):**
+  - **Transparent** sits over the hero, like Light Phone
+  - **Bar** is the traditional version with a hairline
+  - **Centered** puts the small lockup in the middle
+  - **Minimal** hides the nav behind Menu
+  - Pill and Ink bar were added Nov 18 (section 3.5)
+- **Footers:**
+  - **Columns:** the full traditional footer
+  - **Line:** one quiet row, closest to Light Phone
+  - **Dark:** ink, with the big lockup. It's the strongest brand moment.
+  - **Newsletter:** leads with the Depth of Field signup
+  - The Sign up button is teal in every version. The placeholder copy ("New journal entries and film notes, about once a month") and an Instagram link are there to change or drop.
+- **Menu overlay:** its main component (25:180) is no longer in the file. An instance remains on Playground (22:611).
+
+
+### 4.8 How the 3D models got to where they are now, step by step
+
+The **Latent cameras** page (https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n) is the source for the 3D models. Every change to it was published as a new version. The version IDs start with a timestamp, so they give the order. A version is listed where the chat shows it; "-" means the step happened between the versions on either side.
+
+**Before the combined page (renders chat, section 3)**
+
+| # | Step |
+|---|---|
+| A | Model 02 built as its own page and made realistic: studio lighting, brushed steel, leatherette, coated lens, then fixes for bright metal, the shoe glitch and fake-looking plastic (3.2) |
+| B | Model 02 PNG angles (3.3) |
+| C | Model 01 built as its own page: half-frame, every small part, rewind knob swapped for an advance lever, six colors, contrasting pivot (3.4) |
+
+**The combined page (branding chat)**
+
+| # | Version it replaced | What changed | Who asked |
+|---|---|---|---|
+| 1 | new page | Both studies combined on one page with an 01/02 switch. Model 02 loads only when you switch to it, and #01 or #02 on the link opens a camera directly. Logo added to both: model 02's lockup engraved on the front plate left of the light cell, model 01's tall frame moulded tone on tone above the finger ridge, and "LATENT 22mm 1:9.5" on 01's lens ring. The two study pages were left as they were. | Claude proposed, Caitlin: "ok" |
+| 2 | - | Model 02's lockup sized to the window frames (13 mm tall, same top and bottom lines, 14.5 mm from the plate end). Model 01: tall frame directly above the finger grip on the viewfinder and flash center line, flash switch centered under the flash, film door stopped 2 mm below the eyepiece, thumb ribs moved up beside the eyepiece, latch grooves moved down about 4 mm. | Caitlin: "02 yes better. 01 yes option 1 and proposed changes" |
+| 3 | - | Model 01 top, option 1 (K1000 / OM-1 layout): teal shutter button in the middle of the lever's pivot with a black hub, counter on the lens axis, seam moved back in front of the film door. | Caitlin asked to balance the counter and whether the shutter gets in the lever's way; chose option 1 |
+| 4 | 1794373644-8d7f | Lever made one gloss-black piece. **Wind on** button added to play the stroke. | follow-up on the lever |
+| 5 | 1794373798-0336 | Lever turned body color and lifted on a narrower pedestal, with a gloss-black collar around the button. | Caitlin: "or should it be yellow and the circle above it be black. It looks too close to the camera body" |
+| 6 | - | Lever arm shortened from 23 to 15 mm; Wind on stroke cut from about 120° to about 70°, since half-frame advances half as far. | Caitlin flagged the arm length |
+| 7 | 1794374000-bb23 | Pedestal under the lever made gloss black: the yellow lever now sits between two black rings. | Caitlin: "can the pedestal be black too" |
+| 8 | - | Model 02 bottom rebuilt as real geometry: real openings for the tripod socket and rewind button, countersunk edges, a steel tripod bush with a threaded bore, four cross-head plate screws, and the engraving "LATENT 02 / 35mm · No. 0002417" (made-up serial). | Caitlin: "the bottom of 02 looks fake" |
+| 9 | 1794374337-a7c2 | Model 02's four bottom screws removed. | Caitlin: "do we need the screws?", then "yeah no screws" |
+| 10 | 1794374447-28b6 | Model 01's two bottom screws removed. | Caitlin: "01 gone too" |
+| 11 | - | Model 02's tripod socket thread reworked so the turns show as rings from straight below. | Caitlin: "earlier on 02 you had a screw look inside the tripod socket - that looked good" |
+| 12 | 1794374643-276e | Model 02's logo made about 15% smaller, centered on the windows' center line with an even 1 mm inset, and centered under the shutter button and lever. | Caitlin: "can the latent logo on 02 be slightly smaller" |
+| 13 | 1794375115-4057 | Model 02 locked to the frame-only logo (empty 3:2 frame, name on the lens ring, matching model 01). The Logo switch and the with-name version were removed. | Caitlin chose frame only |
+| 14 | 1794375194-a968 | Model 01's long battery hatch replaced with a small round cap with a coin slot, near the front of the base, with "AAA 1.5 V" beside it. The page was shared publicly from here on. | Caitlin asked about the battery |
+| 15 | - | Flicker on model 01's base fixed: the bottom details were lifted slightly off the surface so they stop fighting with it as the camera turns. Rewind crank kept on the bottom. | Caitlin: "bottom is fine if it's required... It has some glitchyness though when you spin it round" |
+| 16 | - | Turn arrow molded over the rewind crank's recess, and a **Rewind** button added: it turns the camera over, flips the crank out, winds twice and folds it back. | Caitlin asked for both |
+| 17 | 1794721572-b5c6 | Rewind crank animation turned the same way as the arrow. | fix after checking |
+| 18 | latest: 1794891663-724a | Controls moved to base-4 spacing to match Figma: pills padded 16 by 8 (12 by 8 on phones), pill group padding and gaps 4, label to pills 8, Wind on and Rewind buttons 20 by 12. | Caitlin: "can you fix it now so I don't forget" |
+| 19 | renders | Final renders made from the exported page (version 1794891663-724a) for `01 Model 02 final renders` and `03 Model 01 final renders`. The earlier renders moved to `10 Earlier renders`. | Caitlin: this page "should be used for the 3D models" |
+
+What stayed the same the whole way: model 01's six colors with matching backdrops, model 02's Light gray and Soft black bodies, the six views, and the studio lighting from the study pages.
+
+Not captured: the exact wording of every reply, and steps 2, 3, 6, 8, 11, 15 and 16, whose version numbers didn't show up in my searches. Their order comes from the conversation.
+
+---
+
+## 5. Camera specs as built
+
+| | Model 01 | Model 02 |
+|---|---|---|
+| Kind | Half-frame point-and-shoot | Zone-focus compact |
+| Lens | 22 mm f/9.5 fixed focus, two elements | 40 mm f/2.8, aperture f/2.8 to f/16 plus A |
+| Exposure | Fixed, built-in flash | Automatic, from a battery-free light cell |
+| Frames | 72 per roll (half-frame) | 36 (35 mm film) |
+| Price | $79 | $179 |
+| Colors | Butter, Sage, Lagoon, Tomato, Lilac, Bone | Light gray, Soft black |
+| Accent | Teal shutter button; on Lagoon (a teal body) the button is cream, #F0E9D8 | Teal shutter button |
+
+Specs are taken from each page's caption and part labels. Models 03 and 04 ($499) are not designed yet.
+
+---
+
+## 6. Figma file inventory (read from the file, Nov 18, 2026)
+
+**File:** Latent: https://www.figma.com/design/gIOOgP0GiWYZhh5O3QkCx5/Latent (fileKey gIOOgP0GiWYZhh5O3QkCx5)
+
+### 6.1 Pages and nodes
+
+| Page | Node | Contents |
+|---|---|---|
+| Brand | 0:1 | Logo 38:101, Typeface 38:98, Color 38:99, Controls and caption in use 38:100 |
+| Component Library | 1:11 | Components below, plus the Foundations section 42:429 |
+| Sitemap | 1:10 | Sitemap board 24:98 |
+| Research | 6:10 | Research text 6:11 |
+| Playground | 22:322 | Nav logo, Header, Footer, Menu overlay, in-use boards |
+
+### 6.2 Components
+
+| Component | Node | Variants / properties | Description in Figma |
+|---|---|---|---|
+| Pill | 9:362 | State = Default, Selected. Label (text), Swatch (boolean) | One option in a pill group. Selected is ink with paper text. Turn Swatch on for color options and recolor the dot. |
+| Pill group | 12:149 | none | A row of pills where one is selected. Hide or duplicate pills to change the count. |
+| Control | 12:177 | Label (text) | A labeled pill group, as used under the camera for Color, Body and View. |
+| Product caption | 12:221 | Number, Kind, Spec, Price (text) | Model number, kind, one-line spec and price, as shown top left on a camera page. |
+| Lockup | 3:25 | Color = Ink, Bone | Smallest size 108 px wide; below that use the Frame mark alone. |
+| Frame mark | 3:18 | Format = Landscape, Portrait × Color = Ink, Bone | Landscape (3:2) for models 02 to 04, portrait (2:3) for model 01. Keep it empty. |
+| Nav logo | 22:547 | Type = Mark 22:548, Mark and name 22:550, Lockup 22:554 | Small logos sized for the header. |
+| Header | 22:557 | Style × Viewport, Cart (text). Transparent D 22:558 / M 22:566 · Bar D 22:571 / M 22:581 · Centered D 22:586 / M 22:595 · Minimal D 22:601 / M 22:606 · Pill D 55:410 / M 55:421 · Ink bar D 55:429 / M 55:442 | Site header in six styles. |
+| Footer | 28:405 | Style × Viewport. Columns D 28:200 / M 28:238 · Line D 28:274 / M 28:285 · Dark D 28:295 / M 28:331 · Newsletter D 28:365 / M 28:385 | The Sign up button is teal because it is the one thing to press. |
+
+**In-use boards on Playground:**
+- **Headers:**
+  - Transparent: desktop instance 22:333, mobile 22:334
+  - Bar: desktop instance 22:347, mobile 22:348
+  - Centered: desktop 22:357, mobile 22:362
+  - Minimal: desktop 22:371, mobile 22:376
+  - Pill: desktop 55:474, mobile 55:479
+  - Ink bar: desktop 55:496, mobile 55:501
+- **Footers:**
+  - Columns: desktop 28:412, mobile 28:459
+  - Line: desktop 28:508, mobile 28:528
+  - Dark: desktop 28:551, mobile 28:596
+  - Newsletter: desktop 28:643, mobile 28:672
+
+### 6.3 Variables
+
+**Color**
+
+| Variable | Value |
+|---|---|
+| neutral/bone | #ECEAE5 |
+| neutral/paper | #F5F4F0 |
+| neutral/ink | #1C1C1A |
+| neutral/stone | #7A7872 |
+| neutral/line | #D2CFC8 |
+| accent/shutter | #17807B |
+| interface-helpers/panel | #FFFFFF at 62% |
+| interface-helpers/muted | #1C1C1A at 66% |
+| interface-helpers/line | #1C1C1A at 16% |
+
+**Model 01 colorway** (one mode per color)
+
+| Mode | body | backdrop |
+|---|---|---|
+| Butter | #E8D384 | #EAD78D |
+| Sage | #A4B596 | #A9B99C |
+| Lagoon | #4A9D96 | #52A39C |
+| Tomato | #D2543E | #D65B45 |
+| Lilac | #B4A5D6 | #B9ABD9 |
+| Bone | #E9E4D8 | #E8E3D7 |
+
+**Spacing**
+- **Scale:** space/4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160 (each equals its number in px).
+- **Radius:** radius/4 = 4, radius/8 = 8, radius/full = 999.
+- **Aliases:**
+  - pill/radius → radius/full
+  - pill/padding-x → space/16
+  - pill/padding-y → space/8
+  - pill/gap → space/8
+  - pill-group/padding → space/4
+  - pill-group/gap → space/4
+  - control/gap → space/8
+
+**Type**
+- family = Hanken Grotesk
+- size/display = 44
+- size/wordmark = 36
+- size/body = 14
+- size/button = 13
+- size/label = 12
+
+### 6.4 Text styles (all Hanken Grotesk)
+
+| Style | Weight | Size | Line height | Tracking |
+|---|---|---|---|---|
+| Display/Model number | Medium | 44 | 100% | −2% |
+| Wordmark/Lockup | Medium | 36 | 100% | 22% |
+| Wordmark/Nav | Medium | 14 | 100% | 22% |
+| Body/Regular | Regular | 14 | 140% | 0 |
+| Body/Strong | Medium | 14 | 140% | 0 |
+| UI/Button | Medium | 13 | 140% | 0 |
+| UI/Hint | Regular | 13 | 140% | 0 |
+| UI/Label | Regular | 12 | 140% | 0 |
+
+### 6.5 Grid styles
+- **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
+- **Grid/Mobile 390:** 4 columns, gutter 16, margin 20.
+
+There are no paint or effect styles; color lives in the variables.
+
+---
+
+## 7. Artifacts
+
+| Artifact | Link | Live version (Nov 18) | Notes |
+|---|---|---|---|
+| Latent cameras | https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n | 1794891663-724a | **The source for the 3D models.** Both cameras. Shared publicly. Source: `Assets/09 Source code/Latent cameras (master).html` |
+| Model 02 Camera Study | https://claude.ai/artifact/EErxtuTQ2UFuDvCdwYd6uo | 1794320295-edee | Retired. Source: `Assets/09 Source code/Retired Camera Study pages/Model 02` |
+| Model 01 Camera Study | https://claude.ai/artifact/RikijHG8i4knXBEdqenUfU | 1794320418-0cbf | Retired. Source: `Assets/09 Source code/Retired Camera Study pages/Model 01` |
+| Latent logo explorations | https://claude.ai/artifact/Hc9ptcxihPmo6odzNa1nMJ | 1794375248-0803 | Design canvas: the 12 directions, 05A to C, 05B refined, the camera artboard. Source not captured; overview screenshot only. |
+
+---
+
+## 8. Open items
+- **Models 03 and 04:** not designed yet. Model 04 is $499. Exploded views are planned for both.
+- **Logo canvas:** the small camera drawing on it may still show an older lever position. The branding chat noted it would be updated once the top was settled.
+- **Placeholder copy:** the footer copy and Instagram link are placeholders.
+- **Menu overlay:** the main component is gone. Rebuild it or detach the remaining instance.
+- **Header choice:** six header styles are still open.
+- **Footer choice:** four footer styles are still open.
+
+---
+
+## 9. Assets folder
+
+Every file is listed in `Assets/CATALOG.md`, with dimensions and size. Summary:
+
+| Folder | What's in it |
+|---|---|
+| 01 Model 02 final renders | From the Latent cameras page: Light gray and Soft black in three-quarter, plus Light gray front, top, back, side and bottom. 2400×1800, flat and transparent. |
+| 02 Model 02 progress sheets | Every comparison sheet from the realism passes, in order (angles v1 to v9, three-quarter v1 to v7, soft black, accent comparison) |
+| 03 Model 01 final renders | From the Latent cameras page: all six colors in three-quarter, plus Butter front, top, back, side and bottom. 2400×1800, flat and transparent. |
+| 04 Model 01 progress sheets | Color sheets v1 to v4 and angle sheets v1 to v3 |
+| 05 Logo | Lockup and Frame mark (landscape and portrait), ink and bone. SVG straight from Figma, plus PNG. |
+| 06 Figma boards | Brand sections, Foundations, Sitemap, header set before and after, every header in use, footer set |
+| 07 Live camera pages | Screenshots of the Latent cameras page and the logo canvas (the canvas overview is low resolution) |
+| 08 AI photo tests | The reference render and both Weave results (800 px browser captures) |
+| 09 Source code | `Latent cameras (master).html` (the model source), the script that renders from it, the Figma variables as JSON, and the retired Camera Study pages with their parts and earlier versions |
+| 10 Earlier renders (Camera Study pages) | The renders made from the retired Camera Study pages, before the later changes: Model 02's six angles plus see-through-viewfinder versions, and Model 01 in six colors and five angles |
+
+---
+
+## 10. AI Use
+
+Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The agents and their rules are in `CLAUDE.md` and `claude-setup/` (or `.claude/` once moved).
+
+| Date | Agent | What it supplied | What Caitlin decided or changed |
+|---|---|---|---|
+| Nov 18 | Claude (project setup) | Proposed an agent team, folder ownership, a roadmap to Dec 15, and five skills adapted from the Hello World course agent library | Chose the full roster to practice a multi-agent workflow (rejected a slimmer start); added a Hardware Engineer agent; set the deadline as Dec 15; chose to build both Models 03 and 04 over 04-only or teasers |
+
+### 10.1 The agent team
+| Agent | Domain |
+|---|---|
+| orchestrator | Keeps the work on `ROADMAP.md` and the Dec 15 deadline |
+| 3d-designer | The camera models in `Latent cameras (master).html` and their renders |
+| brand-ux-designer | Figma file, logo, components, headers, footers, pages |
+| code-builder | The e-commerce site in `site/` |
+| code-reviewer | Read-only review of code and design |
+| film-camera-expert | How real film cameras work; notes in `research/cameras/` |
+| hardware-engineer | Whether the designs could physically be built; notes in `research/hardware/` |

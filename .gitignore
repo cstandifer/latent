@@ -1,0 +1,12 @@
+# Full-size renders and progress sheets stay on Caitlin's Mac (Desktop/Latent).
+# They are 2400x1800+ PNGs (~400 MB total); the site uses compressed web versions in site/.
+Assets/01 Model 02 final renders/
+Assets/02 Model 02 progress sheets/
+Assets/03 Model 01 final renders/
+Assets/04 Model 01 progress sheets/
+Assets/10 Earlier renders (Camera Study pages)/
+
+.DS_Store
+node_modules/
+.env
+.env.*

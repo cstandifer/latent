@@ -1,0 +1,38 @@
+<canvas id="stage" aria-label="3D model of camera 01. Drag to rotate."></canvas>
+
+<div class="caption">
+  <h1>01</h1>
+  <p class="kind">Half-frame point-and-shoot</p>
+  <p class="spec">22mm f/9.5 fixed-focus lens, built-in flash, 72 photos per roll</p>
+  <p class="price">$79</p>
+</div>
+
+<p class="hint">Drag to rotate. Scroll or pinch to zoom.</p>
+
+<div class="loading" id="loading">Loading the model</div>
+
+<div class="rail">
+  <div class="group">
+    <span class="label" id="lbl-color">Color</span>
+    <div class="seg" role="group" aria-labelledby="lbl-color" data-key="color">
+      <button id="color-butter" type="button" data-value="butter" aria-pressed="true"><span class="dot" style="background:#e8d384"></span>Butter</button>
+      <button id="color-sage" type="button" data-value="sage" aria-pressed="false"><span class="dot" style="background:#a4b596"></span>Sage</button>
+      <button id="color-lagoon" type="button" data-value="lagoon" aria-pressed="false"><span class="dot" style="background:#4a9d96"></span>Lagoon</button>
+      <button id="color-tomato" type="button" data-value="tomato" aria-pressed="false"><span class="dot" style="background:#d2543e"></span>Tomato</button>
+      <button id="color-lilac" type="button" data-value="lilac" aria-pressed="false"><span class="dot" style="background:#b4a5d6"></span>Lilac</button>
+      <button id="color-bone" type="button" data-value="bone" aria-pressed="false"><span class="dot" style="background:#e9e4d8"></span>Bone</button>
+    </div>
+  </div>
+  <div class="group">
+    <span class="label" id="lbl-view">View</span>
+    <div class="seg" role="group" aria-labelledby="lbl-view" data-key="view">
+      <button id="view-hero" type="button" data-value="hero" aria-pressed="true">Three-quarter</button>
+      <button id="view-front" type="button" data-value="front" aria-pressed="false">Front</button>
+      <button id="view-top" type="button" data-value="top" aria-pressed="false">Top</button>
+      <button id="view-back" type="button" data-value="back" aria-pressed="false">Back</button>
+      <button id="view-side" type="button" data-value="side" aria-pressed="false">Side</button>
+      <button id="view-bottom" type="button" data-value="bottom" aria-pressed="false">Bottom</button>
+    </div>
+  </div>
+</div>
+

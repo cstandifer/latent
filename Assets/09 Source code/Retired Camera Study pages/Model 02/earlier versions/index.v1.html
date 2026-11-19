@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model 02 Camera Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: full-bleed studio stage, caption top left, one control rail along the bottom. */
+  --backdrop: #eceae5;
+  --ink: #1c1c1a;
+  --muted: #7a7872;
+  --line: #d2cfc8;
+  --panel: rgba(255, 255, 255, 0.62);
+  --accent: #17807b;
+  --font-display: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--backdrop);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#stage {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#stage:active { cursor: grabbing; }
+
+.caption {
+  position: absolute; top: 28px; left: 32px;
+  display: flex; flex-direction: column; gap: 2px;
+  pointer-events: none;
+}
+.caption h1 {
+  font-family: var(--font-display);
+  font-weight: 500; font-size: 44px; line-height: 1;
+  letter-spacing: -0.02em; margin: 0 0 8px;
+}
+.caption p { margin: 0; }
+.caption .kind { font-weight: 500; }
+.caption .spec { color: var(--muted); }
+.caption .price { margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+.hint {
+  position: absolute; top: 32px; right: 32px;
+  color: var(--muted); font-size: 13px;
+  pointer-events: none;
+}
+
+.rail {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 16px 32px 24px;
+  display: flex; flex-wrap: wrap; gap: 12px 32px;
+  align-items: flex-end;
+}
+.group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.group .label { color: var(--muted); font-size: 12px; }
+.seg {
+  display: flex; flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px; gap: 2px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.seg button {
+  font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--ink);
+  background: transparent; border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.seg button:hover { background: rgba(0, 0, 0, 0.05); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #f5f4f0; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); flex: none; }
+
+.loading {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+.loading[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .caption { top: 18px; left: 18px; }
+  .caption h1 { font-size: 34px; }
+  .hint { display: none; }
+  .rail { padding: 12px 16px 18px; gap: 10px 16px; }
+  .seg { border-radius: 20px; }
+  .seg button { padding: 6px 11px; }
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="3D model of camera 02. Drag to rotate."></canvas>
+
+<div class="caption">
+  <h1>02</h1>
+  <p class="kind">Zone-focus compact</p>
+  <p class="spec">40mm f/2.8 lens, automatic exposure, 35mm film</p>
+  <p class="price">$179</p>
+</div>
+
+<p class="hint">Drag to rotate. Scroll or pinch to zoom.</p>
+
+<div class="loading" id="loading">Loading the model</div>
+
+<div class="rail">
+  <div class="group">
+    <span class="label" id="lbl-body">Body</span>
+    <div class="seg" role="group" aria-labelledby="lbl-body" data-key="body">
+      <button id="body-light" type="button" data-value="light" aria-pressed="true"><span class="dot" style="background:#d9d6cf"></span>Light gray</button>
+      <button id="body-black" type="button" data-value="black" aria-pressed="false"><span class="dot" style="background:#242425"></span>Soft black</button>
+    </div>
+  </div>
+  <div class="group">
+    <span class="label" id="lbl-accent">Teal accent</span>
+    <div class="seg" role="group" aria-labelledby="lbl-accent" data-key="accent">
+      <button id="accent-none" type="button" data-value="none" aria-pressed="false">None</button>
+      <button id="accent-shutter" type="button" data-value="shutter" aria-pressed="true">Shutter button</button>
+      <button id="accent-mark" type="button" data-value="mark" aria-pressed="false">Brand mark</button>
+    </div>
+  </div>
+  <div class="group">
+    <span class="label" id="lbl-view">View</span>
+    <div class="seg" role="group" aria-labelledby="lbl-view" data-key="view">
+      <button id="view-hero" type="button" data-value="hero" aria-pressed="true">Three-quarter</button>
+      <button id="view-front" type="button" data-value="front" aria-pressed="false">Front</button>
+      <button id="view-top" type="button" data-value="top" aria-pressed="false">Top</button>
+      <button id="view-back" type="button" data-value="back" aria-pressed="false">Back</button>
+      <button id="view-side" type="button" data-value="side" aria-pressed="false">Side</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const FONT = '"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
+try {
+  await Promise.race([
+    document.fonts.load('500 24px "Hanken Grotesk"'),
+    new Promise(r => setTimeout(r, 1500)),
+  ]);
+} catch (e) { /* fall back to system sans */ }
+
+/* ---------- renderer ---------- */
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(18, 1, 1, 800);
+const TARGET = new THREE.Vector3(0, 3.0, 0.5);
+
+/* ---------- studio environment (softboxes in a gray room) ---------- */
+function buildStudio() {
+  const s = new THREE.Scene();
+  const flat = v => new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(v), side: THREE.DoubleSide });
+  const room = new THREE.Mesh(new THREE.BoxGeometry(60, 60, 60), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(0.22), side: THREE.BackSide }));
+  s.add(room);
+  const panel = (w, h, pos, v) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), flat(v));
+    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+  };
+  panel(24, 16, [-7, 22, -13], 3.4);   // overhead softbox, set back and left
+  panel(10, 28, [-24, 9, 14], 7.5);    // key strip, camera left
+  panel(18, 22, [24, 7, 10], 1.9);     // fill, camera right
+  panel(40, 16, [0, 9, 28], 1.15);     // broad front fill
+  panel(5, 24, [15, 10, -25], 6.0);    // rim strips behind
+  panel(5, 24, [-15, 10, -25], 4.0);
+  panel(44, 16, [0, 9, -28], 1.0);     // back fill so the rear is readable
+  panel(60, 60, [0, -10, 0], 0.7);     // pale floor bounce
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(s, 0.035).texture;
+  pm.dispose();
+  return tex;
+}
+scene.environment = buildStudio();
+scene.environmentIntensity = 1.0;
+
+/* key light cluster: several shadow lights fake one soft area light */
+const KEY_N = 6;
+for (let i = 0; i < KEY_N; i++) {
+  const a = (i / KEY_N) * Math.PI * 2;
+  const l = new THREE.DirectionalLight(0xffffff, 1.0 / KEY_N);
+  l.position.set(-14 + Math.cos(a) * 3.2, 22 + Math.sin(a) * 1.6, 22 + Math.sin(a) * 3.2);
+  l.target.position.set(0, 3, 0);
+  l.castShadow = true;
+  l.shadow.mapSize.set(1024, 1024);
+  const c = l.shadow.camera;
+  c.left = -10; c.right = 10; c.top = 10; c.bottom = -10; c.near = 5; c.far = 70;
+  l.shadow.bias = -0.0006;
+  l.shadow.normalBias = 0.03;
+  scene.add(l, l.target);
+}
+
+/* ---------- textures ---------- */
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+function pebbleHeight(size, count, rMin, rMax, seed) {
+  let s = seed;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const c = canvasOf(size, size), x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, size, size);
+  for (let i = 0; i < count; i++) {
+    const px = rnd() * size, py = rnd() * size, r = rMin + rnd() * (rMax - rMin);
+    const up = rnd() > 0.35;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const cx = px + ox, cy = py + oy;
+      if (cx < -r || cx > size + r || cy < -r || cy > size + r) continue;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, up ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)');
+      g.addColorStop(1, up ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    }
+  }
+  return c;
+}
+function normalFromHeight(src, strength) {
+  const w = src.width, h = src.height;
+  const d = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const out = canvasOf(w, h), o = out.getContext('2d'), img = o.createImageData(w, h);
+  const H = (x, y) => d[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * strength;
+    const dy = (H(x, y + 1) - H(x, y - 1)) * strength;
+    const inv = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    img.data[i] = (-dx * inv * 0.5 + 0.5) * 255;
+    img.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255;
+    img.data[i + 2] = (inv * 0.5 + 0.5) * 255;
+    img.data[i + 3] = 255;
+  }
+  o.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(out);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = MAX_ANISO;
+  return t;
+}
+const pebbleN = normalFromHeight(pebbleHeight(512, 2600, 5, 11, 7), 5.0);
+pebbleN.repeat.set(1 / 22, 1 / 22); // one tile per 22 mm
+
+function labelTexture(c) {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = MAX_ANISO;
+  return t;
+}
+const INK_LIGHT = '#d6d3cc';
+
+/* ---------- materials ---------- */
+const DS = THREE.DoubleSide;
+const M = {
+  plate: new THREE.MeshPhysicalMaterial({ color: 0xcfccc5, roughness: 0.46, metalness: 0.18 }),
+  band: new THREE.MeshPhysicalMaterial({ color: 0xb9b5ad, roughness: 0.86, metalness: 0, normalMap: pebbleN, normalScale: new THREE.Vector2(0.5, 0.5) }),
+  core: new THREE.MeshStandardMaterial({ color: 0x151413, roughness: 0.9 }),
+  black: new THREE.MeshPhysicalMaterial({ color: 0x131313, roughness: 0.4, metalness: 0.55, side: DS }),
+  blackSoft: new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.7, metalness: 0.1, side: DS }),
+  pit: new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 0.85, side: DS }),
+  steel: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.34, metalness: 1, side: DS }),
+  steelDark: new THREE.MeshPhysicalMaterial({ color: 0x8f8f8d, roughness: 0.42, metalness: 1, side: DS }),
+  button: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.34, metalness: 1, side: DS }),
+  mark: new THREE.MeshPhysicalMaterial({ color: 0xcfccc5, roughness: 0.46, metalness: 0.18, side: DS }),
+  markRing: new THREE.MeshStandardMaterial({ color: 0x9d9a93, roughness: 0.8, side: DS }),
+  glass: new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0, metalness: 0, transmission: 1, thickness: 0.3, ior: 1.5,
+    iridescence: 0.8, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140],
+    envMapIntensity: 1.25, specularIntensity: 1,
+  }),
+  glassInner: new THREE.MeshPhysicalMaterial({
+    color: 0x1a1420, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
+    iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [230, 330], envMapIntensity: 1.3,
+  }),
+  window: new THREE.MeshPhysicalMaterial({
+    color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
+    iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4,
+  }),
+  blade: new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.5, metalness: 0.7, side: DS }),
+};
+const TEAL = 0x17807b;
+
+/* ---------- geometry helpers (all dimensions in millimetres) ---------- */
+const crease = (g, deg = 32) => toCreasedNormals(g, THREE.MathUtils.degToRad(deg));
+
+function rrShape(w, d, r) {
+  const s = new THREE.Shape(), hw = w / 2, hd = d / 2;
+  s.moveTo(-hw + r, -hd);
+  s.lineTo(hw - r, -hd); s.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(hw, hd - r); s.absarc(hw - r, hd - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-hw + r, hd); s.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-hw, -hd + r); s.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5, false);
+  return cleanShape(s, 12);
+}
+function cleanShape(shape, div) {
+  const out = [];
+  for (const p of shape.getPoints(div)) if (!out.length || out[out.length - 1].distanceTo(p) > 1e-4) out.push(p);
+  if (out[0].distanceTo(out[out.length - 1]) < 1e-4) out.pop();
+  return new THREE.Shape(out);
+}
+/* upright slab: rounded-rect footprint (w x d), height h along Y, soft top and bottom edges */
+function slab(w, d, r, h, bev, seg = 12) {
+  const g = new THREE.ExtrudeGeometry(rrShape(w, d, r), {
+    depth: h - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
+    bevelOffset: -bev, bevelSegments: 5, curveSegments: seg,
+  });
+  g.rotateX(-Math.PI / 2); g.translate(0, bev, 0);
+  return crease(g);
+}
+/* flat plate facing +Z: rounded rect (w x h), thickness t */
+function plateZ(w, h, r, t, bev) {
+  const g = new THREE.ExtrudeGeometry(rrShape(w, h, r), {
+    depth: t - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
+    bevelOffset: -bev, bevelSegments: 3, curveSegments: 10,
+  });
+  g.translate(0, 0, bev);
+  return crease(g);
+}
+/* turned part around the lens axis (+Z). pts = [radius, z] going counter-clockwise */
+function latheZ(pts, seg = 96) {
+  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), seg);
+  g.rotateX(Math.PI / 2);
+  return crease(g, 35);
+}
+/* turned part around the vertical axis (+Y). pts = [radius, y] */
+function latheY(pts, seg = 72) {
+  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), seg);
+  return crease(g, 35);
+}
+/* knurled ring extruded along +Z */
+function knurlZ(R, depth, teeth, amp, bev = 0.25) {
+  const s = new THREE.Shape(), N = teeth * 8;
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * Math.PI * 2;
+    const k = 0.5 + 0.5 * Math.cos(teeth * t);
+    const r = R - amp * (1 - Math.pow(k, 0.7));
+    i === 0 ? s.moveTo(r * Math.cos(t), r * Math.sin(t)) : s.lineTo(r * Math.cos(t), r * Math.sin(t));
+  }
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: depth - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
+    bevelOffset: -bev, bevelSegments: 2, curveSegments: 1,
+  });
+  g.translate(0, 0, bev);
+  return crease(g, 50);
+}
+function sphereCap(aperture, sag) {
+  const Rs = (aperture * aperture + sag * sag) / (2 * sag);
+  const g = new THREE.SphereGeometry(Rs, 64, 20, 0, Math.PI * 2, 0, Math.asin(aperture / Rs));
+  g.rotateX(Math.PI / 2); g.translate(0, 0, -Rs + sag); // rim at z = 0, pole at z = sag
+  return g;
+}
+
+/* ---------- label helpers ---------- */
+function ringLabel(radius, z0, length, items, opts = {}) {
+  const pxmm = 18, W = 4096, Hh = Math.round(length * pxmm * 2);
+  const circ = 2 * Math.PI * radius;
+  const c = canvasOf(W, Hh), x = c.getContext('2d');
+  const sx = W / (circ * pxmm * 2); // horizontal squeeze so glyphs keep their proportions
+  x.fillStyle = opts.color || INK_LIGHT; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const it of items) {
+    const px = (0.5 + it.deg / 360) * W;
+    x.save(); x.translate(px, Hh / 2); x.scale(sx, 1);
+    if (it.tick) { x.fillRect(-it.tick * pxmm, -Hh * 0.36, it.tick * pxmm * 2, Hh * 0.72); }
+    else { x.font = `500 ${Math.round((it.size || 1.7) * pxmm * 2)}px ${FONT}`; x.fillText(it.text, 0, 2); }
+    x.restore();
+  }
+  const g = new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, length, 128, 1, true);
+  g.rotateX(Math.PI / 2); g.translate(0, 0, z0 + length / 2);
+  const m = new THREE.MeshStandardMaterial({ map: labelTexture(c), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  return new THREE.Mesh(g, m);
+}
+function arcText(x, text, cx, cy, radius, centerDeg, pxSize, tracking, inside) {
+  x.font = `500 ${pxSize}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const widths = [...text].map(ch => x.measureText(ch).width + tracking);
+  const total = widths.reduce((a, b) => a + b, 0);
+  let a = -total / 2 / radius;
+  [...text].forEach((ch, i) => {
+    const mid = a + widths[i] / 2 / radius;
+    const ang = (centerDeg * Math.PI) / 180 + (inside ? -mid : mid);
+    x.save();
+    x.translate(cx + radius * Math.sin(ang), cy - radius * Math.cos(ang));
+    x.rotate(ang + (inside ? Math.PI : 0));
+    x.fillText(ch, 0, 0);
+    x.restore();
+    a += widths[i] / radius;
+  });
+}
+function decal(c, w, h) {
+  const m = new THREE.MeshStandardMaterial({ map: labelTexture(c), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+}
+
+/* ---------- the camera, part by part ---------- */
+const cam = new THREE.Group();
+cam.scale.setScalar(0.1); // model in mm, world in cm
+scene.add(cam);
+const parts = []; // registry kept for the exploded view: name, object, explode direction, spec line
+function part(name, object, pos, info = {}) {
+  object.position.set(pos[0], pos[1], pos[2]);
+  object.traverse(o => { if (o.isMesh) { o.castShadow = info.cast !== false; o.receiveShadow = true; } });
+  object.name = name;
+  (info.parent || cam).add(object);
+  parts.push({ name, object, explode: info.explode || [0, 0, 0], spec: info.spec || '' });
+  return object;
+}
+const mesh = (g, m) => new THREE.Mesh(g, m);
+
+const W = 117, D = 33, R = 9.5;
+const Y_BOTTOM = 5, Y_MID0 = 5.4, MID_H = 46, Y_TOP0 = 51.8, TOP_H = 16;
+const Y_TOP = Y_TOP0 + TOP_H;         // 67.8, top surface
+const ZF = D / 2;                     // front face of the plates
+const LENS_Y = Y_MID0 + MID_H / 2;    // lens axis height
+
+part('Chassis', mesh(slab(W - 3, D - 3, R - 1.5, Y_TOP - 3, 0.4), M.core), [0, 1.5, 0], { spec: 'Die-cast inner frame' });
+part('Bottom plate', mesh(slab(W, D, R, Y_BOTTOM, 1.1), M.plate), [0, 0, 0], { explode: [0, -1, 0], spec: 'Aluminium, bead-blasted' });
+part('Body shell', mesh(slab(W - 0.8, D - 0.8, R - 0.4, MID_H, 0.5), M.band), [0, Y_MID0, 0], { spec: 'Textured grip wrap' });
+part('Top plate', mesh(slab(W, D, R, TOP_H, 1.2), M.plate), [0, Y_TOP0, 0], { explode: [0, 1, 0], spec: 'Aluminium, bead-blasted' });
+
+/* lens */
+const lens = new THREE.Group();
+lens.position.set(0, LENS_Y, ZF - 0.4);
+cam.add(lens);
+const L = (name, object, z, info = {}) => part(name, object, [0, 0, z], { parent: lens, explode: [0, 0, 1], ...info });
+
+L('Lens mount', mesh(latheZ([[22, 0], [22, 1.5], [21.3, 2.2], [0, 2.2]]), M.plate), 0, { spec: 'Fixed mount flange' });
+L('Aperture ring', mesh(latheZ([[20.6, 0], [20.6, 5.2], [20.2, 5.6], [0, 5.6]]), M.black), 2.2, { spec: 'f/2.8 to f/16, A for automatic' });
+L('Index ring', mesh(latheZ([[19.9, 0], [19.9, 2.4], [0, 2.4]]), M.black), 7.8, { spec: 'Fixed index' });
+L('Distance scale', mesh(latheZ([[20.3, 0], [20.3, 3.4], [0, 3.4]]), M.black), 10.2, { spec: 'Four focus zones' });
+L('Focus ring', mesh(knurlZ(21.1, 6.8, 72, 0.5), M.black), 13.6, { spec: 'Knurled, 90 degree throw' });
+L('Front barrel', mesh(latheZ([
+  [19.3, 0], [19.3, 2.7], [18.8, 3.2], [14.4, 3.2], [14.0, 2.9],
+  [13.4, 2.9], [13.4, 2.3], [12.9, 2.3], [12.9, 1.7], [12.4, 1.7], [12.4, 1.1], [11.9, 1.1], [11.9, 0.4], [0, 0.4],
+]), M.black), 20.4, { spec: '43 mm filter thread' });
+
+// optics: front element, baffles, rear group, iris
+const optics = new THREE.Group();
+lens.add(optics);
+const O = (name, object, z, info = {}) => part(name, object, [0, 0, z], { parent: lens, explode: [0, 0, 1], cast: false, ...info });
+O('Inner baffle', mesh(latheZ([
+  [0, -9], [7.2, -9], [7.2, -6.5], [8.6, -6.5], [8.6, -4.5], [9.8, -4.5], [9.8, -2.4], [10.9, -2.4], [10.9, -0.6], [11.9, -0.6], [11.9, 0.5],
+]), M.pit), 20.4, { spec: 'Ribbed, matte black' });
+O('Iris', mesh(new THREE.RingGeometry(3.4, 8.6, 6, 1), M.blade), 20.4 - 6.2, { spec: 'Six blades' });
+{
+  const rear = mesh(sphereCap(7.0, 1.2), M.glassInner);
+  O('Rear group', rear, 20.4 - 5.6, { spec: 'Coated glass' });
+  const front = mesh(sphereCap(11.9, 2.3), M.glass);
+  O('Front element', front, 20.4 + 0.45, { spec: 'Four elements in three groups, multicoated' });
+}
+
+// engraving on the rings
+lens.add(ringLabel(20.6, 2.2 + 0.8, 3.6, [
+  { text: 'A', deg: -56 }, { text: '2.8', deg: -34 }, { text: '4', deg: -17 }, { text: '5.6', deg: 0 },
+  { text: '8', deg: 17 }, { text: '11', deg: 34 }, { text: '16', deg: 52 },
+]));
+lens.add(ringLabel(19.9, 7.8 + 0.3, 1.8, [{ tick: 0.22, deg: 0 }]));
+lens.add(ringLabel(20.3, 10.2 + 0.2, 3.0, [
+  { text: '1', deg: -40, size: 1.5 }, { text: '1.5', deg: -18, size: 1.5 }, { text: '3', deg: 4, size: 1.5 }, { text: '∞', deg: 26, size: 2.0 },
+]));
+{
+  const S = 1024, c = canvasOf(S, S), x = c.getContext('2d'), k = S / 40; // 40 mm square
+  x.fillStyle = INK_LIGHT;
+  arcText(x, '40mm  1:2.8', S / 2, S / 2, 16.6 * k, 0, 1.55 * k, 0.32 * k, false);
+  arcText(x, '02', S / 2, S / 2, 16.6 * k, 180, 1.55 * k, 0.4 * k, true);
+  const d = decal(c, 40, 40);
+  d.position.set(0, 0, 20.4 + 3.2 + 0.02);
+  lens.add(d);
+}
+
+{
+  const S = 512, c = canvasOf(S, S), x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, S * 0.30, S / 2, S / 2, S * 0.5);
+  g.addColorStop(0, 'rgba(0,0,0,0.42)'); g.addColorStop(0.35, 'rgba(0,0,0,0.14)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(72, 72), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 }));
+  ao.position.set(0, LENS_Y - 1.5, (D - 0.8) / 2 + 0.03);
+  cam.add(ao);
+}
+
+/* front of the top plate: viewfinder, meter cell, brand mark */
+const FRONT_Y = Y_TOP0 + TOP_H / 2;
+{
+  const vf = new THREE.Group();
+  vf.add(mesh(latheZ([[6.2, 0], [6.2, 0.6], [5.8, 0.9], [5.1, 0.9], [4.9, 0.5], [0, 0.5]]), M.black));
+  const optic = mesh(plateZ(6.0, 4.6, 0.8, 0.12, 0.04), new THREE.MeshStandardMaterial({ color: 0x222c33, roughness: 0.3, metalness: 0.3 })); optic.position.z = 0.5; vf.add(optic);
+  const gl = mesh(new THREE.CircleGeometry(5.0, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, thickness: 0.1, ior: 1.5, iridescence: 0.6, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140], envMapIntensity: 1.3 })); gl.position.z = 0.84; vf.add(gl);
+  part('Viewfinder window', vf, [36, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Bright-line finder, 0.6x' });
+
+  const cell = new THREE.Group();
+  cell.add(mesh(latheZ([[3.0, 0], [3.0, 0.4], [2.7, 0.6], [2.2, 0.6], [2.1, 0.3], [0, 0.3]]), M.black));
+  const dome = mesh(sphereCap(2.1, 0.5), M.window); dome.position.z = 0.3; cell.add(dome);
+  part('Meter cell', cell, [22.5, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Light meter, sets exposure automatically' });
+
+  const mark = new THREE.Group();
+  const ring = mesh(new THREE.RingGeometry(2.25, 2.55, 48), M.markRing); ring.position.z = 0.02; mark.add(ring);
+  const disc = mesh(new THREE.CircleGeometry(2.25, 48), M.mark); disc.position.z = 0.03; mark.add(disc);
+  mark.traverse(o => { if (o.isMesh) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; } });
+  part('Brand mark', mark, [-41, FRONT_Y, ZF], { cast: false, spec: 'Placeholder for the logo' });
+}
+
+/* top plate controls */
+{
+  // shutter release
+  const sh = new THREE.Group();
+  sh.add(mesh(latheY([[6.6, 0], [6.6, 1.5], [6.1, 2.1], [5.0, 2.1], [5.0, 0.6], [0, 0.6]]), M.steel));
+  const btn = mesh(latheY([[4.7, 0], [4.7, 3.3], [4.3, 3.7], [3.8, 3.7], [1.5, 3.25], [1.15, 3.25], [1.15, 1.6], [0, 1.6]]), M.button);
+  btn.position.y = 0.6; sh.add(btn);
+  part('Shutter release', sh, [-43, Y_TOP, 5], { explode: [0, 1, 0], spec: 'Threaded for a cable release' });
+
+  // film advance lever
+  const adv = new THREE.Group();
+  adv.add(mesh(latheY([[5.6, 0], [5.6, 0.9], [0, 0.9]]), M.steel));
+  const Ln = 21.5, s = new THREE.Shape();
+  s.moveTo(0, 5.2); s.quadraticCurveTo(Ln * 0.5, 3.9, Ln, 3.7);
+  s.absarc(Ln, 0, 3.7, Math.PI / 2, -Math.PI / 2, true);
+  s.quadraticCurveTo(Ln * 0.5, -3.9, 0, -5.2);
+  s.absarc(0, 0, 5.2, -Math.PI / 2, Math.PI / 2, true);
+  let arm = new THREE.ExtrudeGeometry(cleanShape(s, 16), { depth: 1.2, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelOffset: -0.35, bevelSegments: 3, curveSegments: 16 });
+  arm.rotateX(-Math.PI / 2); arm.translate(0, 0.35, 0); arm = crease(arm);
+  const armMesh = mesh(arm, M.steel); armMesh.position.y = 0.9; adv.add(armMesh);
+  const tip = mesh(latheY([[2.9, 0], [2.9, 0.7], [2.5, 1.0], [0, 1.0]], 40), M.blackSoft); tip.position.set(Ln, 2.8, 0); adv.add(tip);
+  const cap = mesh(latheY([[6.4, 0], [6.4, 1.9], [5.8, 2.5], [2.2, 2.5], [2.2, 2.0], [0, 2.0]]), M.steel); cap.position.y = 2.8; adv.add(cap);
+  adv.rotation.y = Math.PI - Math.atan2(5.5, 21);
+  part('Advance lever', adv, [-25, Y_TOP, -5], { explode: [0, 1, 0], spec: 'Single stroke, 130 degrees' });
+
+  // frame counter
+  const fc = new THREE.Group();
+  fc.add(mesh(latheY([[3.6, 0], [3.6, 0.5], [3.3, 0.8], [2.8, 0.8], [2.7, 0.35], [0, 0.35]], 48), M.steel));
+  {
+    const S = 128, c = canvasOf(S, S), x = c.getContext('2d');
+    x.fillStyle = '#e9e6df'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#1a1a1a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `600 58px ${FONT}`; x.fillText('12', S / 2, S / 2 + 3);
+    x.fillStyle = '#b3402e'; x.fillRect(S / 2 - 3, 6, 6, 18);
+    const face = mesh(new THREE.CircleGeometry(2.7, 40), new THREE.MeshStandardMaterial({ map: labelTexture(c), roughness: 0.7 }));
+    face.rotation.x = -Math.PI / 2; face.rotation.z = Math.PI; face.position.y = 0.36; fc.add(face);
+    const dome = mesh(sphereCap(2.7, 0.55), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, thickness: 0.2, ior: 1.5, envMapIntensity: 1.2 }));
+    dome.rotation.x = -Math.PI / 2; dome.position.y = 0.38; fc.add(dome);
+  }
+  part('Frame counter', fc, [-25, Y_TOP, 9.4], { explode: [0, 1, 0], cast: false, spec: 'Resets when the back opens' });
+
+  // accessory shoe
+  const shoe = new THREE.Group();
+  const base = mesh(new THREE.BoxGeometry(19, 0.7, 18), M.steel); base.position.y = 0.35; shoe.add(base);
+  const railShape = new THREE.Shape();
+  railShape.moveTo(-9.5, 0); railShape.lineTo(-9.5, 3.5); railShape.lineTo(-6.4, 3.5); railShape.lineTo(-6.4, 2.6); railShape.lineTo(-8.4, 2.6); railShape.lineTo(-8.4, 0); railShape.closePath();
+  let rail = new THREE.ExtrudeGeometry(railShape, { depth: 17.5, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelOffset: -0.2, bevelSegments: 2 });
+  rail.translate(0, 0, -8.75); rail = crease(rail);
+  const r1 = mesh(rail, M.steel); shoe.add(r1);
+  const r2 = mesh(rail, M.steel); r2.scale.x = -1; shoe.add(r2);
+  const stop = mesh(new THREE.BoxGeometry(17, 2.6, 1.0), M.steel); stop.position.set(0, 1.3, 8.4); shoe.add(stop);
+  const spring = mesh(new THREE.BoxGeometry(11.6, 0.3, 14.5), M.steelDark); spring.position.set(0, 0.85, -1.2); shoe.add(spring);
+  for (const [px, pz] of [[-3.6, 3.6], [3.6, 3.6], [-3.6, -6], [3.6, -6]]) {
+    const sc = mesh(latheY([[1.0, 0], [1.0, 0.25], [0.8, 0.4], [0, 0.4]], 20), M.steel); sc.position.set(px, 1.0, pz); shoe.add(sc);
+  }
+  part('Accessory shoe', shoe, [0, Y_TOP, -2], { explode: [0, 1, 0], spec: 'For a flash or a light meter' });
+
+  // rewind knob with fold-down crank
+  const rw = new THREE.Group();
+  let kn = knurlZ(9.3, 5.2, 56, 0.45); kn.rotateX(-Math.PI / 2);
+  rw.add(mesh(kn, M.steel));
+  const top = mesh(latheY([[7.9, 0], [7.9, 0.5], [7.5, 0.8], [0, 0.8]]), M.steel); top.position.y = 5.2; rw.add(top);
+  let cr = new THREE.ExtrudeGeometry(rrShape(13, 4.2, 2.1), { depth: 0.5, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelOffset: -0.3, bevelSegments: 2, curveSegments: 10 });
+  cr.rotateX(-Math.PI / 2); cr.translate(0, 0.3, 0); cr = crease(cr);
+  const crank = mesh(cr, M.steel); crank.position.set(-1.2, 6.0, 0); crank.rotation.y = 0.5; rw.add(crank);
+  const pin = mesh(latheY([[1.8, 0], [1.8, 1.0], [1.4, 1.4], [0, 1.4]], 32), M.steel);
+  pin.position.set(-1.2 + 4.4 * Math.cos(0.5), 7.1, -4.4 * Math.sin(0.5)); rw.add(pin);
+  part('Rewind knob', rw, [43, Y_TOP, 0], { explode: [0, 1, 0], spec: 'Fold-out crank' });
+
+  // top plate engraving: model number and film plane mark
+  const S = 256, c = canvasOf(S * 2, S), x = c.getContext('2d');
+  x.fillStyle = '#8d8a83'; x.strokeStyle = '#8d8a83'; x.textAlign = 'left'; x.textBaseline = 'middle';
+  x.font = `500 120px ${FONT}`; x.fillText('02', 24, S / 2 + 6);
+  x.lineWidth = 9; x.beginPath(); x.arc(380, S / 2, 46, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.moveTo(300, S / 2); x.lineTo(460, S / 2); x.stroke();
+  const d = decal(c, 12, 6);
+  d.rotation.x = -Math.PI / 2; d.rotation.z = Math.PI;
+  d.position.set(21.5, Y_TOP + 0.03, 5.5);
+  d.userData.engraving = true;
+  cam.add(d);
+  M.engraving = d.material;
+}
+
+/* strap lugs */
+for (const sx of [-1, 1]) {
+  let g = new THREE.LatheGeometry([[0.001, 0], [3.3, 0], [3.3, 0.7], [1.7, 0.9], [1.7, 2.6], [3.0, 2.8], [3.0, 3.8], [2.5, 4.2], [0.001, 4.2]].map(p => new THREE.Vector2(p[0], p[1])), 40);
+  g.rotateZ(-sx * Math.PI / 2); g = crease(g, 35);
+  part(sx < 0 ? 'Strap lug, right' : 'Strap lug, left', mesh(g, M.steel), [sx * (W / 2 - 0.15), Y_TOP0 + TOP_H / 2, 0], { explode: [sx, 0, 0], spec: 'Stainless steel' });
+}
+
+/* back: eyepiece, film door seams, film window */
+{
+  const ZB = -D / 2;
+  const eye = new THREE.Group();
+  eye.add(mesh(latheZ([[6.2, 0], [6.2, 1.2], [5.6, 1.7], [4.6, 1.7], [4.2, 0.6], [0, 0.6]]), M.blackSoft));
+  const gl = mesh(new THREE.CircleGeometry(4.2, 40), M.window); gl.position.z = 0.62; eye.add(gl);
+  eye.rotation.y = Math.PI;
+  part('Eyepiece', eye, [36, FRONT_Y, ZB + 0.05], { explode: [0, 0, -1], spec: 'Finder eyepiece' });
+
+  const zb = -(D - 0.8) / 2;
+  for (const sx of [-1, 1]) {
+    const seam = mesh(new THREE.BoxGeometry(0.35, MID_H - 1.2, 0.2), M.core);
+    part('Door seam', seam, [sx * 47.5, LENS_Y, zb - 0.02], { cast: false });
+  }
+  const win = new THREE.Group();
+  const fr = mesh(plateZ(6.4, 18, 3.2, 0.5, 0.2), M.blackSoft); win.add(fr);
+  const wg = mesh(plateZ(4.2, 15.8, 2.1, 0.2, 0.08), M.window); wg.position.z = 0.42; win.add(wg);
+  win.rotation.y = Math.PI;
+  part('Film window', win, [-30, LENS_Y, zb + 0.05], { explode: [0, 0, -1], spec: 'Shows which film is loaded' });
+}
+
+/* tripod socket under the bottom plate */
+{
+  const t = mesh(latheY([[5.2, -0.01], [5.2, 0.02], [3.3, 0.02], [3.3, 0.6], [0, 0.6]], 40), M.steel);
+  part('Tripod socket', t, [0, 0, 0], { cast: false, spec: '1/4 inch thread' });
+}
+
+/* ---------- baked contact shadow on the floor ---------- */
+const floor = new THREE.Group();
+scene.add(floor);
+function bakeContactShadow() {
+  const SIZE = 30, RES = 512, HEIGHT = 3.2; // cm
+  const rtA = new THREE.WebGLRenderTarget(RES, RES);
+  const rtB = new THREE.WebGLRenderTarget(RES, RES);
+  const oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
+  oc.rotation.x = Math.PI / 2; oc.updateMatrixWorld();
+  const occ = new THREE.ShaderMaterial({
+    uniforms: { h: { value: HEIGHT } }, side: DS,
+    vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
+  });
+  const prevTarget = renderer.getRenderTarget();
+  floor.visible = false;
+  scene.overrideMaterial = occ;
+  renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, oc);
+  scene.overrideMaterial = null;
+  floor.visible = true;
+
+  const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const blur = new THREE.ShaderMaterial({
+    uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
+      void main(){ float a = 0.0; float wsum = 0.0;
+        for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 60.0); a += texture2D(t, vUv + dir * float(i)).a * w; wsum += w; }
+        gl_FragColor = vec4(0.0, 0.0, 0.0, a / wsum); }`,
+  });
+  quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blur));
+  const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(quadScene, quadCam); };
+  const px = 1 / RES;
+  pass(rtA, rtB, px * 2.2, 0); pass(rtB, rtA, 0, px * 2.2);
+  pass(rtA, rtB, px * 0.9, 0); pass(rtB, rtA, 0, px * 0.9);
+  renderer.setRenderTarget(prevTarget);
+
+  const g = new THREE.PlaneGeometry(SIZE, SIZE); g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rtA.texture, transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false, side: DS }));
+  m.position.y = 0.002; m.renderOrder = -1;
+  floor.add(m);
+}
+
+/* ---------- options ---------- */
+const state = { body: 'light', accent: 'shutter', view: 'hero' };
+const BODIES = {
+  light: { plate: 0xcfccc5, band: 0xb9b5ad, ring: 0x8f8c85, engraving: '#8d8a83', bandRough: 0.86 },
+  black: { plate: 0x262627, band: 0x18181a, ring: 0x0c0c0c, engraving: '#8a8883', bandRough: 0.8 },
+};
+function applyLook() {
+  const b = BODIES[state.body];
+  M.plate.color.setHex(b.plate);
+  M.band.color.setHex(b.band); M.band.roughness = b.bandRough;
+  M.markRing.color.setHex(b.ring);
+  // accent
+  const teal = (mat, on, base) => {
+    mat.color.setHex(on ? TEAL : base.color);
+    mat.metalness = on ? 0.45 : base.metalness;
+    mat.roughness = on ? 0.34 : base.roughness;
+    mat.clearcoat = on ? 0.35 : 0;
+  };
+  teal(M.button, state.accent === 'shutter', { color: 0xbdbdba, metalness: 1, roughness: 0.34 });
+  teal(M.mark, state.accent === 'mark', { color: b.plate, metalness: 0.18, roughness: 0.46 });
+  requestRender();
+}
+
+/* ---------- camera, controls, views ---------- */
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(TARGET);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.rotateSpeed = 0.7;
+controls.maxPolarAngle = 1.6;
+controls.addEventListener('change', requestRender);
+controls.addEventListener('start', () => { anim = null; setPressed('view', null); });
+
+const VIEWS = {
+  hero: [-0.6, 1.27], front: [0, 1.53], top: [Math.PI, 0.02], back: [Math.PI, 1.46], side: [-Math.PI / 2, 1.5],
+};
+const fitDistance = aspect => Math.max(47, 66 / aspect);
+function placeCamera(theta, phi, dist) {
+  const s = new THREE.Spherical(dist, phi, theta);
+  camera.position.setFromSpherical(s).add(TARGET);
+  camera.lookAt(TARGET);
+}
+let anim = null;
+function goToView(name, instant) {
+  const [theta, phi] = VIEWS[name];
+  const dist = fitDistance(camera.aspect);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (instant || reduce) { anim = null; placeCamera(theta, phi, dist); controls.update(); requestRender(); return; }
+  const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
+  let dTheta = theta - cur.theta;
+  dTheta = ((dTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  anim = { t0: performance.now(), dur: 800, from: cur, dTheta, phi, dist };
+  requestRender();
+}
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  const first = camera.userData.sized !== true;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  controls.minDistance = fitDistance(camera.aspect) * 0.45;
+  controls.maxDistance = fitDistance(camera.aspect) * 1.7;
+  if (first) { camera.userData.sized = true; goToView(state.view, true); }
+  requestRender();
+}
+
+let pending = false;
+function requestRender() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+function frame(now) {
+  pending = false;
+  if (anim) {
+    const k = Math.min(1, (now - anim.t0) / anim.dur);
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, anim.from.radius + (anim.dist - anim.from.radius) * e);
+    if (k >= 1) anim = null; else requestRender();
+  }
+  if (controls.update()) requestRender();
+  renderer.render(scene, camera);
+}
+
+/* ---------- UI ---------- */
+function setPressed(key, value) {
+  document.querySelectorAll(`.seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+}
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const key = seg.dataset.key, value = b.dataset.value;
+    state[key] = value; setPressed(key, value);
+    if (key === 'view') goToView(value); else applyLook();
+  });
+});
+
+/* ---------- start ---------- */
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
+bakeContactShadow();
+applyLook();
+new ResizeObserver(resize).observe(canvas);
+resize();
+document.getElementById('loading').hidden = true;
+
+/* still renders, used to produce flat pictures */
+window.cam02 = {
+  parts,
+  set(opts) { Object.assign(state, opts); for (const k of Object.keys(opts)) setPressed(k, opts[k]); applyLook(); if (opts.view) goToView(opts.view, true); },
+  still(w, h, view, zoom = 1) {
+    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
+    const pos = camera.position.clone();
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const [theta, phi] = VIEWS[view || state.view];
+    placeCamera(theta, phi, fitDistance(camera.aspect) / zoom);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    const url = canvas.toDataURL('image/png');
+    renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
+    camera.aspect = aspect; camera.updateProjectionMatrix();
+    camera.position.copy(pos); camera.lookAt(TARGET); controls.update();
+    requestRender();
+    return url;
+  },
+};
+</script>
+</body>
+</html>

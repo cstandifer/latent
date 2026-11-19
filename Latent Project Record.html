@@ -1,0 +1,954 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Latent: project record</title><style>body{font:15px/1.55 "Hanken Grotesk",-apple-system,Helvetica Neue,sans-serif;color:#1C1C1A;background:#F5F4F0;margin:0}
+main{max-width:1040px;margin:0 auto;padding:56px 32px 120px}h1{font-size:44px;letter-spacing:-.02em;font-weight:500;margin:0 0 8px}
+h2{font-size:26px;font-weight:500;margin:64px 0 12px;padding-top:24px;border-top:1px solid #D2CFC8}h3{font-size:17px;font-weight:600;margin:36px 0 8px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px;background:#fff}td,th{border:1px solid #D2CFC8;padding:7px 10px;text-align:left;vertical-align:top}th{background:#ECEAE5;font-weight:600}
+code{font:12.5px ui-monospace,Menlo,monospace;background:#ECEAE5;padding:1px 5px;border-radius:4px}a{color:#17807B;word-break:break-word}hr{display:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:18px 0 8px}.gal figure{margin:0;background:#fff;border:1px solid #D2CFC8;border-radius:8px;overflow:hidden}
+.gal img{width:100%;height:170px;object-fit:contain;background:#ECEAE5;display:block}.gal figcaption{font-size:12px;padding:6px 10px;color:#7A7872}
+nav{position:sticky;top:0;background:#F5F4F0e8;backdrop-filter:blur(6px);border-bottom:1px solid #D2CFC8;padding:10px 32px;font-size:13px;z-index:2}nav a{margin-right:16px;color:#1C1C1A;text-decoration:none}</style></head><body><nav><a href="#s1">Brief</a><a href="#s2">Chats</a><a href="#s3">Renders log</a><a href="#s4">Branding log</a><a href="#s5">Specs</a><a href="#s6">Figma</a><a href="#s7">Artifacts</a><a href="#s8">Open</a><a href="#s9">Assets</a><a href="#steps">3D model steps</a></nav><main><h1>Latent: project record</h1>
+<p>SVA Interaction Design MFA, UX Essentials. An e-commerce site for Latent, a fictional minimalist film camera brand, styled after Light Phone.
+Record compiled November 18, 2026. Everything in the <code>Assets</code> folder next to this file is listed in section 9.</p>
+<p>How exact each part is:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Source</th>
+<th>Precision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Figma inventory (section 6)</td>
+<td>Read from the Figma file on Nov 18</td>
+<td>Exact: names, node IDs, values</td>
+</tr>
+<tr>
+<td>Artifacts (section 7)</td>
+<td>Artifact tools</td>
+<td>Exact: links, slugs, versions</td>
+</tr>
+<tr>
+<td>Renders chat log (section 3)</td>
+<td>This chat</td>
+<td>Turn by turn, every request and outcome</td>
+</tr>
+<tr>
+<td>Branding chat log (section 4)</td>
+<td>Searches of that chat</td>
+<td>Every major request, change and decision. Not word for word: that chat is about 165 turns and each carries thousands of lines of code</td>
+</tr>
+<tr>
+<td>Assets (section 9)</td>
+<td>Files on disk</td>
+<td>Exact: every file, size and dimensions</td>
+</tr>
+</tbody>
+</table>
+<p>Where something couldn't be captured exactly, it says so and links to the source.</p>
+<hr />
+<h2 id="s1">1. Brief and direction</h2>
+<ul>
+<li><strong>Class:</strong> UX Essentials, SVA Interaction Design MFA.</li>
+<li><strong>Assignment:</strong> design an e-commerce site.</li>
+<li><strong>Style reference:</strong> Light Phone (the favorite). Analogue and Teenage Engineering were added as references.</li>
+<li><strong>Product:</strong> a fictional film camera line inspired by the Kodak Ektar, Pentax K1000, Olympus OM-1N and Olympus Trip. Three to five cameras, priced from under $100 to $500.</li>
+<li><strong>Model 04:</strong> $499, the top of the line. Exploded views are planned for models 03 and 04 only.</li>
+<li><strong>Look:</strong> retro, aimed at Gen Z. Multiple colors, 3D, plus flat pictures from several angles. Each backdrop matches the camera body.</li>
+<li><strong>Accent:</strong> teal (Shutter, #17807B). Brand rule: "teal means press." The one thing to press on a page is teal.</li>
+</ul>
+<h3>Research (Figma, Research page, text node 6:11)</h3>
+<ul>
+<li><strong>Direct competitors:</strong> Leica, Sigma, Fujifilm X.</li>
+<li><strong>Direct comparators:</strong> Light Phone, Cowboy, Analogue, Teenage Engineering.</li>
+</ul>
+<hr />
+<h2 id="s2">2. The two chats</h2>
+<table>
+<thead>
+<tr>
+<th>Chat</th>
+<th>What happened there</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Camera company branding</strong></td>
+<td>Naming, the 12 logo directions, the 05B logo, the Figma file (brand, components, sitemap, headers, footers), and the combined "Latent cameras" page with all camera detail changes after Nov 16</td>
+<td><a href="https://claude.ai/chat/79072515-65c6-4e64-bc96-6d697238fffa">https://claude.ai/chat/79072515-65c6-4e64-bc96-6d697238fffa</a></td>
+</tr>
+<tr>
+<td><strong>This chat (renders)</strong></td>
+<td>3D camera models 02 and 01, realistic rendering, AI photo tests, PNG angle sets, two new headers, and this record</td>
+<td>the current chat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Latent cameras page is the source for the 3D models.</strong> It started from the two Camera Study pages built in the renders chat and was developed further in the branding chat. Every step is listed in section 4.8. The Camera Study pages are retired and kept only for history.</p>
+<hr />
+<h2 id="s3">3. Renders chat, turn by turn</h2>
+<h3>3.1 Planning the line</h3>
+<ol>
+<li><strong>Request:</strong> Mock up a film camera line, 3 to 5 cameras, under $100 to $500, with exploded views in mind. Talk through the thinking before designing. 3D.</li>
+<li><strong>Request:</strong> Model 04 at $499. Multiple colors on the cheapest model, retro, Gen Z. 3D plus flat pictures from several angles, backdrop matching the body. No exploded view on the cheapest. Teal accent depends on the model.
+   <strong>Outcome:</strong> the line was set up, and model 02 was built first as a Three.js page.</li>
+</ol>
+<h3>3.2 Model 02, from model to realism</h3>
+<ol start="3">
+<li><strong>Request:</strong> "3D version looks great." Just the button in teal. Asked whether the back should have a more normal viewfinder, and what other standard features were missing. Asked for a version that looks like a real photograph.</li>
+<li><strong>Request:</strong> Yes to the features recommended, including the battery-free light cell, and no to the ones advised against.
+   <strong>Mid-turn:</strong> "Did you not consider this?" The front should have a large rectangular viewfinder window and the back a small rectangular eyepiece. <strong>Outcome:</strong> both were added.</li>
+<li><strong>AI photo test (Figma Weave, Nano Banana Pro):</strong> Weave was linked to Caitlin Standifer's team. A clean render was uploaded as the reference (<code>08 AI photo tests/01</code>) and two runs were approved at 11 credits each (<code>08/02</code>, <code>08/03</code>). They were only captured as 800 px browser screenshots, because Figma asset downloads are blocked from here.</li>
+<li><strong>Request:</strong> "Let's try option 2 first", meaning push the realtime render itself rather than relying on AI photos. Then: "push the render a bit."</li>
+<li><strong>Request:</strong> The metal was closer but should look more real, and the plastic part of the lens looked rendered.
+   <strong>Outcome:</strong>
+   - a studio environment light
+   - shadowed spot lights
+   - anisotropic brushed steel
+   - normal maps for leatherette and bead-blast
+   - a coated lens with an iridescent reflection</li>
+<li><strong>Request:</strong> Glitchiness under the top accessory shoe while rotating. Some steel parts went close to white.
+   <strong>Outcome:</strong> the shoe geometry was fixed and the steel highlights were brought down.</li>
+<li><strong>Request:</strong> The metal near the shutter button was too bright, especially in three-quarter view.
+   <strong>Outcome:</strong> that area was toned down.</li>
+<li><strong>Request:</strong> The part behind it with the lever should match; the side of the round cap looked bright in comparison.
+    <strong>Mid-turn:</strong> push the lens body a bit, because the lighting looked fake.
+    <strong>Mid-turn:</strong> the plastic top and bottom looked fake, especially on the black body.
+    <strong>Outcome:</strong> the lever housing and cap were matched, then the lens barrel and the plastic top and bottom were retuned, with the Soft black body checked on its own (<code>02 Model 02 progress sheets/Model 02 three-quarter soft black.png</code>). Each pass is a numbered sheet in that folder.</li>
+<li>"Looks good. That's enough for tonight."</li>
+</ol>
+<div class="gal"><figure><a href="Assets/02 Model 02 progress sheets/Model 02 angles.png"><img loading="lazy" src="Assets/02 Model 02 progress sheets/Model 02 angles.png"></a><figcaption>First angle sheet</figcaption></figure><figure><a href="Assets/02 Model 02 progress sheets/Model 02 angles v5.png"><img loading="lazy" src="Assets/02 Model 02 progress sheets/Model 02 angles v5.png"></a><figcaption>Mid realism pass (v5)</figcaption></figure><figure><a href="Assets/02 Model 02 progress sheets/Model 02 angles v9.png"><img loading="lazy" src="Assets/02 Model 02 progress sheets/Model 02 angles v9.png"></a><figcaption>Final angle sheet (v9)</figcaption></figure><figure><a href="Assets/02 Model 02 progress sheets/Model 02 three-quarter soft black.png"><img loading="lazy" src="Assets/02 Model 02 progress sheets/Model 02 three-quarter soft black.png"></a><figcaption>Soft black check</figcaption></figure><figure><a href="Assets/08 AI photo tests/02 Weave Nano Banana Pro photo test 1 (browser capture).jpg"><img loading="lazy" src="Assets/08 AI photo tests/02 Weave Nano Banana Pro photo test 1 (browser capture).jpg"></a><figcaption>Weave photo test 1</figcaption></figure><figure><a href="Assets/08 AI photo tests/03 Weave Nano Banana Pro photo test 2 (browser capture).jpg"><img loading="lazy" src="Assets/08 AI photo tests/03 Weave Nano Banana Pro photo test 2 (browser capture).jpg"></a><figcaption>Weave photo test 2</figcaption></figure></div>
+
+<h3>3.3 Model 02 PNG angles</h3>
+<ol start="12">
+<li><strong>Request:</strong> Show the PNG from each angle.
+    <strong>Outcome:</strong> six angles (three-quarter, front, top, back, side, bottom) at 2400×1800, flat and transparent. These came from the Camera Study page and are now in <code>10 Earlier renders (Camera Study pages)/Model 02</code>. The three-quarter and front were also made with a see-through viewfinder window.</li>
+</ol>
+<div class="gal"><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 three-quarter.png"></a><figcaption>three-quarter</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 front.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 front.png"></a><figcaption>front</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 top.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 top.png"></a><figcaption>top</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 back.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 back.png"></a><figcaption>back</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 side.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 side.png"></a><figcaption>side</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 bottom.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 02/flat/Model 02 bottom.png"></a><figcaption>bottom</figcaption></figure></div>
+
+<h3>3.4 Model 01</h3>
+<ol start="13">
+<li><strong>Request:</strong> Design model 01 with every small element a camera like this would have. No exploded view.
+    <strong>Outcome:</strong> a half-frame point-and-shoot (22 mm f/9.5 fixed-focus lens, built-in flash, 72 photos per roll, $79) with:<ul>
+<li>a front viewfinder and flash window, and a flash switch</li>
+<li>a finger ridge and strap lug</li>
+<li>a shutter button, frame counter, rewind crank, film door with latch, eyepiece and thumb ribs</li>
+<li>a battery door and tripod socket</li>
+</ul>
+</li>
+<li><strong>Request:</strong> Could it have "the crank like 02"? Asked what the red dot is, whether the viewfinder front lens is accurate, whether there should be one neutral color, and what the white band inside the flash is. Yes to the accent button.
+    <strong>Outcome:</strong> each question was answered in the chat and the viewfinder front was revised. The exact answers weren't kept when this chat was compacted, so they aren't restated here.</li>
+<li><strong>Clarification:</strong> She meant the little knob on the top right, the advance lever. On model 02 that's the lever behind the shutter button. "I don't want the other one."
+    <strong>Outcome:</strong> the rewind knob was removed and a film advance lever, pivoting behind the shutter button, was added.</li>
+<li><strong>Mid-turn:</strong> "Yes, for colors let's do 6."
+    <strong>Outcome:</strong> Butter, Sage, Lagoon, Tomato, Lilac and Bone (Bone is the neutral). Values are in section 6.3.</li>
+<li><strong>Mid-turn:</strong> The crank blends in too much and needs another color on the pivot.
+    <strong>Outcome:</strong> the pivot got a contrasting finish (<code>04 Model 01 progress sheets/Model 01 colors v4.png</code>).
+    Stills of this stage are in <code>10 Earlier renders (Camera Study pages)/Model 01</code>.</li>
+</ol>
+<div class="gal"><figure><a href="Assets/04 Model 01 progress sheets/Model 01 colors.png"><img loading="lazy" src="Assets/04 Model 01 progress sheets/Model 01 colors.png"></a><figcaption>Colors v1</figcaption></figure><figure><a href="Assets/04 Model 01 progress sheets/Model 01 colors v4.png"><img loading="lazy" src="Assets/04 Model 01 progress sheets/Model 01 colors v4.png"></a><figcaption>Colors v4, pivot contrast</figcaption></figure><figure><a href="Assets/04 Model 01 progress sheets/Model 01 angles v3.png"><img loading="lazy" src="Assets/04 Model 01 progress sheets/Model 01 angles v3.png"></a><figcaption>Angles v3</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 butter three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 butter three-quarter.png"></a><figcaption>Butter</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 sage three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 sage three-quarter.png"></a><figcaption>Sage</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 lagoon three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 lagoon three-quarter.png"></a><figcaption>Lagoon</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 tomato three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 tomato three-quarter.png"></a><figcaption>Tomato</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 lilac three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 lilac three-quarter.png"></a><figcaption>Lilac</figcaption></figure><figure><a href="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 bone three-quarter.png"><img loading="lazy" src="Assets/10 Earlier renders (Camera Study pages)/Model 01/flat/Model 01 bone three-quarter.png"></a><figcaption>Bone</figcaption></figure></div>
+
+<h3>3.5 Website headers (Figma)</h3>
+<ol start="18">
+<li><strong>Request:</strong> "On the website build, can you add two more versions of the header."
+    <strong>Choice:</strong> Floating pill and Ink bar.
+    <strong>Outcome:</strong><ul>
+<li>added to the Header component set (22:557) as Style=Pill and Style=Ink bar, desktop and mobile</li>
+<li>in-use boards made: Pill on desktop 55:474, Pill on mobile 55:479, Ink bar on desktop 55:496, Ink bar on mobile 55:501</li>
+<li>Pill floats the nav in a rounded pill over the hero, built from the camera page pill controls, with the cart as a filled pill</li>
+<li>Ink bar is the Bar layout on ink, to pair with the Dark footer</li>
+<li>the Footer set was moved down 236 px to make room</li>
+</ul>
+</li>
+</ol>
+<div class="gal"><figure><a href="Assets/06 Figma boards/07 Header set, first four styles (before Nov 18).png"><img loading="lazy" src="Assets/06 Figma boards/07 Header set, first four styles (before Nov 18).png"></a><figcaption>Header set before</figcaption></figure><figure><a href="Assets/06 Figma boards/08 Header set, all six styles.png"><img loading="lazy" src="Assets/06 Figma boards/08 Header set, all six styles.png"></a><figcaption>Header set after</figcaption></figure><figure><a href="Assets/06 Figma boards/15 Header Pill on desktop.png"><img loading="lazy" src="Assets/06 Figma boards/15 Header Pill on desktop.png"></a><figcaption>Pill on desktop</figcaption></figure><figure><a href="Assets/06 Figma boards/16 Header Ink bar on desktop.png"><img loading="lazy" src="Assets/06 Figma boards/16 Header Ink bar on desktop.png"></a><figcaption>Ink bar on desktop</figcaption></figure></div>
+
+<h3>3.6 This record</h3>
+<ol start="19">
+<li><strong>Request:</strong> A document with details of everything done so far, showing the changes with images, saved in a folder on her computer.
+    <strong>Choice:</strong> whole Latent project, a web page, on the Desktop.
+    <strong>Outcome:</strong> <code>Latent Project Record.html</code>, first version.</li>
+<li><strong>Request:</strong> "Be more precise with all of this... I need every conversation and every asset documented precisely."
+    <strong>Choice:</strong> record plus Assets folder, set up for a Claude Project.
+    <strong>Outcome:</strong> this file, the HTML version, and the Assets folder.</li>
+</ol>
+<hr />
+<h2 id="s4">4. Branding chat, by request and decision</h2>
+<h3>4.1 Name</h3>
+<ul>
+<li><strong>Directions considered:</strong> Field, Latent, Still, DoF. <strong>Latent won.</strong> It's the name for an exposed but undeveloped image.</li>
+<li><strong>Journal:</strong> "Depth of Field" became the journal's name.</li>
+<li><strong>Voice ideas:</strong></li>
+<li>"develop, don't pop"</li>
+<li>two-digit frame-counter numbering (01, 02...)</li>
+<li>the tagline idea "See it later."</li>
+<li>packaging ideas</li>
+</ul>
+<h3>4.2 Logo, 12 directions (canvas: Latent logo explorations)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Direction</th>
+<th>Typeface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Undeveloped e</td>
+<td>Hanken Grotesk</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Test strip</td>
+<td>Archivo, 125 width</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Contact sheet keeper</td>
+<td>Libre Caslon italic</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Blind emboss</td>
+<td>Manrope 800</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Bright-line frame</td>
+<td>Red Hat Display</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Negative</td>
+<td>Schibsted Grotesk</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Edge print</td>
+<td>IBM Plex Mono</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Half-frame pair</td>
+<td>Archivo 75</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Shutter e</td>
+<td>Figtree</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Lever and button</td>
+<td>Barlow Condensed</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Rangefinder patch</td>
+<td>Work Sans</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Frame counter</td>
+<td>Hanken Grotesk + IBM Plex Mono</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Round 2 (variations on 05):</strong>
+- 05A Framelines
+- 05B Frame follows format
+- 05C The L is the corner (Barlow Condensed)</p>
+<p><strong>Chosen: 05B.</strong> The mark is an empty frame:
+- landscape 3:2 for models 02 to 04
+- portrait 2:3 for the half-frame model 01
+- the lockup sets LATENT, tracked out, inside the frame</p>
+<p>A nested-frames "DoF" idea was discussed; the decision was to keep Latent. The 05B refined row shows the Lockup, the Mark, the mark On the camera, and a site artboard.</p>
+<div class="gal"><figure><a href="Assets/06 Figma boards/01 Brand, Logo section (05B).png"><img loading="lazy" src="Assets/06 Figma boards/01 Brand, Logo section (05B).png"></a><figcaption>05B in the Brand page</figcaption></figure><figure><a href="Assets/07 Live camera pages (screenshots)/06 Latent logo explorations canvas, overview (low res).jpg"><img loading="lazy" src="Assets/07 Live camera pages (screenshots)/06 Latent logo explorations canvas, overview (low res).jpg"></a><figcaption>Logo canvas overview (low res)</figcaption></figure><figure><a href="Assets/05 Logo/Latent lockup ink.png"><img loading="lazy" src="Assets/05 Logo/Latent lockup ink.png"></a><figcaption>Lockup, ink</figcaption></figure><figure><a href="Assets/05 Logo/Latent frame mark portrait 2x3 ink.png"><img loading="lazy" src="Assets/05 Logo/Latent frame mark portrait 2x3 ink.png"></a><figcaption>Frame mark, portrait</figcaption></figure></div>
+
+<h3>4.3 Logo on the cameras</h3>
+<ul>
+<li><strong>Rule:</strong> the empty frame goes on the body, and the name goes on the lens ring.</li>
+<li><strong>Model 02:</strong></li>
+<li>The lockup was first matched to the window frames: 13 mm tall, sharing their top and bottom lines, with a 14.5 mm margin from the plate end.</li>
+<li>Later it was made <strong>about 15% smaller</strong>, centered on the windows' center line with an even 1 mm inset, and centered under the shutter button and lever.</li>
+<li><strong>Model 01:</strong></li>
+<li>Option A: the tall frame sits directly above the finger ridge, on the center line shared by the viewfinder and flash.</li>
+<li>The flash switch was centered under the flash.</li>
+<li>The film door stops 2 mm below the eyepiece, the thumb ribs moved up beside the eyepiece, and the latch grooves moved down about 4 mm to the middle of the door.</li>
+</ul>
+<h3>4.4 Model 01 top plate</h3>
+<ul>
+<li><strong>The question:</strong> "Can the counter be balanced better? How does the winder work? Does the trigger get in the way?"</li>
+<li><strong>Chosen: option 1</strong>, the K1000 / OM-1 layout:</li>
+<li>the shutter button sits inside the lever's pivot</li>
+<li>the counter sits on the lens axis</li>
+<li>the seam moved back</li>
+<li><strong>Lever, step by step:</strong>
+  1. It became one gloss-black piece, with a <strong>Wind on</strong> animation button.
+  2. She asked whether it should be yellow, with the circle above it black, since it looked too close to the body.
+     <strong>Outcome:</strong> the lever turned body-colored and was lifted on a narrower pedestal, with a gloss-black collar around the button. Claude's verdict: "Yes, that reads better."
+  3. The arm was shortened from 23 mm to 15 mm. Half-frame moves the film half as far, so the Wind on stroke went from about 120° to about 70°.
+  4. <strong>"Can the pedestal be black too."</strong> Yes. The yellow lever now sits between two black rings.</li>
+<li><strong>Rewind:</strong> a <strong>Rewind</strong> animation button, with a turn arrow molded into the crank.</li>
+<li><strong>Battery:</strong> the door became a round coin-slot cap.</li>
+</ul>
+<div class="gal"><figure><a href="Assets/07 Live camera pages (screenshots)/02 Latent cameras page, Model 01 three-quarter (final).png"><img loading="lazy" src="Assets/07 Live camera pages (screenshots)/02 Latent cameras page, Model 01 three-quarter (final).png"></a><figcaption>Model 01 on the live page</figcaption></figure><figure><a href="Assets/07 Live camera pages (screenshots)/03 Latent cameras page, Model 01 top (final).png"><img loading="lazy" src="Assets/07 Live camera pages (screenshots)/03 Latent cameras page, Model 01 top (final).png"></a><figcaption>Model 01 top, final</figcaption></figure></div>
+
+<h3>4.5 Model 02 detail</h3>
+<ul>
+<li><strong>Bottom ("the bottom of 02 looks fake"):</strong> rebuilt as real geometry, replacing printed circles:</li>
+<li>real openings for the tripod bush and rewind button, with countersunk bevels</li>
+<li>a steel tripod bush with a threaded bore</li>
+<li><strong>Screws:</strong> no visible screws on either base.</li>
+<li><strong>Controls:</strong> the pill controls moved to base-4 spacing.</li>
+</ul>
+<h3>4.6 The combined page: Latent cameras</h3>
+<ul>
+<li><strong>What it is:</strong> one page with both cameras and an 01/02 switch.</li>
+<li>Model 01 has Color (6), View (6) and the Wind on and Rewind buttons.</li>
+<li>Model 02 has Body (Light gray, Soft black) and View.</li>
+<li>Screenshots: <code>07 Live camera pages</code>.</li>
+<li><strong>Sharing:</strong> the page is shared publicly.</li>
+<li><strong>Source:</strong> exported from the page on Nov 18 (version 1794891663-724a, 2,174 lines) and saved as <code>Assets/09 Source code/Latent cameras (master).html</code>. Every final render is made from this file.</li>
+</ul>
+<div class="gal"><figure><a href="Assets/07 Live camera pages (screenshots)/01 Latent cameras page, Model 01 Butter.jpg"><img loading="lazy" src="Assets/07 Live camera pages (screenshots)/01 Latent cameras page, Model 01 Butter.jpg"></a><figcaption>Page, Model 01</figcaption></figure><figure><a href="Assets/07 Live camera pages (screenshots)/05 Latent cameras page, Model 02 (final).png"><img loading="lazy" src="Assets/07 Live camera pages (screenshots)/05 Latent cameras page, Model 02 (final).png"></a><figcaption>Page, Model 02</figcaption></figure></div>
+
+<h3>4.7 Figma build-out</h3>
+<ul>
+<li><strong>Pages:</strong> organized as Brand, Component Library, Sitemap, Research, Playground. Full inventory in section 6.</li>
+<li><strong>Foundations:</strong></li>
+<li>base-4 spacing, from 4 to 160</li>
+<li>radius 4, 8 and full</li>
+<li>Grid/Desktop 1440: 12 columns, 48 margins, 24 gutters</li>
+<li>Grid/Mobile 390: 4 columns, 20 margins, 16 gutters</li>
+<li><strong>Color proportion:</strong> Bone 50, Paper 20, Ink 15, Stone 10, Line 5. Shutter is used only for things to press.</li>
+<li><strong>Sitemap:</strong> Film and Gear each have a nested Product page. Gear means straps, cases, cable release, lens caps and rechargeable AAA batteries.</li>
+<li><strong>Headers (Nov 16):</strong></li>
+<li><strong>Transparent</strong> sits over the hero, like Light Phone</li>
+<li><strong>Bar</strong> is the traditional version with a hairline</li>
+<li><strong>Centered</strong> puts the small lockup in the middle</li>
+<li><strong>Minimal</strong> hides the nav behind Menu</li>
+<li>Pill and Ink bar were added Nov 18 (section 3.5)</li>
+<li><strong>Footers:</strong></li>
+<li><strong>Columns:</strong> the full traditional footer</li>
+<li><strong>Line:</strong> one quiet row, closest to Light Phone</li>
+<li><strong>Dark:</strong> ink, with the big lockup. It's the strongest brand moment.</li>
+<li><strong>Newsletter:</strong> leads with the Depth of Field signup</li>
+<li>The Sign up button is teal in every version. The placeholder copy ("New journal entries and film notes, about once a month") and an Instagram link are there to change or drop.</li>
+<li><strong>Menu overlay:</strong> its main component (25:180) is no longer in the file. An instance remains on Playground (22:611).</li>
+</ul>
+<div class="gal"><figure><a href="Assets/06 Figma boards/02 Brand, Typeface.png"><img loading="lazy" src="Assets/06 Figma boards/02 Brand, Typeface.png"></a><figcaption>Typeface</figcaption></figure><figure><a href="Assets/06 Figma boards/03 Brand, Color.png"><img loading="lazy" src="Assets/06 Figma boards/03 Brand, Color.png"></a><figcaption>Color</figcaption></figure><figure><a href="Assets/06 Figma boards/05 Component Library, Foundations.png"><img loading="lazy" src="Assets/06 Figma boards/05 Component Library, Foundations.png"></a><figcaption>Foundations</figcaption></figure><figure><a href="Assets/06 Figma boards/04 Brand, Controls and caption in use.png"><img loading="lazy" src="Assets/06 Figma boards/04 Brand, Controls and caption in use.png"></a><figcaption>Controls in use</figcaption></figure><figure><a href="Assets/06 Figma boards/06 Sitemap.png"><img loading="lazy" src="Assets/06 Figma boards/06 Sitemap.png"></a><figcaption>Sitemap</figcaption></figure><figure><a href="Assets/06 Figma boards/17 Footer set, four styles.png"><img loading="lazy" src="Assets/06 Figma boards/17 Footer set, four styles.png"></a><figcaption>Footers</figcaption></figure></div>
+
+<h3 id="steps">4.8 How the 3D models got to where they are now, step by step</h3>
+<p>The <strong>Latent cameras</strong> page (<a href="https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n">https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n</a>) is the source for the 3D models. Every change to it was published as a new version. The version IDs start with a timestamp, so they give the order. A version is listed where the chat shows it; "-" means the step happened between the versions on either side.</p>
+<p><strong>Before the combined page (renders chat, section 3)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Model 02 built as its own page and made realistic: studio lighting, brushed steel, leatherette, coated lens, then fixes for bright metal, the shoe glitch and fake-looking plastic (3.2)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Model 02 PNG angles (3.3)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Model 01 built as its own page: half-frame, every small part, rewind knob swapped for an advance lever, six colors, contrasting pivot (3.4)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The combined page (branding chat)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Version it replaced</th>
+<th>What changed</th>
+<th>Who asked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>new page</td>
+<td>Both studies combined on one page with an 01/02 switch. Model 02 loads only when you switch to it, and #01 or #02 on the link opens a camera directly. Logo added to both: model 02's lockup engraved on the front plate left of the light cell, model 01's tall frame moulded tone on tone above the finger ridge, and "LATENT 22mm 1:9.5" on 01's lens ring. The two study pages were left as they were.</td>
+<td>Claude proposed, Caitlin: "ok"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>-</td>
+<td>Model 02's lockup sized to the window frames (13 mm tall, same top and bottom lines, 14.5 mm from the plate end). Model 01: tall frame directly above the finger grip on the viewfinder and flash center line, flash switch centered under the flash, film door stopped 2 mm below the eyepiece, thumb ribs moved up beside the eyepiece, latch grooves moved down about 4 mm.</td>
+<td>Caitlin: "02 yes better. 01 yes option 1 and proposed changes"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>-</td>
+<td>Model 01 top, option 1 (K1000 / OM-1 layout): teal shutter button in the middle of the lever's pivot with a black hub, counter on the lens axis, seam moved back in front of the film door.</td>
+<td>Caitlin asked to balance the counter and whether the shutter gets in the lever's way; chose option 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1794373644-8d7f</td>
+<td>Lever made one gloss-black piece. <strong>Wind on</strong> button added to play the stroke.</td>
+<td>follow-up on the lever</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1794373798-0336</td>
+<td>Lever turned body color and lifted on a narrower pedestal, with a gloss-black collar around the button.</td>
+<td>Caitlin: "or should it be yellow and the circle above it be black. It looks too close to the camera body"</td>
+</tr>
+<tr>
+<td>6</td>
+<td>-</td>
+<td>Lever arm shortened from 23 to 15 mm; Wind on stroke cut from about 120° to about 70°, since half-frame advances half as far.</td>
+<td>Caitlin flagged the arm length</td>
+</tr>
+<tr>
+<td>7</td>
+<td>1794374000-bb23</td>
+<td>Pedestal under the lever made gloss black: the yellow lever now sits between two black rings.</td>
+<td>Caitlin: "can the pedestal be black too"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>-</td>
+<td>Model 02 bottom rebuilt as real geometry: real openings for the tripod socket and rewind button, countersunk edges, a steel tripod bush with a threaded bore, four cross-head plate screws, and the engraving "LATENT 02 / 35mm · No. 0002417" (made-up serial).</td>
+<td>Caitlin: "the bottom of 02 looks fake"</td>
+</tr>
+<tr>
+<td>9</td>
+<td>1794374337-a7c2</td>
+<td>Model 02's four bottom screws removed.</td>
+<td>Caitlin: "do we need the screws?", then "yeah no screws"</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1794374447-28b6</td>
+<td>Model 01's two bottom screws removed.</td>
+<td>Caitlin: "01 gone too"</td>
+</tr>
+<tr>
+<td>11</td>
+<td>-</td>
+<td>Model 02's tripod socket thread reworked so the turns show as rings from straight below.</td>
+<td>Caitlin: "earlier on 02 you had a screw look inside the tripod socket - that looked good"</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1794374643-276e</td>
+<td>Model 02's logo made about 15% smaller, centered on the windows' center line with an even 1 mm inset, and centered under the shutter button and lever.</td>
+<td>Caitlin: "can the latent logo on 02 be slightly smaller"</td>
+</tr>
+<tr>
+<td>13</td>
+<td>1794375115-4057</td>
+<td>Model 02 locked to the frame-only logo (empty 3:2 frame, name on the lens ring, matching model 01). The Logo switch and the with-name version were removed.</td>
+<td>Caitlin chose frame only</td>
+</tr>
+<tr>
+<td>14</td>
+<td>1794375194-a968</td>
+<td>Model 01's long battery hatch replaced with a small round cap with a coin slot, near the front of the base, with "AAA 1.5 V" beside it. The page was shared publicly from here on.</td>
+<td>Caitlin asked about the battery</td>
+</tr>
+<tr>
+<td>15</td>
+<td>-</td>
+<td>Flicker on model 01's base fixed: the bottom details were lifted slightly off the surface so they stop fighting with it as the camera turns. Rewind crank kept on the bottom.</td>
+<td>Caitlin: "bottom is fine if it's required... It has some glitchyness though when you spin it round"</td>
+</tr>
+<tr>
+<td>16</td>
+<td>-</td>
+<td>Turn arrow molded over the rewind crank's recess, and a <strong>Rewind</strong> button added: it turns the camera over, flips the crank out, winds twice and folds it back.</td>
+<td>Caitlin asked for both</td>
+</tr>
+<tr>
+<td>17</td>
+<td>1794721572-b5c6</td>
+<td>Rewind crank animation turned the same way as the arrow.</td>
+<td>fix after checking</td>
+</tr>
+<tr>
+<td>18</td>
+<td>latest: 1794891663-724a</td>
+<td>Controls moved to base-4 spacing to match Figma: pills padded 16 by 8 (12 by 8 on phones), pill group padding and gaps 4, label to pills 8, Wind on and Rewind buttons 20 by 12.</td>
+<td>Caitlin: "can you fix it now so I don't forget"</td>
+</tr>
+<tr>
+<td>19</td>
+<td>renders</td>
+<td>Final renders made from the exported page (version 1794891663-724a) for <code>01 Model 02 final renders</code> and <code>03 Model 01 final renders</code>. The earlier renders moved to <code>10 Earlier renders</code>.</td>
+<td>Caitlin: this page "should be used for the 3D models"</td>
+</tr>
+</tbody>
+</table>
+<p>What stayed the same the whole way: model 01's six colors with matching backdrops, model 02's Light gray and Soft black bodies, the six views, and the studio lighting from the study pages.</p>
+<p>Not captured: the exact wording of every reply, and steps 2, 3, 6, 8, 11, 15 and 16, whose version numbers didn't show up in my searches. Their order comes from the conversation.</p>
+<hr />
+<div class="gal"><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter three-quarter.png"></a><figcaption>01 Butter</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 sage three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 sage three-quarter.png"></a><figcaption>01 Sage</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 lagoon three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 lagoon three-quarter.png"></a><figcaption>01 Lagoon</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 tomato three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 tomato three-quarter.png"></a><figcaption>01 Tomato</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 lilac three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 lilac three-quarter.png"></a><figcaption>01 Lilac</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 bone three-quarter.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 bone three-quarter.png"></a><figcaption>01 Bone</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter front.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter front.png"></a><figcaption>01 front</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter top.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter top.png"></a><figcaption>01 top</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter back.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter back.png"></a><figcaption>01 back</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter side.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter side.png"></a><figcaption>01 side</figcaption></figure><figure><a href="Assets/03 Model 01 final renders/flat/Model 01 butter bottom.png"><img loading="lazy" src="Assets/03 Model 01 final renders/flat/Model 01 butter bottom.png"></a><figcaption>01 bottom</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray three-quarter.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray three-quarter.png"></a><figcaption>02 Light gray</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 soft black three-quarter.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 soft black three-quarter.png"></a><figcaption>02 Soft black</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray front.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray front.png"></a><figcaption>02 front</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray top.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray top.png"></a><figcaption>02 top</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray back.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray back.png"></a><figcaption>02 back</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray side.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray side.png"></a><figcaption>02 side</figcaption></figure><figure><a href="Assets/01 Model 02 final renders/flat/Model 02 light gray bottom.png"><img loading="lazy" src="Assets/01 Model 02 final renders/flat/Model 02 light gray bottom.png"></a><figcaption>02 bottom</figcaption></figure></div>
+
+<h2 id="s5">5. Camera specs as built</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Model 01</th>
+<th>Model 02</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kind</td>
+<td>Half-frame point-and-shoot</td>
+<td>Zone-focus compact</td>
+</tr>
+<tr>
+<td>Lens</td>
+<td>22 mm f/9.5 fixed focus, two elements</td>
+<td>40 mm f/2.8, aperture f/2.8 to f/16 plus A</td>
+</tr>
+<tr>
+<td>Exposure</td>
+<td>Fixed, built-in flash</td>
+<td>Automatic, from a battery-free light cell</td>
+</tr>
+<tr>
+<td>Frames</td>
+<td>72 per roll (half-frame)</td>
+<td>36 (35 mm film)</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>$79</td>
+<td>$179</td>
+</tr>
+<tr>
+<td>Colors</td>
+<td>Butter, Sage, Lagoon, Tomato, Lilac, Bone</td>
+<td>Light gray, Soft black</td>
+</tr>
+<tr>
+<td>Accent</td>
+<td>Teal shutter button; on Lagoon (a teal body) the button is cream, #F0E9D8</td>
+<td>Teal shutter button</td>
+</tr>
+</tbody>
+</table>
+<p>Specs are taken from each page's caption and part labels. Models 03 and 04 ($499) are not designed yet.</p>
+<hr />
+<h2 id="s6">6. Figma file inventory (read from the file, Nov 18, 2026)</h2>
+<p><strong>File:</strong> Latent: <a href="https://www.figma.com/design/gIOOgP0GiWYZhh5O3QkCx5/Latent">https://www.figma.com/design/gIOOgP0GiWYZhh5O3QkCx5/Latent</a> (fileKey gIOOgP0GiWYZhh5O3QkCx5)</p>
+<h3>6.1 Pages and nodes</h3>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Node</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brand</td>
+<td>0:1</td>
+<td>Logo 38:101, Typeface 38:98, Color 38:99, Controls and caption in use 38:100</td>
+</tr>
+<tr>
+<td>Component Library</td>
+<td>1:11</td>
+<td>Components below, plus the Foundations section 42:429</td>
+</tr>
+<tr>
+<td>Sitemap</td>
+<td>1:10</td>
+<td>Sitemap board 24:98</td>
+</tr>
+<tr>
+<td>Research</td>
+<td>6:10</td>
+<td>Research text 6:11</td>
+</tr>
+<tr>
+<td>Playground</td>
+<td>22:322</td>
+<td>Nav logo, Header, Footer, Menu overlay, in-use boards</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Components</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Node</th>
+<th>Variants / properties</th>
+<th>Description in Figma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pill</td>
+<td>9:362</td>
+<td>State = Default, Selected. Label (text), Swatch (boolean)</td>
+<td>One option in a pill group. Selected is ink with paper text. Turn Swatch on for color options and recolor the dot.</td>
+</tr>
+<tr>
+<td>Pill group</td>
+<td>12:149</td>
+<td>none</td>
+<td>A row of pills where one is selected. Hide or duplicate pills to change the count.</td>
+</tr>
+<tr>
+<td>Control</td>
+<td>12:177</td>
+<td>Label (text)</td>
+<td>A labeled pill group, as used under the camera for Color, Body and View.</td>
+</tr>
+<tr>
+<td>Product caption</td>
+<td>12:221</td>
+<td>Number, Kind, Spec, Price (text)</td>
+<td>Model number, kind, one-line spec and price, as shown top left on a camera page.</td>
+</tr>
+<tr>
+<td>Lockup</td>
+<td>3:25</td>
+<td>Color = Ink, Bone</td>
+<td>Smallest size 108 px wide; below that use the Frame mark alone.</td>
+</tr>
+<tr>
+<td>Frame mark</td>
+<td>3:18</td>
+<td>Format = Landscape, Portrait × Color = Ink, Bone</td>
+<td>Landscape (3:2) for models 02 to 04, portrait (2:3) for model 01. Keep it empty.</td>
+</tr>
+<tr>
+<td>Nav logo</td>
+<td>22:547</td>
+<td>Type = Mark 22:548, Mark and name 22:550, Lockup 22:554</td>
+<td>Small logos sized for the header.</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>22:557</td>
+<td>Style × Viewport, Cart (text). Transparent D 22:558 / M 22:566 · Bar D 22:571 / M 22:581 · Centered D 22:586 / M 22:595 · Minimal D 22:601 / M 22:606 · Pill D 55:410 / M 55:421 · Ink bar D 55:429 / M 55:442</td>
+<td>Site header in six styles.</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>28:405</td>
+<td>Style × Viewport. Columns D 28:200 / M 28:238 · Line D 28:274 / M 28:285 · Dark D 28:295 / M 28:331 · Newsletter D 28:365 / M 28:385</td>
+<td>The Sign up button is teal because it is the one thing to press.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In-use boards on Playground:</strong>
+- <strong>Headers:</strong>
+  - Transparent: desktop instance 22:333, mobile 22:334
+  - Bar: desktop instance 22:347, mobile 22:348
+  - Centered: desktop 22:357, mobile 22:362
+  - Minimal: desktop 22:371, mobile 22:376
+  - Pill: desktop 55:474, mobile 55:479
+  - Ink bar: desktop 55:496, mobile 55:501
+- <strong>Footers:</strong>
+  - Columns: desktop 28:412, mobile 28:459
+  - Line: desktop 28:508, mobile 28:528
+  - Dark: desktop 28:551, mobile 28:596
+  - Newsletter: desktop 28:643, mobile 28:672</p>
+<h3>6.3 Variables</h3>
+<p><strong>Color</strong></p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>neutral/bone</td>
+<td>#ECEAE5</td>
+</tr>
+<tr>
+<td>neutral/paper</td>
+<td>#F5F4F0</td>
+</tr>
+<tr>
+<td>neutral/ink</td>
+<td>#1C1C1A</td>
+</tr>
+<tr>
+<td>neutral/stone</td>
+<td>#7A7872</td>
+</tr>
+<tr>
+<td>neutral/line</td>
+<td>#D2CFC8</td>
+</tr>
+<tr>
+<td>accent/shutter</td>
+<td>#17807B</td>
+</tr>
+<tr>
+<td>interface-helpers/panel</td>
+<td>#FFFFFF at 62%</td>
+</tr>
+<tr>
+<td>interface-helpers/muted</td>
+<td>#1C1C1A at 66%</td>
+</tr>
+<tr>
+<td>interface-helpers/line</td>
+<td>#1C1C1A at 16%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model 01 colorway</strong> (one mode per color)</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>body</th>
+<th>backdrop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Butter</td>
+<td>#E8D384</td>
+<td>#EAD78D</td>
+</tr>
+<tr>
+<td>Sage</td>
+<td>#A4B596</td>
+<td>#A9B99C</td>
+</tr>
+<tr>
+<td>Lagoon</td>
+<td>#4A9D96</td>
+<td>#52A39C</td>
+</tr>
+<tr>
+<td>Tomato</td>
+<td>#D2543E</td>
+<td>#D65B45</td>
+</tr>
+<tr>
+<td>Lilac</td>
+<td>#B4A5D6</td>
+<td>#B9ABD9</td>
+</tr>
+<tr>
+<td>Bone</td>
+<td>#E9E4D8</td>
+<td>#E8E3D7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Spacing</strong>
+- <strong>Scale:</strong> space/4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128, 160 (each equals its number in px).
+- <strong>Radius:</strong> radius/4 = 4, radius/8 = 8, radius/full = 999.
+- <strong>Aliases:</strong>
+  - pill/radius → radius/full
+  - pill/padding-x → space/16
+  - pill/padding-y → space/8
+  - pill/gap → space/8
+  - pill-group/padding → space/4
+  - pill-group/gap → space/4
+  - control/gap → space/8</p>
+<p><strong>Type</strong>
+- family = Hanken Grotesk
+- size/display = 44
+- size/wordmark = 36
+- size/body = 14
+- size/button = 13
+- size/label = 12</p>
+<h3>6.4 Text styles (all Hanken Grotesk)</h3>
+<table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Weight</th>
+<th>Size</th>
+<th>Line height</th>
+<th>Tracking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Display/Model number</td>
+<td>Medium</td>
+<td>44</td>
+<td>100%</td>
+<td>−2%</td>
+</tr>
+<tr>
+<td>Wordmark/Lockup</td>
+<td>Medium</td>
+<td>36</td>
+<td>100%</td>
+<td>22%</td>
+</tr>
+<tr>
+<td>Wordmark/Nav</td>
+<td>Medium</td>
+<td>14</td>
+<td>100%</td>
+<td>22%</td>
+</tr>
+<tr>
+<td>Body/Regular</td>
+<td>Regular</td>
+<td>14</td>
+<td>140%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Body/Strong</td>
+<td>Medium</td>
+<td>14</td>
+<td>140%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>UI/Button</td>
+<td>Medium</td>
+<td>13</td>
+<td>140%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>UI/Hint</td>
+<td>Regular</td>
+<td>13</td>
+<td>140%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>UI/Label</td>
+<td>Regular</td>
+<td>12</td>
+<td>140%</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h3>6.5 Grid styles</h3>
+<ul>
+<li><strong>Grid/Desktop 1440:</strong> 12 columns, gutter 24, margin 48.</li>
+<li><strong>Grid/Mobile 390:</strong> 4 columns, gutter 16, margin 20.</li>
+</ul>
+<p>There are no paint or effect styles; color lives in the variables.</p>
+<hr />
+<h2 id="s7">7. Artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Link</th>
+<th>Live version (Nov 18)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latent cameras</td>
+<td><a href="https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n">https://claude.ai/artifact/3m9ymKWGAaJ4W9hTAmn16n</a></td>
+<td>1794891663-724a</td>
+<td><strong>The source for the 3D models.</strong> Both cameras. Shared publicly. Source: <code>Assets/09 Source code/Latent cameras (master).html</code></td>
+</tr>
+<tr>
+<td>Model 02 Camera Study</td>
+<td><a href="https://claude.ai/artifact/EErxtuTQ2UFuDvCdwYd6uo">https://claude.ai/artifact/EErxtuTQ2UFuDvCdwYd6uo</a></td>
+<td>1794320295-edee</td>
+<td>Retired. Source: <code>Assets/09 Source code/Retired Camera Study pages/Model 02</code></td>
+</tr>
+<tr>
+<td>Model 01 Camera Study</td>
+<td><a href="https://claude.ai/artifact/RikijHG8i4knXBEdqenUfU">https://claude.ai/artifact/RikijHG8i4knXBEdqenUfU</a></td>
+<td>1794320418-0cbf</td>
+<td>Retired. Source: <code>Assets/09 Source code/Retired Camera Study pages/Model 01</code></td>
+</tr>
+<tr>
+<td>Latent logo explorations</td>
+<td><a href="https://claude.ai/artifact/Hc9ptcxihPmo6odzNa1nMJ">https://claude.ai/artifact/Hc9ptcxihPmo6odzNa1nMJ</a></td>
+<td>1794375248-0803</td>
+<td>Design canvas: the 12 directions, 05A to C, 05B refined, the camera artboard. Source not captured; overview screenshot only.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="s8">8. Open items</h2>
+<ul>
+<li><strong>Models 03 and 04:</strong> not designed yet. Model 04 is $499. Exploded views are planned for both.</li>
+<li><strong>Logo canvas:</strong> the small camera drawing on it may still show an older lever position. The branding chat noted it would be updated once the top was settled.</li>
+<li><strong>Placeholder copy:</strong> the footer copy and Instagram link are placeholders.</li>
+<li><strong>Menu overlay:</strong> the main component is gone. Rebuild it or detach the remaining instance.</li>
+<li><strong>Header choice:</strong> six header styles are still open.</li>
+<li><strong>Footer choice:</strong> four footer styles are still open.</li>
+</ul>
+<hr />
+<h2 id="s9">9. Assets folder</h2>
+<p>Every file is listed in <code>Assets/CATALOG.md</code>, with dimensions and size. Summary:</p>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 Model 02 final renders</td>
+<td>From the Latent cameras page: Light gray and Soft black in three-quarter, plus Light gray front, top, back, side and bottom. 2400×1800, flat and transparent.</td>
+</tr>
+<tr>
+<td>02 Model 02 progress sheets</td>
+<td>Every comparison sheet from the realism passes, in order (angles v1 to v9, three-quarter v1 to v7, soft black, accent comparison)</td>
+</tr>
+<tr>
+<td>03 Model 01 final renders</td>
+<td>From the Latent cameras page: all six colors in three-quarter, plus Butter front, top, back, side and bottom. 2400×1800, flat and transparent.</td>
+</tr>
+<tr>
+<td>04 Model 01 progress sheets</td>
+<td>Color sheets v1 to v4 and angle sheets v1 to v3</td>
+</tr>
+<tr>
+<td>05 Logo</td>
+<td>Lockup and Frame mark (landscape and portrait), ink and bone. SVG straight from Figma, plus PNG.</td>
+</tr>
+<tr>
+<td>06 Figma boards</td>
+<td>Brand sections, Foundations, Sitemap, header set before and after, every header in use, footer set</td>
+</tr>
+<tr>
+<td>07 Live camera pages</td>
+<td>Screenshots of the Latent cameras page and the logo canvas (the canvas overview is low resolution)</td>
+</tr>
+<tr>
+<td>08 AI photo tests</td>
+<td>The reference render and both Weave results (800 px browser captures)</td>
+</tr>
+<tr>
+<td>09 Source code</td>
+<td><code>Latent cameras (master).html</code> (the model source), the script that renders from it, the Figma variables as JSON, and the retired Camera Study pages with their parts and earlier versions</td>
+</tr>
+<tr>
+<td>10 Earlier renders (Camera Study pages)</td>
+<td>The renders made from the retired Camera Study pages, before the later changes: Model 02's six angles plus see-through-viewfinder versions, and Model 01 in six colors and five angles</td>
+</tr>
+</tbody>
+</table></main></body></html>
