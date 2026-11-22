@@ -123,3 +123,49 @@ What should *not* change: 40 mm f/2.8 4/3, the four zones at 1 / 1.5 / 3 / ∞, 
 - Pentax K1000 manual text: https://manualmachine.com/pentax/k1000/9265130-user-manual
 - Olympus M-1 (OM-1) brochure: https://www.alanwood.net/olympus/m-1-brochure-10.pdf
 - Wikipedia, Olympus OM-1: https://en.wikipedia.org/wiki/Olympus_OM-1
+
+## 7. Advance lever: rest pose, swing and stroke (added Nov 22, 2026, branch `research/model-02-lever-shaft`)
+
+**As built** (`master.html` lines 1811–1828). Pivot (−25, Y_TOP, −5), arm 21.5, `rotation.y = π − atan2(5.5, 21)` = 165.3°. Three.js rotation about +y sends local +x to (cos θ, 0, −sin θ). Tip = (−25 + 21.5 cos 165.3°, −5 − 21.5 sin 165.3°) ≈ **(−45.8, −10.5)**. That is pointing out toward the −x end, past the shutter button. **Calc** (it confirms the caller's arithmetic). No animation.
+
+### What the sources say (lever-wind compacts and rangefinders)
+| Camera | Source text | Label |
+|---|---|---|
+| Konica C35 | "Winding in one action with camera top lever"; "in an arc of 132°"; "pull-out angle 30°" (manual, Major Specifications p. 46) | verified |
+| Olympus 35 SP | "Lever type single stroke advancing, preliminary lead angle 30°… advancing stroke angle 120°"; "Lead angle of 30 degrees permits a comfortable rest position for the thumb" (sales manual) | verified |
+| Canonet G-III 17 | "camera-top lever's 127° single stroke. Partial strokes not enabled." (Canon Camera Museum) | verified |
+| Olympus 35 RC | "Advancing angle 150° in a single stroke or several smaller strokes" (manual, OCR reads "1500") | verified |
+| Leica M6 | "The rapid-wind lever has a 30° ready position, and can be operated without taking the LEICA from your eye"; the thumb rests on the lever "in its working, stand-off position" (M6 manual, degree sign garbled) | verified |
+| Canon A-1, Nikon FM2 | Stand-off "away from the camera body", then wind "to the right" (see model-01.md section 7) | verified |
+| Canonet (1961) | Wind lever "on the base of the camera" (35mmc teardown) | verified. This shows lever placement varied in this class. |
+
+1. **Pivot vs release.** None of the texts above says where the release sits relative to the lever. From photos, the 35 RC/SP, Canonet G-III, Konica C35 and Electro 35 all put the release as a separate button in front of the lever (lens side), with the lever pivot behind it near the back edge at the take-up end. The frame counter is a small window next to the lever hub. **Typical (from photos, not text-verified).** A coaxial release is the SLR pattern (model 01). It isn't needed here. To verify, read the labelled feature diagrams in the 35 SP sales manual or the C35 manual p. 14.
+2. **Rest pose.** The lever parks against the body and is pulled out (or rests) about **30°** so the thumb can get behind the tip. Three independent sources agree: the C35, the 35 SP and the M6. **Verified.** The direction follows the A-1 and FM2: the stand-off is rearward, and the tip points inward along the back edge. **Verified (SLR text), Typical for compacts.**
+3. **Stroke.** **120–150° in compacts** (35 SP 120°, Canonet 127°, C35 132°, 35 RC 150°). **Verified.** The thumb pushes the tip back and then out to the photographer's right (−x), so the stroke ends pointing at the near end. It springs back to the stand-off. **Verified (A-1, FM2), Typical for compacts.**
+4. **Separate pivot.** Yes, there is precedent. A separate lever and release is the normal compact layout (Typical, above). A pivot 33.5 mm in from the end, as built, is further inboard than that pattern suggests. The exact pivot-to-end distances on the references are **unknown**. Measure them from a scaled top-view photo or a service manual.
+
+### Verdict on 02 as built
+- **Stroke, 130°: correct.** It sits in the middle of the verified compact range. Keep it.
+- **Rest pose: wrong.** At θ = 165° the lever sits where a real lever *ends* its stroke. This is the same error model 01 had.
+- **Pivot: plausible but too far inboard.** It can't simply be flipped to rest inward. At (−25, −5), any stand-off from 0° to 30° drives the arm into the shoe rails (x ±9.75, z −10.75 to 6.75). At 20° the arm's front edge reaches about z −6.2 at x −9.75. **Calc.** The 21.5 mm arm is too long for that pivot.
+
+### Recommended fix (code convention: arm direction = (cos θ, −sin θ), θ = `rotation.y`)
+| Setting | Value | Check (calc; arm half-width 5.2 → 3.7, tip knob r 2.9, cap r 6.4) |
+|---|---|---|
+| **Pivot** | **(−35, Y_TOP, −8)**, moved 10 mm out and 3 mm back | Cap to shutter collar (−43, 5, r 6.6): centres 15.3 apart, **2.3 mm clear**. Cap's back edge at z −14.4, inside the back face (−16.5). It sits near the take-up (x −38 to −42), which shortens the gear train. |
+| **REST** | `adv.rotation.y = THREE.MathUtils.degToRad(30)`, a 30° stand-off (C35, 35 SP, M6) | Tip at about (−16.4, −18.8). The knob stands about 5 mm proud of the back for the thumb. The shoe is clear: the knob sits about 3.8 mm outboard of the rail in x and 5 mm behind it in z. |
+| **Stroke** | +130° (increasing θ) to **θ = 160°**, then spring back to 30° | Mid-stroke tip at (−35, −29.5), behind the body as on real levers. End tip at about (−55.2, −15.4); the knob reaches x −58.1, inside the end (−58.5). The arm stays in z ≤ −1.6 throughout, so it **never enters the front half** and clears the shutter by about 4.7 mm at θ = 160°. |
+| Home (optional) | θ = 0°, pushed flush | The knob's inner edge is at x −10.6, 0.85 mm clear of the shoe rail. **Calc, tight.** Skip it if it isn't animated. |
+| Frame counter | **No move needed** at (−25, 9.4). It is 7+ mm clear of the arm at every angle. | Optional, to match the typical layout: move it toward the hub, e.g. (−28, 2). That leaves about 2.2 mm to the cap and 5.1 mm to the shutter collar. Don't use (−33, 3): it touches the collar. A counter coaxial under the cap has **no precedent found** in this pass. |
+
+The code change is two lines. In `part('Advance lever', …)`, change the position to `[-35, Y_TOP, -8]`. Change `adv.rotation.y` to `THREE.MathUtils.degToRad(30)`. Optionally, change the spec to "Single stroke, 130 degrees, 30 degree stand-off". Owner: **3d-designer**. The pivot move changes the gear train, so the **hardware-engineer** should re-check take-up and sprocket drive (research/hardware/model-02.md, line 85). To check, look at the top view: at rest the tip points toward the shoe, behind it, and no part of the lever crosses z = −1.6 at any stroke angle.
+
+What should *not* change: the 130° stroke, the separate release at (−43, 5), the arm shape and length, and the shoe position.
+
+Added sources:
+- Konica C35 manual (butkus): https://www.butkus.org/chinon/konica/konica_c35/konica_c35.pdf
+- Olympus 35 SP sales manual: https://mikeeckman.com/wp-content/uploads/2023/03/Olympus35SPSalesManual.pdf
+- Olympus 35 RC manual: https://www.cameramanuals.org/olympus_pdf/olympus_35rc.pdf
+- Canon Camera Museum, Canonet G-III 17: https://global.canon/en/c-museum/product/film84.html
+- Leica M6 manual: https://www.cameramanuals.org/leica_pdf/leica_m6.pdf
+- 35mmc, Canonet teardown (base lever): https://www.35mmc.com/08/10/2020/its-dead-jim-a-dissection-of-an-old-rangefinder-camera-by-bob-janes/
