@@ -1813,7 +1813,7 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
   // film advance lever
   const adv = new THREE.Group();
   adv.add(mesh(latheY([[5.6, 0], [5.6, 0.9], [0, 0.9]]), M.steelPlain));
-  const Ln = 21.5, s = new THREE.Shape();
+  const Ln = 19.5, s = new THREE.Shape();
   s.moveTo(0, 5.2); s.quadraticCurveTo(Ln * 0.5, 3.9, Ln, 3.7);
   s.absarc(Ln, 0, 3.7, Math.PI / 2, -Math.PI / 2, true);
   s.quadraticCurveTo(Ln * 0.5, -3.9, 0, -5.2);
@@ -1826,11 +1826,12 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
   cap.add(mesh(latheY([[6.4, 0], [6.4, 1.9], [5.8, 2.5]]), M.steelPlain));                 // side and chamfer: plain satin
   cap.add(mesh(latheY([[5.8, 2.5], [2.2, 2.5], [2.2, 2.0], [0, 2.0]]), M.steel));         // top face: brushed
   cap.position.y = 2.8; adv.add(cap);
-  // rest pose: a 30 degree stand-off, the arm lying back along the rear edge and pointing in toward the middle, as on the
-  // Konica C35, Olympus 35 SP and Leica M6. The 130 degree stroke swings it back and out to the -x end (theta 30 to 160).
-  // research/cameras/model-02.md section 7
-  adv.rotation.y = THREE.MathUtils.degToRad(30);
-  part('Advance lever', adv, [-35, Y_TOP, -8], { explode: [0, 1, 0], spec: 'Single stroke, 130 degrees, 30 degree stand-off' });
+  // rest pose: folded in at a 12 degree stand-off (K1000 rests at 10), the arm along the rear edge pointing in toward the
+  // middle, tip inside the body outline (Caitlin, option B). The thumb pulls it out to the 30 degree ready position
+  // (Konica C35 "pull-out angle", Olympus 35 SP, Leica M6), then the 130 degree stroke swings it back and out to the -x end.
+  // Arm shortened from 21.5 to 19.5 mm so the tip clears the shoe by about 3 mm. research/cameras/model-02.md section 7
+  adv.rotation.y = THREE.MathUtils.degToRad(12);
+  part('Advance lever', adv, [-35, Y_TOP, -8], { explode: [0, 1, 0], spec: 'Single stroke, 130 degrees, folds flush and pulls out to a 30 degree ready position' });
 
   // frame counter
   const fc = new THREE.Group();
