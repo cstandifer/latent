@@ -158,3 +158,57 @@ Design changes go to `3d-designer` only after Caitlin decides. Nothing in the mo
 7. olympustrip.co.uk, Trip 35 selenium cell secure screws (the cell is a ring): https://olympustrip.co.uk/?p=6575
 8. Megatron selenium photo-electric cells (sensitivity, sizes; maker closed in 2010): https://otc.co.uk/megatron/selenium/index.html
 9. ISO 1222:2010, *Photography — Tripod connections* (iTeh sample PDF): https://cdn.standards.iteh.ai/samples/55918/c73a7958dcef45ada49bf2fdcc959786/ISO-1222-2010.pdf
+
+## 7. Rewind shaft vs viewfinder clearance
+Nov 22, 2026, branch `research/model-02-lever-shaft`. Approved by Caitlin. This follows up "Rewind shaft against the finder" in section 2. Model block now at l.1738–1946. Since section 2 was written, the model has gained an end-wrapping door, a film window at x 39 and an ISO 100–400 dial; read sections 2 and 6 with that in mind. No model edits.
+
+**Inputs [preview]:** finder window at (34, 59.8, front), opening 17.2 wide (x 25.4–42.6), outer frame x 24–44 (l.1745, 1763). Eyepiece at (34, 59.8, back), opening 9 wide (x 29.5–38.5) (l.1920–1923). Rewind/cartridge axis x 43, z 0 (l.1874). The top-plate cavity is y 51.8–67.8 and the finder opening is y 54.7–64.9, so the shaft passes the whole finder height; it can't go over or under it. Light cell frame x −7 to 20 (l.1766–1769). ISO dial (22, top, −4.5) Ø12.4 (l.1891).
+
+**Finder as a real optical path [estimate]:**
+- Type: a three-element Albada (reverse-Galilean bright-line) finder. The Trip 35's finder "has 3 elements" [12], and its finder and meter are one assembly that sits in the top opening, held by two screws [11]. The Kodak Albada patent US 3,575,082 [10] is a published 3-element prescription: objective 1.78 thick, air 10.54, frame/meniscus lens 1.52, air 15.37, eyepiece 1.91. Summed, that is **≈ 31.1 mm long**, which fits the 33 mm body. Its magnification is 0.426×, against the model's "0.6x", so I'm assuming a 0.6× design has a similar length. Not sourced.
+- Placed in z: objective z 15.5 to 13.7, **frame lens z 3.2 to 1.6**, eyepiece z −13.8 to −15.7.
+- Beam half-width: I assume a linear taper from the window's clear half-width of 8.6 to the eyepiece's 4.5. That gives **6.50 at z 0** and **6.82 at the frame lens**.
+- Housing: the frame lens needs a 0.5 mm edge for mounting, and the moulded tunnel wall is 0.8 mm. Both are my assumptions; the Trip's later finder block is plastic [11].
+- Result: the housing's outer +x face is at **x 41.3 at z 0** and **x 42.1 across the frame-lens boss** (z 1.6–3.2).
+
+**Rewind shaft [estimate, weakly sourced]:** I found no published shaft or fork diameter in parts listings (Pentax and Leica pages give only weight or nothing). The Trip's rewind is a separate "rewind-shaft assembly" with a **sleeve** (metal early, plastic later) that pulls out [11]. One forum answer gives an AE-1 Program crank thread of M3×0.5 [13]; it's a weak source. So I checked two cases: a **bare Ø3 shaft** and a **Ø6 sleeve** around it (the sleeve size is my assumption). The fork engages the spool below y 51.8, so it doesn't meet the finder.
+
+**Cross-section at y 59.8 [estimate on preview coordinates]:**
+| Case | Worst point | Shaft edge | Housing face | Clearance |
+|---|---|---|---|---|
+| Bare Ø3 shaft | z 0 | x 41.5 | x 41.3 | **+0.2 mm** |
+| Ø6 sleeve (Trip-style) | z 1.6, boss | x 40.46 | x 42.1 | **−1.6 mm (overlap)** |
+| Ø6 sleeve | z 0, against the light path itself | x 40.0 | glass edge x 40.5 | **−0.5 mm** |
+
+**Verdict: FAIL as modeled.** With the Trip-style sleeve, the shaft cuts into the finder's light path. A bare Ø3 shaft leaves only 0.2 mm, which is marginal and depends on assumptions I couldn't source.
+
+**How real compacts handle it [estimate]:** in the Trip, the finder-meter block and the rewind sleeve are separate parts [11]. The rewind sits outboard of the finder, in a body 7 mm wider than Model 02 (124.8 against 117 [5]). The rewind/cartridge axis can't move outward: the cartridge already leaves 1.5 mm to the end wall (section 2). Shrinking the finder would change the "0.6x" spec. That leaves **moving the finder inward**, which keeps the finder ending before the shaft.
+
+**Smallest fix [estimate]:** move the **viewfinder window and eyepiece centre from x 34 to x 31.5** (both, so they stay coaxial). I'm assuming a Ø6 sleeve and 0.5 mm running clearance.
+- Clearance: **+0.86 mm** at the frame-lens boss and **+1.2 mm** at z 0. With a bare Ø3 shaft it rises to about 2.7 mm.
+- Light cell: the finder frame becomes x 21.5–41.5, leaving 1.5 mm to the cell frame (x 20), down from 4 mm. To keep the 4 mm gap, move the cell centre from x 6.5 to **x 4.0** (frame x −9.5 to 17.5). That still leaves 19.2 mm to the logo (ends x −28.7).
+- ISO dial: its spindle (assumed Ø3 at x 22, z −4.5) sits about **1.3 mm** from the moved housing's inner face (x 24.8 at z −4.5), down from about 3.8. That passes, but it's tight. The dial knob itself is above the top skin (y ≥ 67.8), so it can't collide.
+- Front balance: the logo comment (l.1774–1775) says the logo sits "14.5 mm in from the end ... the same margin the viewfinder has". After the move, the finder margin is 17 mm. To keep the rule, move the logo start from x −44 to x −41.5. Otherwise accept the mismatch; that's Caitlin's call.
+- Side benefit: horizontal parallax to the lens axis drops from 34 to 31.5 mm.
+- Not an option: the rewind knob can't move to +x. It must stay coaxial with the cartridge, which has no room outward.
+
+**Bounded test (cheap, not run):** calipers on a Trip 35, or any lever-wind compact with an end rewind. Measure:
+1. The rewind sleeve's outer diameter.
+2. The gap from the finder block to the sleeve.
+
+This gives a **[measurement]** for the 0.5 mm running clearance and the Ø6 assumption. It can share the session with the cell measurement in section 4.
+
+**Still unvalidated:** the 0.6× finder's real length and element sizes; the sleeve diameter; the wall and mounting allowances; the ISO dial spindle size.
+
+**Decisions for Caitlin:**
+1. Approve moving the finder and eyepiece to x 31.5.
+2. Move the light cell to x 4.0, or accept a 1.5 mm gap.
+3. Move the logo to x −41.5 to keep matched margins, or accept 14.5 against 17.
+
+Changes go to `3d-designer` after you decide.
+
+### Sources (section 7)
+10. US 3,575,082 (Eastman Kodak, 1971), *Albada viewfinder having three lens components*: https://patents.google.com/patent/US3575082A/en
+11. Trip 35 repair notes (finder-meter assembly; rewind-shaft assembly with sleeve): https://s3.amazonaws.com/idarmethod/TopFolder/TripIndex.html
+12. olympustrip.co.uk, (L1) Trip 35 Viewfinder Front Lens ("3 elements"): https://olympustrip.co.uk/?p=5939
+13. UniquePhoto community Q&A, AE-1 Program rewind crank mount, M3×0.5 (forum answer, weak): https://www.uniquephoto.com/community/qa/what-thread-size-fits-the-canon-ae-1-program-rewind-crank-mount
