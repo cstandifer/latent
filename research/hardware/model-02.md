@@ -212,3 +212,54 @@ Changes go to `3d-designer` after you decide.
 11. Trip 35 repair notes (finder-meter assembly; rewind-shaft assembly with sleeve): https://s3.amazonaws.com/idarmethod/TopFolder/TripIndex.html
 12. olympustrip.co.uk, (L1) Trip 35 Viewfinder Front Lens ("3 elements"): https://olympustrip.co.uk/?p=5939
 13. UniquePhoto community Q&A, AE-1 Program rewind crank mount, M3×0.5 (forum answer, weak): https://www.uniquephoto.com/community/qa/what-thread-size-fits-the-canon-ae-1-program-rewind-crank-mount
+
+## 8. Film transport behind the moved lever
+Nov 22, 2026, branch `model/02-lever-finder`. Paper check approved by Caitlin. Model block read at l.1814–1834 (lever) and 1765, 1779, 1897, 1929, 1972. No model edits. All coordinates are plan view (x, z); film plane assumed z −12.5 (section 2).
+
+**Inputs [preview]:** lever pivot (−35, top, −8), arm 19.5, θ 12° rest → 30° ready → 160° end (130° stroke). Shutter release (−43, 5). Frame counter (−25, 9.4). Rewind release (−34, base, 0). Finder and eyepiece now centred x 31.5. Light cell now x 4.0 (frame −9.5 to 17.5). ISO dial (22, −4.5).
+
+**Proposed internal layout [estimate]:**
+| Part | Centre (x, z) | Envelope | Basis |
+|---|---|---|---|
+| Sprocket, 8 teeth | (−26, −6) | pitch Ø12.1 (38 mm ÷ π), tips ≈ Ø13.3 → x −32.7 to −19.4 | 8-tooth sprocket turns exactly 360° per frame [14]; 8 perfs = 38.0 mm [1, 2]. Tangent to the film plane at z −12.5 |
+| Take-up spool, full roll | (−44, 0) | Ø20.7 → x −54.4 to −33.7 | section 2; 1.6 mm to the inner wall (−56) |
+| Lever shaft | (−35, −8) | Ø3 assumed, Ø6 boss in the top plate | as modeled |
+- Sprocket to full take-up: centres 19.0 apart, radii 6.65 + 10.35, **2.0 mm clear**. Sprocket to gate edge (−18): 1.4 mm for the rail. Both tight but workable [estimate].
+
+**(1) Can the shaft drop vertically?** In plan the shaft sits in the cusp between the two envelopes: 12.04 from the take-up axis (**0.2 mm** to a full roll with a Ø3 shaft) and 9.22 from the sprocket axis (**1.1 mm**). So it **must not enter the film chamber**. It doesn't need to: the lever, clutch and gears live in the top-plate cavity (y 51.8–67.8, 16 mm) and on the chassis deck above the film's top edge (y 45.9). The shaft ends at about y 50, and the sprocket and take-up shafts come up to meet the train [estimate]. **Pass, on that condition.**
+
+**(2) Drive layout [estimate; precedent cited where found].**
+- Lever → one-way ratchet on the lever shaft → idler → **sprocket pinion** (positive drive) and **take-up pinion** (through a slip clutch, so the spool can overdrive as the roll grows). The take-up has to turn ≥ 1.01 rev per frame on the bare Ø12 core (38 ÷ 37.7) and only 0.58 rev on a full Ø20.7 roll, hence the clutch.
+- The **sprocket shaft makes one turn per frame** [14]. Put three things on it: the frame-stop cam (a pawl drops in at 360° and locks the wind until release), the **shutter cocking cam**, and the **counter pin**. The Trip 35 shows a top-deck gear that cocks the leaf shutter in "one revolution" [11], which is the same one-turn-per-frame idea (the Trip uses a thumbwheel, not a lever).
+- **Cocking link:** a slide in the top deck from the sprocket cam (x −26) toward the lens, then down to the shutter's cocking lever above the barrel at x ≈ −15. Unsourced geometry.
+- **Frame counter (−25, 9.4):** 15.4 mm from the sprocket axis. A pawl on the sprocket cam steps a Ø14 ratchet disc under the window once per turn. Plausible; it doesn't need to move.
+- **Shutter release (−43, 5)** lies over the take-up (5.1 from its axis), so its plunger can't drop through. It has to turn horizontal inside the top plate and run to the lens alongside the cocking slide. That's normal for top-release compacts, but **I found no teardown text that confirms the route**.
+- **Rewind release (−34, base, 0)** is 10 mm from the take-up axis, under the roll's edge. Its job is to declutch the sprocket. It works through a bottom-deck lever (y 5–10.9), but it is **8 mm off the sprocket axis**. Optional tidy: move it to (−26, base, −6), coaxial with the sprocket, if Caitlin wants the base to read true.
+- I found no lever-compact service manual text in this pass that gives the gear count. The C35, 35 SP and 35 RC sources (camera research, section 7) give angles only.
+
+**(3) One 130° stroke = one 38 mm frame? [estimate, arithmetic]**
+- Sprocket needs 360° per frame. Allow about 10° for ratchet pick-up and the stop pawl, so about 120° is effective: **ratio 360 ÷ 120 = 3.0 : 1** step-up. With no lost motion, 360 ÷ 130 = 2.77 : 1. Take-up: ≥ 1.2 rev per frame for slip margin, so ≥ 3.6 : 1.
+- Thumb travel: 19.5 × 130° × π/180 = **44.2 mm** of tip arc for 38 mm of film, a ratio of 1.16. That's a sensible feel.
+- **Packaging catch:** a single direct 3 : 1 mesh at the 9.22 mm lever-to-sprocket centre distance needs a lever gear of pitch radius 6.9 (Ø13.8). Swept through 130°, it reaches z −14.9 against the inner back wall at −15, a **0.1 mm** gap. So use an idler or a two-stage train (about 1.7 × 1.75) with a lever gear of radius ≤ 5.5, kept inside the cap's footprint (r 6.4). An idler also fixes the rotation direction, which depends on the film wrap.
+
+**(4) ISO dial spindle vs moved finder [estimate, restated from section 7]:** a Ø3 spindle at (22, −4.5) has its edge at x 23.5. The finder housing's inner face at z −4.5 is at x 24.8. Clearance is **1.3 mm**: pass, tight. The dial knob is above the top skin and can't collide. The meter movement behind the moved cell (x −9.5 to 17.5) still meets the spindle at x 22.
+
+**Verdict: MARGINAL. It works with three conditions, and the exterior doesn't need to change.**
+1. The lever shaft stops in the top deck (y ≥ 50).
+2. Use an idler or two-stage train, not a direct 3 : 1 mesh.
+3. The release routes horizontally above the take-up.
+These are internal design rules, not model edits. Optional exterior tidy: move the rewind release to (−26, base, −6).
+
+**Blocking assumption:** the film plane at z −12.5 and the full roll at Ø20.7 (from a 0.14 mm base and an assumed 12 mm core). If the roll or the spool flange is about 1 mm larger, the 2.0 mm sprocket gap and the 1.6 mm wall gap shrink to almost nothing.
+
+**Bounded test (not run):** on any lever-wind compact with the back open (the Trip borrow in section 4, or a C35 or 35 RC), use calipers to measure:
+1. The take-up spool's core and flange diameters.
+2. The sprocket's tip diameter and its distance to the gate edge.
+3. The lever-pivot-to-end distance.
+
+That turns the table above into **[measurement]**. **Still unvalidated:** gear module and tooth counts, clutch torque, cocking-slide route, shutter-lever position on the lens, counter disc size.
+
+**Decisions for Caitlin:** (a) accept MARGINAL with the three internal rules; (b) optionally move the rewind release to sit under the sprocket at (−26, base, −6) (owner `3d-designer`).
+
+### Sources (section 8)
+14. US 4,378,965, *Sprocket wheel for photographic camera*: an 8-tooth sprocket advances one frame in exactly 360°: https://patents.google.com/patent/US4378965A/en
