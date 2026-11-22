@@ -1657,7 +1657,15 @@ const Y_TOP = Y_TOP0 + TOP_H;         // 67.8, top surface
 const ZF = D / 2;                     // front face of the plates
 const LENS_Y = Y_MID0 + MID_H / 2;    // lens axis height
 
-part('Chassis', mesh(slab(W - 3, D - 3, R - 1.5, Y_TOP - 3, 0.4), M.core), [0, 1.5, 0], { spec: 'Die-cast inner frame' });
+// the chassis is bored through under the lens axis so the tripod bush can run up into it (several threads of engagement)
+const chassisGeo = (() => {
+  const sh = rrShape(W - 3, D - 3, R - 1.5), bev = 0.4, hole = new THREE.Path();
+  hole.absarc(0, 0, 3.9, 0, Math.PI * 2, true); sh.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: Y_TOP - 3 - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 5, curveSegments: 24 });
+  g.rotateX(-Math.PI / 2); g.translate(0, bev, 0);
+  return crease(g);
+})();
+part('Chassis', mesh(chassisGeo, M.core), [0, 1.5, 0], { spec: 'Die-cast inner frame' });
 const bottomGeo = (() => {
   // the plate has real openings for the tripod bush and the rewind button; the bevel countersinks each one
   const sh = rrShape(W, D, R), bev = 0.7;
@@ -1957,12 +1965,13 @@ for (const sx of [-1, 1]) {
   // tripod bush: a steel insert set just below the plate, with a real threaded bore
   const tri = new THREE.Group();
   const bore = [[3.9, 0.9], [3.9, 0.12], [3.3, 0.12]];
-  // the thread steps inward as it goes deeper, so the turns show as rings from straight below
-  for (let i = 0; i < 8; i++) bore.push([(i % 2 ? 3.3 : 3.0) - i * 0.04, 0.2 + i * 0.16]);
-  bore.push([2.7, 1.42], [0, 1.42]);
+  // 1/4-20 bush about 4.4 mm deep, roughly three and a half turns at the 1.27 mm pitch (ISO 1222), running up through the
+  // bottom plate into the chassis. The thread steps inward as it goes deeper, so the turns show as rings from straight below
+  for (let i = 0; i < 8; i++) bore.push([(i % 2 ? 3.3 : 3.0) - i * 0.04, 0.2 + i * 0.55]);
+  bore.push([2.7, 4.4], [0, 4.4]);
   tri.add(mesh(latheY(bore, 64), M.steelPlain));
-  const floorDisc = down(mesh(new THREE.CircleGeometry(2.7, 40), M.pit)); floorDisc.position.y = 1.4; tri.add(floorDisc);
-  for (const rr of [1.3, 2.0]) { const t = down(mesh(new THREE.RingGeometry(rr, rr + 0.22, 48), M.steelPlain)); t.position.y = 1.39; tri.add(t); }
+  const floorDisc = down(mesh(new THREE.CircleGeometry(2.7, 40), M.pit)); floorDisc.position.y = 4.38; tri.add(floorDisc);
+  for (const rr of [1.3, 2.0]) { const t = down(mesh(new THREE.RingGeometry(rr, rr + 0.22, 48), M.steelPlain)); t.position.y = 4.37; tri.add(t); }
   part('Tripod socket', tri, [0, 0, 0], { explode: [0, -1, 0], spec: '1/4 inch thread, steel insert' });
 
   // rewind release: a small domed button sitting down in its countersunk opening
