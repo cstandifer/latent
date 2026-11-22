@@ -441,6 +441,9 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
+| Nov 22 | Claude (product page plan) | Storyboard stills for the Model 01 and 02 product pages, copy options, a strap and Gear page pattern modelled on Polaroid's strap pages, and the stills sent to a new Figma Wireframes page | Chose the scroll story per camera; rewrote or rejected several copy lines; rejected hand-drawn straps on the renders; chose Transparent header and Line footer; asked for real photos, not renders, for add-ons |
+| Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
+| Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -509,3 +512,30 @@ The AI contributions for this work are logged in section 10.
 8. **Left for the product page copy:** don't say the cell "powers" the exposure or compensates for filters; describe f/2.8–f/16 as "for flash"; decide whether to name shutter speeds.
 
 Branches: `research/model-02-lever-shaft` (PR #3) and `model/02-lever-finder` (PR #4). Renders in `Assets/01`–`04` and the private 3D link still show the earlier model until re-rendered and republished.
+
+## 13. Product pages for Models 01 and 02 (Nov 22)
+
+Planned on a storyboard (https://claude.ai/artifact/PFYUmLNZ9WrfZJkgJ2FcbA), sent as stills to the Figma Wireframes page (node 149:118), then built in `site/`. Product page is due Tuesday, Nov 24.
+
+1. **Request:** product pages that show what each camera is like to use, decided from stills.
+   **Choice:** each page opens on the live 3D camera with pill selectors, then tells a short scroll story, then ends in a buy area. Model 02: zone focus, wind on, carry. Model 01: hands on, half-frame pairs, flash. Rejected: a cameras category page (the nav has a Cameras dropdown instead) and a configurator. Reason for both: ask Caitlin.
+   **Outcome:** `site/product/model-02.html`, `site/product/model-01.html`.
+2. **Request:** copy should describe the experience, not the spec.
+   **Choice:** Model 02 "It won't / happen twice.", "Ready before you are.", "Pick near, middle or far. Then just shoot." Model 01 "you had / to be there.", "made for your hands.", "every photo gets a plus one.", "nobody saw / it coming." Rejected: "just look" ("I don't like 'just look'") and a "forget the camera" line ("doesn't make sense").
+   **Outcome:** copy is in the two pages. No copy sits over a photo. No sound anywhere.
+3. **Request:** "maybe leave it off the render. it looks bad. both of them." (hand-drawn straps on the camera renders)
+   **Choice:** straps come off the renders. The strap is its own Gear product, shown with real photos, following Polaroid's strap pages. Model 02's is called "Shoulder strap", Model 01's "Wrist strap". Rejected: drawing over 3D renders.
+   **Outcome:** add-on rows use photo slots. All photos are placeholders; Caitlin will look for royalty-free photos later.
+4. **Request:** "for header let's go with transparent header 1 and the minimal line footer 2"
+   **Choice:** Transparent header, Line footer. Rejected: the other header and footer options in the Figma Playground.
+   **Outcome:** both are on the Figma stills and in `site/`. ROADMAP.md still lists this as open; that file belongs to the orchestrator.
+5. **Request:** "i like that scroll controls the motion - i dont like when it just moves too fast"
+   **Choice:** scroll position drives every motion directly. Chapters are tall (320vh) and values follow scroll with a soft lag. Rejected: animations that play on their own once a chapter is reached. The camera's turn between angles stays the model's own 0.8 second move for now ("design as is and we can change it if i dont like it").
+   **Outcome:** `site/js/product.js`, `site/css/product.css`.
+6. **Build choices by Claude, not yet reviewed by Caitlin:**
+   - The 3D master file is not edited. The page shows it in a frame, hides its controls, and presses its buttons.
+   - Model 01's hands-on chapter uses a three-item list instead of the still's leader lines, because lines cannot track the live 3D model reliably.
+   - The flash is a brief full-screen white frame, fired once.
+   - Nav labels follow the sitemap (Cameras, Film, Gear, Journal). The Figma header component says Cameras, Accessories, Journal, About. Open: which one.
+   - Tech specs follow section 12 item 8: exposure reads "Automatic. No battery." and aperture "f/2.8 to f/16 for flash".
+7. **Not final:** photos, add-on prices, the film's name, size and weight, accordion text, and checkout are placeholders, marked in square brackets on the page. See `site/README.md`.
