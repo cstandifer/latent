@@ -438,6 +438,9 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 19 | hardware-engineer | Fit and power check, labeled preview or estimate | Chose the taller door and the tripod socket |
 | Nov 19 | 3d-designer | Applied the 10 model changes; proposed the door notch | Chose the notch over an eyepiece-in-door or a taller body |
 | Nov 19 | code-reviewer | Review of the model changes | Flagged the lever swing direction for a check; Caitlin to decide |
+| Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
+| Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
+| Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -491,3 +494,17 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 - **Still physically unvalidated:** everything in the hardware reports is a geometric preview or planning estimate. A foam-core 1:1 mockup with a real cartridge is proposed.
 
 The AI contributions for this work are logged in section 10.
+
+## 12. Model 02 follow-up checks (Nov 22)
+
+1. **Request:** Caitlin asked whether Model 02 had been checked as thoroughly as Model 01. It hadn't: the lever pose and the rewind shaft were open.
+2. **Findings** (research/cameras/model-02.md section 7, research/hardware/model-02.md sections 7–8):
+   - The 130° lever stroke matches real compacts (120–150°), but the lever parked where a real one ends its stroke, pointing out past the shutter button.
+   - The rewind shaft and its sleeve would cut about 1.6 mm into the viewfinder (estimate).
+3. **Choice:** move the lever pivot to (−35, top, −8). Rest it folded in at 12°, with the arm 2 mm shorter (19.5 mm), so it stays inside the body outline and about 3 mm from the hot shoe. It pulls out to a 30° ready position before winding. Rejected the 30° stand-off (tip hung about 5 mm past the back) and 12° with the full-length arm (about 1 mm from the shoe).
+4. **Choice:** move the viewfinder window and eyepiece from x 34 to x 31.5. Also move the light cell (x 6.5 → 4.0) and logo (x −44 → −41.5), so the front keeps its approved spacing (logo and finder both 17 mm from their ends).
+5. **Choice:** deepen the tripod thread from one turn to about 3.5 turns (4.4 mm), running up into the chassis. Visual only.
+6. **Logged as an assumption, not tested:** that the 24.2 × 10.2 mm selenium cell can run the meter with no battery. Settling it needs a caliper measurement of a real Trip 35's cell (hardware report section 4). Optional f/22 was not added.
+7. **Left for the product page copy:** don't say the cell "powers" the exposure or compensates for filters; describe f/2.8–f/16 as "for flash"; decide whether to name shutter speeds.
+
+Branches: `research/model-02-lever-shaft` (PR #3) and `model/02-lever-finder` (PR #4). Renders in `Assets/01`–`04` and the private 3D link still show the earlier model until re-rendered and republished.
