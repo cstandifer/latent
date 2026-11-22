@@ -1760,18 +1760,20 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
     const view = mesh(new THREE.PlaneGeometry(17.2, 10.2), new THREE.MeshStandardMaterial({ map: labelTexture(c), roughness: 0.55 })); view.position.z = 0.24; vf.add(view);
   }
   const gl = mesh(new THREE.ShapeGeometry(rrShape(17.4, 10.4, 1.6)), coverGlass); gl.position.z = 0.72; vf.add(gl);
-  part('Viewfinder window', vf, [34, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Bright-line finder, 0.6x' });
+  // finder centre at x 31.5, not 34, so the housing ends before the rewind shaft at x 43 (Ø6 sleeve, 0.5 mm running
+  // clearance); the eyepiece on the back moves with it. research/hardware/model-02.md section 7
+  part('Viewfinder window', vf, [31.5, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Bright-line finder, 0.6x' });
 
   const cell = new THREE.Group();
   cell.add(mesh(frameZ(27, 13, 2.6, 24.2, 10.2, 1.5, 1.0, 0.3), M.black));
   const ribs = mesh(ribbed(24.6, 10.6, 1.23, 0.36), new THREE.MeshPhysicalMaterial({ color: 0x3b4249, roughness: 0.24, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.2 }));
   ribs.position.z = 0.3; cell.add(ribs);
-  part('Light cell', cell, [6.5, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Selenium cell, runs the meter with no battery' });
+  part('Light cell', cell, [4.0, FRONT_Y, ZF - 0.05], { explode: [0, 0, 1], spec: 'Selenium cell, runs the meter with no battery' });
   ribs.castShadow = false; ribs.receiveShadow = false;
 
   // logo: the Latent lockup, engraved into the front plate in the open space left of the light cell.
   // Corner arms are a quarter of the frame's short side, the rule used across the brand.
-  // The empty 3:2 frame alone; the name is on the lens ring, as on model 01. It sits 14.5 mm in from the
+  // The empty 3:2 frame alone; the name is on the lens ring, as on model 01. It sits 17 mm in from the
   // end of the plate, the same margin the viewfinder has on the other side.
   for (const [key, LW, withName] of [['frame', 15.3, false]]) {
     const k = 40, LH = 10.2, cw = LW * k, ch = LH * k, c = canvasOf(cw, ch), x = c.getContext('2d');
@@ -1794,7 +1796,7 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
     logo.userData.engraving = true;
     logo.visible = key === 'frame';
     logoParts[key].push(logo);
-    part('Logo', logo, [-44 + LW / 2, FRONT_Y, ZF + 0.03], { cast: false, spec: 'Latent mark, engraved and paint-filled' });
+    part('Logo', logo, [-41.5 + LW / 2, FRONT_Y, ZF + 0.03], { cast: false, spec: 'Latent mark, engraved and paint-filled' });
   }
 
 }
@@ -1824,8 +1826,11 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
   cap.add(mesh(latheY([[6.4, 0], [6.4, 1.9], [5.8, 2.5]]), M.steelPlain));                 // side and chamfer: plain satin
   cap.add(mesh(latheY([[5.8, 2.5], [2.2, 2.5], [2.2, 2.0], [0, 2.0]]), M.steel));         // top face: brushed
   cap.position.y = 2.8; adv.add(cap);
-  adv.rotation.y = Math.PI - Math.atan2(5.5, 21);
-  part('Advance lever', adv, [-25, Y_TOP, -5], { explode: [0, 1, 0], spec: 'Single stroke, 130 degrees' });
+  // rest pose: a 30 degree stand-off, the arm lying back along the rear edge and pointing in toward the middle, as on the
+  // Konica C35, Olympus 35 SP and Leica M6. The 130 degree stroke swings it back and out to the -x end (theta 30 to 160).
+  // research/cameras/model-02.md section 7
+  adv.rotation.y = THREE.MathUtils.degToRad(30);
+  part('Advance lever', adv, [-35, Y_TOP, -8], { explode: [0, 1, 0], spec: 'Single stroke, 130 degrees, 30 degree stand-off' });
 
   // frame counter
   const fc = new THREE.Group();
@@ -1920,7 +1925,7 @@ for (const sx of [-1, 1]) {
   eye.add(mesh(frameZ(15, 12.4, 3.2, 9, 6.8, 1.5, 1.9, 0.55), M.blackSoft));
   const gl = mesh(new THREE.ShapeGeometry(rrShape(9.4, 7.2, 1.6)), M.window); gl.position.z = 0.6; eye.add(gl);
   eye.rotation.y = Math.PI;
-  part('Eyepiece', eye, [34, FRONT_Y, ZB + 0.05], { explode: [0, 0, -1], spec: 'Finder eyepiece with rubber surround' });
+  part('Eyepiece', eye, [31.5, FRONT_Y, ZB + 0.05], { explode: [0, 0, -1], spec: 'Finder eyepiece with rubber surround' }); // coaxial with the finder window
 
   const zb = -(D - 0.8) / 2;
   // the door is hinged at x = -47.5 and wraps around the cartridge end, so its free edge is on the end face, in front
