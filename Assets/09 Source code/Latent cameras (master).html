@@ -1022,21 +1022,23 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
     x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, R, 0, Math.PI * 2); x.fill();
     const dish = decal(c, 18, 18); dish.rotation.x = Math.PI / 2; dish.position.set(33, -0.05, 0); bottom.add(dish);
   }
-  // the lever is a see-saw: its pivot is inside the body, a third of the way along. Press the short dimpled end in
+  // the lever is a see-saw: its pivot is inside the body, a quarter of the way along. Press the short dimpled end in
   // and the long end rises out of its slot; a fingertip on the nub then winds the disc round.
   const CRANK_REST = Math.PI / 2;        // at rest the lever runs front to back
-  const LEVER_TILT = 35 * Math.PI / 180; // how far it rocks open (assumed)
-  const LEVER = { len: 13, wid: 3.4, th: 1.6, pivotX: -13 / 2 + 13 / 3, face: -0.36 }; // sizes assumed; face is flush with the disc
+  const LEVER_TILT = 45 * Math.PI / 180; // how far it rocks open (assumed)
+  const LEVER = { len: 13, wid: 3.4, th: 1.6, pivotX: -13 / 2 + 13 / 4, dimX: -4.85, face: -0.36 }; // sizes assumed; face is flush with the disc
   const crank = new THREE.Group(); crank.position.set(33, 0, 0); crank.rotation.y = CRANK_REST; crank.name = 'Rewind crank disc';
-  // the pivot sits mid-thickness of the bar, 0.44 mm inside the base: short arm 4.33 mm, long arm 8.67 mm.
-  // At 35 degrees the short end drops 2.5 mm and the long end rises 5.0 mm; the fingertip works at about 4 to 5 mm radius.
+  // the pivot sits mid-thickness of the bar, 0.44 mm inside the base: short arm 3.25 mm, long arm 9.75 mm.
+  // At 45 degrees the short end's face drops 2.3 mm (3.3 mm at the back of the bar) and the long end rises 6.9 mm,
+  // with its tip 3.6 mm out from the turning axis. Steeper stands taller but swings the tip in over the axis
+  // (1.6 mm out at 60 degrees), which is worse to wind.
   const hinge = new THREE.Group(); hinge.position.set(LEVER.pivotX, LEVER.face + LEVER.th / 2, 0); crank.add(hinge); hinge.name = 'Rewind crank handle';
   {
     const stadium = (len, wid) => rrShape(len, wid, wid / 2 - 0.001);
     // crank disc with a real slot through its 0.36 mm height. The body cannot be cut, so the pocket below the slot is a
     // traced surface (below); the real bar's hidden thickness passes behind it, inside the body.
     crank.add(mesh(discHole(7.1, stadium(LEVER.len + 0.4, LEVER.wid + 0.4), 0.36, 0.12), M.bodyDS));
-    // The mouth of the pocket is one opaque surface whose shader traces each view ray into a 2.9 mm deep recess (assumed):
+    // The mouth of the pocket is one opaque surface whose shader traces each view ray into a 3.6 mm deep recess (assumed):
     // its walls and floor in a darkened body tone, and the part of the lever that has rocked below the surface, shaded
     // darker the deeper it sits, with its thumb dish. So the pressed end stays visible, pushed in, instead of vanishing.
     const pocketMat = new THREE.ShaderMaterial({
@@ -1052,10 +1054,10 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
         uniform vec3 cBody; uniform float uA;
         varying vec3 vP; varying vec3 vC;
         // pocket: stadium outline (half straight length, radius), depth. Surface x runs along the lever, y across, -z inward
-        const float HS = 4.8, RP = 1.9, DP = 2.9;
+        const float HS = 4.8, RP = 1.9, DP = 3.6;
         // lever in its own frame (u along, w across, v outward), about the pivot at (PX, PZ): centre offset, half straight
         // length, radius, half thickness, and where the thumb dish sits
-        const float PX = ${LEVER.pivotX.toFixed(4)}, PZ = -0.5, UC = ${(-LEVER.pivotX).toFixed(4)}, BH = 4.8, BR = 1.7, BT = 0.8, UD = ${(-4.7 - LEVER.pivotX).toFixed(4)};
+        const float PX = ${LEVER.pivotX.toFixed(4)}, PZ = -0.5, UC = ${(-LEVER.pivotX).toFixed(4)}, BH = 4.8, BR = 1.7, BT = 0.8, UD = ${(LEVER.dimX - LEVER.pivotX).toFixed(4)};
         float capFar(vec2 o, vec2 d, float cx, float r) {                 // leaving a round end from inside
           vec2 oc = o - vec2(cx, 0.0); float a = dot(d, d), b = dot(oc, d), c = dot(oc, oc) - r * r;
           return a < 1e-8 ? 1e6 : (-b + sqrt(max(b * b - a * c, 0.0))) / a;
@@ -1079,21 +1081,21 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
           if (rd.z < -1e-5 && ro.z > BT) {                                                    // its outer face
             float st = (BT - ro.z) / rd.z; vec3 h = ro + rd * st;
             if (st < s && length(vec2(max(abs(h.x - UC) - BH, 0.0), h.y)) < BR) {
-              s = st; f = mix(0.62, 0.3, smoothstep(0.0, 2.6, -d.z * st));
+              s = st; f = mix(0.62, 0.3, smoothstep(0.0, 3.1, -d.z * st));
               float r = length(vec2(h.x - UD, h.y));
               f *= 1.0 - 0.3 * smoothstep(0.15, 1.15, r) * step(r, 1.2);                      // thumb dish
             }
           }
           if (abs(rd.y) > 1e-5 && abs(ro.y) > BR) {                                           // its flanks
             float st = (sign(ro.y) * BR - ro.y) / rd.y; vec3 h = ro + rd * st;
-            if (st > 0.0 && st < s && abs(h.z) < BT && abs(h.x - UC) < BH) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 2.6, -d.z * st)); }
+            if (st > 0.0 && st < s && abs(h.z) < BT && abs(h.x - UC) < BH) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 3.1, -d.z * st)); }
           }
           for (int i = 0; i < 2; i++) {                                                       // its rounded ends
             float cx = UC + (i == 0 ? -BH : BH);
             vec2 oc = ro.xy - vec2(cx, 0.0); float a = dot(rd.xy, rd.xy), b = dot(oc, rd.xy), c = dot(oc, oc) - BR * BR, q = b * b - a * c;
             if (a > 1e-8 && q > 0.0 && c > 0.0) {
               float st = (-b - sqrt(q)) / a; vec3 h = ro + rd * st;
-              if (st > 0.0 && st < s && abs(h.z) < BT && (i == 0 ? h.x < cx : h.x > cx)) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 2.6, -d.z * st)); }
+              if (st > 0.0 && st < s && abs(h.z) < BT && (i == 0 ? h.x < cx : h.x > cx)) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 3.1, -d.z * st)); }
             }
           }
           return f;
@@ -1126,7 +1128,7 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
     const off = [-LEVER.pivotX, -LEVER.th / 2, 0]; // face coordinates to hinge coordinates
     const bar = mesh(crease(bg, 40), M.bodyDS); bar.position.set(...off); hinge.add(bar);
     // outer face, with an opening for the thumb dish on the short end
-    const DIM_X = -4.7, NUB_X = 5.0;
+    const DIM_X = LEVER.dimX, NUB_X = 5.0;
     const fs = stadium(LEVER.len - 0.2, LEVER.wid - 0.2); fs.holes.push(new THREE.Path().absarc(DIM_X, 0, 1.2, 0, Math.PI * 2, true));
     const face = down(mesh(new THREE.ShapeGeometry(fs, 24), M.bodyDS)); face.position.set(...off); hinge.add(face);
     // press here: a shallow moulded dish, 0.25 mm deep
