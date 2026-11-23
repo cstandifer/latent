@@ -306,7 +306,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .pocket .right { flex: 1; }
   .carry-photo { width: 100%; }
   .carry-photo .photo { aspect-ratio: 5 / 2; }
-  .facts { gap: var(--space-20); }
+  .facts { gap: var(--space-20); grid-template-columns: auto minmax(0, 1fr) auto; }
+  .facts .what { white-space: normal; }
   .facts .num { font-size: calc(var(--size-display) * 0.75); }
   .hands .story-text { gap: var(--space-16); }
   .controls { position: absolute; margin-left: 0; grid-template-columns: 1fr; gap: 0; bottom: var(--space-24); }
