@@ -1227,13 +1227,14 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
           float a = -d.z, k = (R0 - R1) / D;
           float A = dot(d.xy, d.xy) - k * k * a * a, B = dot(o.xy, d.xy) + R0 * k * a, C = min(dot(o.xy, o.xy) - R0 * R0, 0.0);
           float s = -C / (B + sqrt(max(B * B - A * C, 0.0)) + 1e-6);          // distance to the tapering wall
-          if (s * a >= D) return cDark;                                        // the floor of the bore
+          if (s * a >= D) return cSteel * 0.03;                                // the floor of the bore, only just visible
           vec3 p = o + d * s;
           float q = s * a / D, ang = atan(p.y, p.x);
           float h = fract(s * a / PITCH + ang / 6.2831853);                    // one helical thread
           float crest = smoothstep(0.15, 0.85, 1.0 - abs(h * 2.0 - 1.0));
           float lit = 0.5 + 0.5 * cos(ang - 2.2);                              // light falls in from one side
-          return mix(cDark, cSteel, (0.08 + 0.92 * lit * lit) * mix(0.22, 1.0, crest) * mix(1.0, 0.2, smoothstep(0.0, 1.0, q)));
+          // bright crests, mid-grey flanks, and light that reaches the upper turns all the way round before dying away
+          return mix(cDark, cSteel, (0.22 + 0.78 * lit * lit) * mix(0.3, 1.0, crest) * mix(1.0, 0.16, smoothstep(0.25, 1.0, q)));
         }
         void main() {
           vec3 dx = dFdx(vP), dy = dFdy(vP);
@@ -2315,13 +2316,14 @@ for (const sx of [-1, 1]) {
         float a = -d.z, k = (R0 - R1) / D;
         float A = dot(d.xy, d.xy) - k * k * a * a, B = dot(o.xy, d.xy) + R0 * k * a, C = min(dot(o.xy, o.xy) - R0 * R0, 0.0);
         float s = -C / (B + sqrt(max(B * B - A * C, 0.0)) + 1e-6);          // distance to the tapering wall
-        if (s * a >= D) return cDark;                                        // the floor of the bore
+        if (s * a >= D) return cSteel * 0.03;                                // the floor of the bore, only just visible
         vec3 p = o + d * s;
         float q = s * a / D, ang = atan(p.y, p.x);
         float h = fract(s * a / PITCH + ang / 6.2831853);                    // one helical thread
         float crest = smoothstep(0.15, 0.85, 1.0 - abs(h * 2.0 - 1.0));
         float lit = 0.5 + 0.5 * cos(ang - 2.2);                              // light falls in from one side
-        return mix(cDark, cSteel, (0.08 + 0.92 * lit * lit) * mix(0.22, 1.0, crest) * mix(1.0, 0.2, smoothstep(0.0, 1.0, q)));
+        // bright crests, mid-grey flanks, and light that reaches the upper turns all the way round before dying away
+        return mix(cDark, cSteel, (0.22 + 0.78 * lit * lit) * mix(0.3, 1.0, crest) * mix(1.0, 0.16, smoothstep(0.25, 1.0, q)));
       }
       void main() {
         vec3 dx = dFdx(vP), dy = dFdy(vP);
