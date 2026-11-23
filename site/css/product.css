@@ -203,8 +203,8 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .flash .words { grid-column: span 4; align-self: end; display: flex; flex-direction: column; gap: var(--space-16); }
 .flash .words .lede { max-width: 420px; }
 .flash .pin > .label { position: absolute; left: var(--margin); top: calc(var(--header-h) + var(--space-4)); }
-/* A strip of prints, longer than the screen, that scroll runs down past the camera like film through a gate. --drop (0 to 1) is written by product.js. */
-.photo-strip { position: absolute; top: 0; right: calc(var(--margin) + var(--space-40)); display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--helper-panel); border: 1px solid var(--helper-line); transform: rotate(3deg) translateY(calc((var(--drop, 0) - 1) * (100% + var(--space-80)) + var(--space-40))); }
+/* A strip of prints, longer than the screen, that scroll runs up past the camera, the way the page itself moves. --drop (0 to 1) is written by product.js. */
+.photo-strip { position: absolute; top: 0; right: calc(var(--margin) + var(--space-40)); display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--helper-panel); border: 1px solid var(--helper-line); transform: rotate(3deg) translateY(calc(100vh - var(--drop, 0) * (100% + var(--space-40)))); }
 .photo-strip .photo { width: min(22vw, 320px); aspect-ratio: 20 / 19; }
 .flash-burst { position: fixed; inset: 0; z-index: 30; background: var(--white); opacity: 0; pointer-events: none; }
 .flash-burst.fire { animation: burst 0.5s ease-out 1; }
