@@ -246,6 +246,14 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
 .chapter[data-chapter="buy"]     { --sx: -18; --sy: 2; --ss: 0.72; }
 
+/* ---------- Narrow windows: the control rail stays on one line and scrolls sideways, so it never climbs into the tagline. ---------- */
+@media (max-width: 1180px) {
+  .rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rail > * { flex: none; }
+  .rail .seg { flex-wrap: nowrap; }
+  .hint { display: none; }
+}
+
 /* ---------- Phone (grid 390) ---------- */
 @media (max-width: 760px) {
   .site-header { position: absolute; }
