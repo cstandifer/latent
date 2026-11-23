@@ -82,7 +82,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .chapter:not(.landing) { pointer-events: auto; }
 .chapter { position: relative; height: 320vh; }   /* long on purpose: slow, scroll-driven motion */
 .chapter.landing, .chapter.buy { height: auto; }
-.chapter.pocket { height: 180vh; }   /* nothing moves here, so it holds only briefly */
+.chapter.cell { height: 180vh; }   /* only the ring moves here, so it holds briefly */
 .pin {
   position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden;
   padding: var(--header-h) var(--margin) var(--space-48);
@@ -157,15 +157,15 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .beats li.is-on { color: var(--ink); }
 
 /* 02 · Pocket */
-.pocket .pin { display: grid; grid-template-columns: 1fr 1fr; }
-.pocket .left { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--margin) 0 0; }
-.pocket .left .display { max-width: 440px; } .pocket .left .lede { max-width: 420px; }
+.cell .pin { display: grid; grid-template-columns: 1fr 1fr; }
+.cell .left { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--margin) 0 0; }
+.cell .left .display { max-width: 440px; } .cell .left .lede { max-width: 420px; }
 .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-40); }
 .facts li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
 .facts .num { white-space: nowrap; font-size: var(--size-display); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
 .facts .what { color: var(--muted); white-space: nowrap; }
-.pocket .right { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; }
-.carry-photo { margin: 0; width: 62%; display: flex; flex-direction: column; gap: var(--space-12); }
+.cell .right { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; }
+.carry-photo { margin: 0; width: 50%; display: flex; flex-direction: column; gap: var(--space-12); }
 .carry-photo .photo { aspect-ratio: 3 / 2; }
 .carry-photo .credits { display: flex; justify-content: space-between; font-size: var(--size-label); color: var(--muted); }
 
@@ -202,10 +202,12 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 /* Buy */
 /* The buy area locks in place (its top is set by product.js so its bottom meets the bottom of the screen),
    then holds for one more screen of scrolling before the footer arrives. */
-.buy .pin { min-height: 100vh; height: auto; overflow: visible; }
+.buy .pin { min-height: 100vh; height: auto; overflow: visible; padding: 0; }
 .chapter.buy::after { content: ""; display: block; height: 100vh; }
-.buy .grid { align-items: start; height: auto; }
-.buy-panel { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: var(--space-28); padding: var(--space-4) 0 var(--space-24); }
+.buy .grid { align-items: stretch; height: auto; min-height: 100vh; }
+/* The shopping half sits on a Paper panel on every camera, so it reads the same on any backdrop colour. */
+.buy-panel { grid-column: 8 / -1; display: flex; flex-direction: column; gap: var(--space-28); padding: calc(var(--header-h) + var(--space-4)) var(--margin) var(--space-48) var(--space-48);
+  background: var(--paper); --hairline: var(--line); --panel: var(--bone); --muted: var(--helper-muted); }
 .buy-panel .head { display: flex; justify-content: space-between; align-items: baseline; }
 .buy-panel .head .price { font-weight: 500; }
 .swatches { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-left: -10px; }
@@ -259,10 +261,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="landing"] { --sx: 3; --sy: -3; --ss: 0.8; }
 .chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
 .chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
-.chapter[data-chapter="pocket"]  { --sx: 22; --sy: -17; --ss: 0.5; }
+.chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; }
 .chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
-.chapter[data-chapter="buy"]     { --sx: -18; --sy: 2; --ss: 0.72; }
+.chapter[data-chapter="buy"]     { --sx: -21; --sy: 2; --ss: 0.72; }
 
 /* ---------- Narrow windows: the control rail stays on one line and scrolls sideways, so it never climbs into the tagline. ---------- */
 @media (max-width: 1180px) {
@@ -301,9 +303,9 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .advance .top, .pairs .top { flex-direction: column; }
   .advance .top .display, .pairs .top .display { margin-top: var(--space-12); }
   .beats { gap: var(--space-8); flex-direction: column; }
-  .pocket .pin { display: flex; flex-direction: column; padding-right: var(--margin); }
-  .pocket .left { padding: 0; gap: var(--space-16); justify-content: flex-start; }
-  .pocket .right { flex: 1; }
+  .cell .pin { display: flex; flex-direction: column; padding-right: var(--margin); }
+  .cell .left { padding: 0; gap: var(--space-16); justify-content: flex-start; }
+  .cell .right { flex: 1; }
   .carry-photo { width: 100%; }
   .carry-photo .photo { aspect-ratio: 5 / 2; }
   .facts { gap: var(--space-20); grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -318,7 +320,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .photo-strip .photo { width: calc((100vw - var(--margin) * 2 - var(--space-40)) / 4); font-size: 0; }
   .buy .pin { min-height: 0; padding-top: 46vh; padding-left: 0; padding-right: 0; padding-bottom: 0; }
   .buy .grid { display: block; min-height: 0; }
-  .buy-panel { background: var(--backdrop); padding: var(--space-24) var(--margin) var(--space-48); transition: background-color 0.35s ease; }
+  .buy-panel { padding: var(--space-24) var(--margin) var(--space-48); }
   .buy-panel { gap: var(--space-24); }
   .addons .thumb { width: 56px; height: 56px; }
   .addons .swatches { margin-left: 26px; }
@@ -328,7 +330,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
   .chapter[data-chapter="landing"] { --sx: 0; --sy: -4; --ss: 1; }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
-  .chapter[data-chapter="pocket"]  { --sx: 0; --sy: 10; --ss: 0.7; }
+  .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; }
   .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
   .chapter[data-chapter="flash"]   { --sx: 0; --sy: 4; --ss: 0.85; }
   .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.8; }

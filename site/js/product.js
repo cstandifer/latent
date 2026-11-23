@@ -95,13 +95,13 @@
   for (const b of $$('[data-act="wind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-wind]`));
   for (const b of $$('[data-act="rewind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-rewind]`));
 
-  /* ---------- Callout ring (Model 01, hands on) ----------
-     One ring sits on the live camera around the control being talked about, and glides to the next one as you
-     scroll. The camera page does not hand out its 3D camera, so we borrow it: three.js passes it to any mesh's
+  /* ---------- Callout ring ----------
+     One ring sits on the live camera around the part being talked about (any element with data-part), and glides
+     to the next one as you scroll. The camera page does not hand out its 3D camera, so we borrow it: three.js passes it to any mesh's
      onBeforeRender. From there we project each part to the screen on every frame, so the ring stays on the part
      while the camera turns or moves. */
   const ringSvg = $('.callout');
-  const ringItems = ringSvg ? $$('.controls li[data-part]') : [];
+  const ringItems = ringSvg ? $$('[data-part]', ringSvg.closest('.chapter')) : [];
   let cam3 = null;
   let ringParts = [];
   let ringOn = false;
@@ -218,6 +218,7 @@
       $('.counter .num', el).textContent = 12 + n;
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
+    cell(el, p, onScreen) { setCallout(onScreen && p > 0.02 && p < 1); },
     hands(el, p, onScreen) {
       setCallout(onScreen && p > 0.02 && p < 1);   // only while the chapter is locked in place
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
