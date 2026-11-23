@@ -986,24 +986,75 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
   const bottom = new THREE.Group();
   const outline = (w, h, r, line) => { const s = rrShape(w, h, r); s.holes.push(new THREE.Path(rrShape(w - 2 * line, h - 2 * line, r - line).getPoints())); return new THREE.ShapeGeometry(s); };
 
+  // proud disc facing down with a real opening through it (a slot or a pocket) and bevelled edges; spans y 0 to -t
+  const discHole = (r, hole, t, bev) => {
+    const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2, false);
+    sh.holes.push(new THREE.Path(hole.getPoints()));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: t - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 3, curveSegments: 48 });
+    g.translate(0, 0, bev); g.rotateX(Math.PI / 2);
+    return crease(g);
+  };
+
+  // soft contact shadow on the base around a proud round part, so it reads as standing off the surface
+  const halo = (r0, r1, a, x, z, parent = bottom) => {
+    const k = 30, S = Math.ceil(2 * r1 * k), c = canvasOf(S, S), g2 = c.getContext('2d');
+    const g = g2.createRadialGradient(S / 2, S / 2, r0 * k, S / 2, S / 2, r1 * k);
+    g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = g; g2.fillRect(0, 0, S, S);
+    const d = decal(c, 2 * r1, 2 * r1); d.rotation.x = Math.PI / 2; d.position.set(x, -0.03, z); parent.add(d);
+  };
+
   // battery door: x -11, about 2 mm toward the lens so the cell clears the take-up chamber (research/hardware/model-01.md)
   const AAA_X = -11;
   bottom.add(flat(new THREE.RingGeometry(6.3, 6.75, 48), M.seam, AAA_X, 7));
-  bottom.add(flat(new THREE.ShapeGeometry(rrShape(7.4, 1.0, 0.5)), M.seam, AAA_X, 7, -0.025));
-  // rewind crank, folded flat in its recess
-  bottom.add(flat(new THREE.RingGeometry(8.3, 8.9, 56), M.seam, 33, 0));
-  // the handle is hinged near the hub: folded it lies across the recess with its knob tucked into the base,
+  {
+    // the cap stands 0.3 mm proud with a bevelled edge, and the coin slot is a real cut through that height (assumed relief)
+    const cap = mesh(discHole(6.3, rrShape(7.4, 1.0, 0.5), 0.3, 0.1), M.bodyDS); cap.position.set(AAA_X, 0, 7); bottom.add(cap);
+    const slot = down(mesh(new THREE.ShapeGeometry(rrShape(7.6, 1.2, 0.6)), M.seam)); slot.position.set(AAA_X, -0.04, 7); bottom.add(slot);
+    halo(6.7, 8.0, 0.3, AAA_X, 7);
+  }
+  // rewind crank, folded flat in its recess. The body is one solid block, so the dish is shading (a soft inner
+  // shadow, heaviest against the wall) and the crank disc stands 0.36 mm proud inside it. All reliefs here are assumed.
+  {
+    const k = 30, S = 18 * k, c = canvasOf(S, S), x = c.getContext('2d'), R = 8.5 * k;
+    const g = x.createRadialGradient(S / 2, S / 2 + 0.25 * k, 6.6 * k, S / 2, S / 2, R);
+    g.addColorStop(0, 'rgba(0,0,0,0.16)'); g.addColorStop(0.55, 'rgba(0,0,0,0.26)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+    x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, R, 0, Math.PI * 2); x.fill();
+    const dish = decal(c, 18, 18); dish.rotation.x = Math.PI / 2; dish.position.set(33, -0.05, 0); bottom.add(dish);
+  }
+  // the handle is hinged near the hub: folded it lies in a pocket across the disc with its knob tucked into the base,
   // flipped over it reaches past the recess with the knob standing up
   const CRANK_REST = Math.PI / 2; // the folded handle runs front to back
-  const crank = new THREE.Group(); crank.position.set(33, 0, 0); crank.rotation.y = CRANK_REST;
-  const hinge = new THREE.Group(); hinge.position.set(-4.6, -0.45, 0); crank.add(hinge);
+  const crank = new THREE.Group(); crank.position.set(33, 0, 0); crank.rotation.y = CRANK_REST; crank.name = 'Rewind crank disc';
+  const hinge = new THREE.Group(); hinge.position.set(-4.6, -0.55, 0); crank.add(hinge); hinge.name = 'Rewind crank handle';
   {
-    let ag = new THREE.ExtrudeGeometry(rrShape(13, 3.8, 1.9), { depth: 0.6, bevelEnabled: false, curveSegments: 10 });
-    ag.rotateX(Math.PI / 2); ag.translate(4.6, 0.3, 0);
-    hinge.add(mesh(ag, M.seam));
-    const knob = mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.4, 24), M.bodyDS); knob.position.set(8.8, 1.0, 0); hinge.add(knob);
-    const rivet = mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.06, 24), M.bodyDS); rivet.position.set(8.8, -0.33, 0); hinge.add(rivet);
-    const pin = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 20), M.pit); pin.position.set(0, -0.34, 0); hinge.add(pin);
+    // crank disc with a real pocket for the folded arm; in the pocket, the screw that holds the disc to the rewind fork
+    // and the well the finger knob tucks into (both only seen once the handle is flipped out)
+    crank.add(mesh(discHole(7.1, rrShape(12.9, 4.1, 2.05), 0.36, 0.12), M.bodyDS));
+    const pocket = down(mesh(new THREE.ShapeGeometry(rrShape(13.1, 4.3, 2.15)), M.seam)); pocket.position.y = -0.06; crank.add(pocket);
+    crank.add(mesh(latheY([[0, -0.3], [1.3, -0.3], [1.5, -0.22], [1.5, -0.06]], 40), M.screw));
+    const drive = mesh(new THREE.BoxGeometry(2.3, 0.02, 0.34), M.pit); drive.position.y = -0.305; crank.add(drive);
+    const well = down(mesh(new THREE.CircleGeometry(1.45, 32), M.pit)); well.position.set(4.2, -0.07, 0); crank.add(well);
+    {
+      // soft shading on the disc around the arm's pocket
+      const k = 30, c = canvasOf(17 * k, 8 * k), x = c.getContext('2d'), w = 12.9 * k, h = 4.1 * k, r = 2.05 * k, px = (17 * k - w) / 2, py = (8 * k - h) / 2;
+      x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 1.1 * k; x.fillStyle = 'rgba(0,0,0,0.6)';
+      x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); x.fill();
+      const sh = decal(c, 17, 8); sh.rotation.x = Math.PI / 2; sh.position.y = -0.365; crank.add(sh);
+    }
+    // hinge: a steel pin lying in two moulded cradles either side of the arm
+    const pg = new THREE.CylinderGeometry(0.19, 0.19, 5.6, 16); pg.rotateX(Math.PI / 2);
+    const pin = mesh(pg, M.screw); pin.position.copy(hinge.position); crank.add(pin);
+    for (const sz of [-1, 1]) { const lug = mesh(new THREE.BoxGeometry(1.3, 0.2, 0.9), M.bodyDS); lug.position.set(-4.6, -0.44, sz * 2.42); crank.add(lug); }
+
+    // arm: 0.4 mm thick with bevelled edges, centred on the hinge axis so it lies flat both folded and flipped
+    let ag = new THREE.ExtrudeGeometry(rrShape(12.4, 3.6, 1.8), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelOffset: -0.12, bevelSegments: 3, curveSegments: 10 });
+    ag.translate(0, 0, 0.12); ag.rotateX(Math.PI / 2); ag.translate(4.6, 0.2, 0);
+    hinge.add(mesh(crease(ag), M.bodyDS));
+    // finger knob at the free end, stepped for grip; folded, only the end of its axle shows on the arm
+    const knob = mesh(latheY([[1.25, 0.2], [1.25, 0.45], [1.05, 0.5], [1.05, 0.62], [1.25, 0.67], [1.25, 0.9], [1.05, 0.95], [1.05, 1.07], [1.25, 1.12], [1.25, 1.42], [1.05, 1.6], [0, 1.6]], 32), M.bodyDS);
+    knob.position.set(8.8, 0, 0); hinge.add(knob);
+    const axle = down(mesh(new THREE.RingGeometry(0.62, 0.9, 32), M.seam)); axle.position.set(8.8, -0.203, 0); hinge.add(axle);
   }
   bottom.add(crank);
   {
@@ -1044,7 +1095,15 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
     });
   }
   // rewind release, on the take-up side, linked to the sprocket clutch (position is an estimate)
-  bottom.add(flat(new THREE.RingGeometry(2.2, 2.9, 40), M.seam, -22, -8));
+  {
+    // a small push button sitting down in a countersunk collar: dark well, chamfered rim, domed button below the rim (assumed sizes)
+    const rel = new THREE.Group(); rel.position.set(-22, 0, -8); rel.name = 'Rewind release button';
+    const wellR = down(mesh(new THREE.CircleGeometry(2.5, 40), M.pit)); wellR.position.y = -0.03; rel.add(wellR);
+    rel.add(mesh(latheY([[2.3, -0.05], [2.7, -0.3], [2.95, -0.3], [3.2, -0.2], [3.3, -0.02]], 48), M.bodyDS));
+    rel.add(mesh(latheY([[0, -0.22], [0.9, -0.2], [1.5, -0.15], [1.8, -0.08], [1.8, -0.03]], 40), M.bodyDS));
+    bottom.add(rel);
+    halo(3.2, 4.3, 0.3, -22, -8);
+  }
   bottom.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   bottom.name = 'Bottom details';
   cam.add(bottom);
@@ -1054,19 +1113,52 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
 
   // tripod socket: a 1/4"-20 steel bush (ISO 1222) under the lens axis, styled like model 02's.
   // The body is one solid block, so the bush sits proud by 0.6 mm (less than the 0.75 mm feet, so the camera
-  // still rests on its feet) and its countersink and thread are turned into that height, opening downward.
+  // still rests on its feet); the countersink is turned into that height and the threaded bore is traced behind it.
   {
     const TRI_X = LX, TRI_Z = -3; // under the lens axis; clear of the AAA cap, the lettering and the rewind release
     const tri = new THREE.Group();
-    // profile from the outer rim inward: [radius, y]; y = 0 is the base, negative is below it
-    const prof = [[4.4, -0.02], [4.4, -0.45], [4.15, -0.6], [3.75, -0.6], [3.3, -0.42]];
-    // the thread steps outward as it opens, so the turns read as rings from straight below
-    for (let i = 0; i < 6; i++) prof.push([(i % 2 ? 3.3 : 3.0) - (5 - i) * 0.04, -0.42 + i * 0.06]);
-    prof.push([2.75, -0.08]);
-    // LatheGeometry wants the profile ordered so its faces point outward and down: run it from the centre out
-    tri.add(mesh(latheY(prof.slice().reverse(), 64), M.screw));
-    const floorDisc = down(mesh(new THREE.CircleGeometry(2.75, 40), M.pit)); floorDisc.position.y = -0.08; tri.add(floorDisc);
-    for (const rr of [1.3, 2.0]) { const t = down(mesh(new THREE.RingGeometry(rr, rr + 0.22, 48), M.screw)); t.position.y = -0.11; tri.add(t); }
+    // steel rim: chamfered outside, a flat land, then a countersink leading into the bore. [radius, y]; y = 0 is the base
+    tri.add(mesh(latheY([[3.25, -0.1], [3.8, -0.6], [4.2, -0.6], [4.4, -0.4], [4.4, -0.02]], 64), Object.assign(M.screw.clone(), { roughness: 0.3 })));
+    // the bore cannot be cut into the solid body, so its mouth is one opaque surface whose shader traces each view ray
+    // into a threaded hole: 1/4-20 (major 6.35, minor 4.98, pitch 1.27 mm, ISO 1222), 4.4 mm deep as on model 02.
+    // The wall closes from the major to the minor diameter with depth so the turns also show from straight below.
+    const boreMat = new THREE.ShaderMaterial({
+      uniforms: { cSteel: { value: new THREE.Color(0xb4b4b2) }, cDark: { value: new THREE.Color(0x040404) } },
+      vertexShader: `
+        varying vec3 vP; varying vec3 vC;
+        void main() {
+          vP = position;
+          vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 cSteel; uniform vec3 cDark;
+        varying vec3 vP; varying vec3 vC;
+        vec3 shade(vec3 o) {
+          const float R0 = 3.25, R1 = 2.49, D = 4.4, PITCH = 1.27;
+          vec3 d = normalize(o - vC); d.z = min(d.z, -0.05);
+          float a = -d.z, k = (R0 - R1) / D;
+          float A = dot(d.xy, d.xy) - k * k * a * a, B = dot(o.xy, d.xy) + R0 * k * a, C = min(dot(o.xy, o.xy) - R0 * R0, 0.0);
+          float s = -C / (B + sqrt(max(B * B - A * C, 0.0)) + 1e-6);          // distance to the tapering wall
+          if (s * a >= D) return cDark;                                        // the floor of the bore
+          vec3 p = o + d * s;
+          float q = s * a / D, ang = atan(p.y, p.x);
+          float h = fract(s * a / PITCH + ang / 6.2831853);                    // one helical thread
+          float crest = smoothstep(0.15, 0.85, 1.0 - abs(h * 2.0 - 1.0));
+          float lit = 0.5 + 0.5 * cos(ang - 2.2);                              // light falls in from one side
+          return mix(cDark, cSteel, (0.08 + 0.92 * lit * lit) * mix(0.22, 1.0, crest) * mix(1.0, 0.2, smoothstep(0.0, 1.0, q)));
+        }
+        void main() {
+          vec3 dx = dFdx(vP), dy = dFdy(vP);
+          vec3 col = 0.25 * (shade(vP + 0.125 * dx + 0.375 * dy) + shade(vP - 0.375 * dx + 0.125 * dy)
+                           + shade(vP + 0.375 * dx - 0.125 * dy) + shade(vP - 0.125 * dx - 0.375 * dy));
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const bore = down(mesh(new THREE.CircleGeometry(3.25, 56), boreMat)); bore.position.y = -0.1; tri.add(bore);
+    halo(4.6, 5.9, 0.3, 0, 0, tri);
     // moulded seam where the bush meets the body
     const ring = down(mesh(new THREE.RingGeometry(4.4, 4.75, 56), M.seam)); ring.position.y = -0.14; tri.add(ring);
     tri.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
