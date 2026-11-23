@@ -403,8 +403,7 @@ There are no paint or effect styles; color lives in the variables.
 - **Logo canvas:** the small camera drawing on it may still show an older lever position. The branding chat noted it would be updated once the top was settled.
 - **Placeholder copy:** the footer copy and Instagram link are placeholders.
 - **Menu overlay:** the main component is gone. Rebuild it or detach the remaining instance.
-- **Header choice:** six header styles are still open.
-- **Footer choice:** four footer styles are still open.
+- **Header and footer choice:** resolved Nov 22 (Transparent header, Line footer; section 13).
 
 ---
 
@@ -543,3 +542,4 @@ Wireframes are in Figma on the Playground page (node 22:322), under the "Checkou
    - **The checkout flow moved** to the Hi-Fi Wireframes page (149:118), under "Checkout: express drawer (lo-fi)", as six top-level frames that use the library components. The four concepts and revision 1 stay on Playground as exploration, with a pointer where revision 2 used to be.
    - **Grid:** an 8 px square grid with lighter 4 px lines inside, added *alongside* the column grids rather than replacing them. The new styles are "Grid/Square 8 with 4" and "Grid/Mobile 390 + square". The second one is on by default for 390 frames; at 1440 the square grid is available but off.
     - **"Controls and caption in use" moved** (Caitlin, Nov 22) from the Brand page to the Component Library as the section "Molecules: in use" (38:100, same node), directly below Molecules. It shows component usage on surfaces, not brand identity. A pointer stays on Brand. This supersedes its Brand location in the Figma map; the exported PNG `Assets/04 Brand, Controls and caption in use.png` is unchanged.
+    - **Header and footer** (Caitlin, Nov 22): the library shows only the picked styles, Transparent header and Line footer (sets 22:557 and 28:405, desktop and mobile). The other styles became "Header explorations (not picked)" (169:1335) and "Footer explorations (not picked)" (169:1524) on Playground, and the boards there stay linked to them. This supersedes the variant lists in the component table above. While moving them, 20 header instances (the product page stills and the Transparent board) turned out to be linked to a hidden leftover copy of the header set; they were relinked to the library set.
