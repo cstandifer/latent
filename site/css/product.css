@@ -181,6 +181,8 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .controls li.is-on .say { font-weight: 500; }
 
 
+.ring { position: absolute; left: 0; top: 0; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+
 /* 01 · Pairs */
 .pair-frame { align-self: center; display: flex; gap: var(--space-8); padding: var(--space-16); background: var(--panel); border: 1px solid var(--hairline); width: min(56vw, 640px); }
 .pair-frame .half { flex: 1; display: flex; flex-direction: column; gap: var(--space-8); }
@@ -263,7 +265,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
 .chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
 .chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; --focus-x: 68; --focus-y: 30; }
-.chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; --focus-x: 62; --focus-y: 50; }
+.chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
 .chapter[data-chapter="buy"]     { --sx: -21; --sy: 2; --ss: 0.72; }
 
@@ -332,7 +334,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .chapter[data-chapter="landing"] { --sx: 0; --sy: -4; --ss: 1; }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
   .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; --focus-x: 50; --focus-y: 56; }
-  .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; --focus-x: 50; --focus-y: 46; }
+  .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
   .chapter[data-chapter="flash"]   { --sx: 0; --sy: 4; --ss: 0.85; }
   .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.8; }
 }

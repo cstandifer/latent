@@ -111,7 +111,7 @@
     let hooked = false;
     body3.object.traverse((o) => { if (o.isMesh && !hooked) { hooked = true; o.onBeforeRender = (r, sc, c) => { cam3 = c; }; } });
   }
-  // The middle of a part on the stage, as fractions of its width and height (0.5, 0.5 is the centre).
+  // The middle of a part on the stage, and its size, as fractions of the stage's width and height (0.5, 0.5 is the centre).
   function partOnStage(obj) {
     const V = obj.position.constructor;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -126,7 +126,7 @@
       }
     });
     if (x0 === Infinity) return null;
-    return { u: ((x0 + x1) / 2 + 1) / 2, v: (1 - (y0 + y1) / 2) / 2 };
+    return { u: ((x0 + x1) / 2 + 1) / 2, v: (1 - (y0 + y1) / 2) / 2, w: (x1 - x0) / 2, h: (y1 - y0) / 2 };
   }
   function focusFrame() {
     if (!focusChapter) return;
@@ -154,6 +154,76 @@
       focusChapter = null;
       follow(stage, '--fs', 1); follow(stage, '--fx', 0); follow(stage, '--fy', 0);
     }
+  }
+
+  /* ---------- Hands on (Model 01) ----------
+     The camera stays where it is. Step 1 puts a ring on the frame counter, step 2 presses the shutter button,
+     step 3 winds the lever. The press and the wind repeat gently while their step is current. */
+  const ring = $('.ring');
+  let handsStep = -1;
+  let handsTimer = null;
+  function partObject(name) { const q = camApi && camApi.parts.find((x) => x.name === name); return q ? q.object : null; }
+  function pressShutter() {
+    const group = partObject('Shutter release');
+    const btn = group && group.children[group.children.length - 1];   // the button sits on top of its collar
+    if (!btn || btn.userData.pressing) return;
+    btn.userData.pressing = true;
+    const y0 = btn.position.y, t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 520);
+      const k = Math.sin(Math.PI * t);
+      btn.position.y = y0 - 1.6 * k;
+      btn.scale.setScalar(1 - 0.1 * k);
+      camApi.set({});   // asks the camera page to draw a new frame
+      if (t < 1) requestAnimationFrame(step); else btn.userData.pressing = false;
+    };
+    requestAnimationFrame(step);
+  }
+  function ringFrame() {
+    if (handsStep < 0) return;
+    requestAnimationFrame(ringFrame);
+    const obj = partObject('Frame counter');
+    if (!ring || !obj || !cam3 || !frame) return;
+    const at = partOnStage(obj);
+    if (!at) return;
+    const fr = frame.getBoundingClientRect(), box = ring.parentElement.getBoundingClientRect();
+    const d = Math.max(at.w * fr.width, at.h * fr.height) + 20;
+    ring.style.width = ring.style.height = d + 'px';
+    ring.style.transform = `translate(${fr.left + at.u * fr.width - box.left - d / 2}px, ${fr.top + at.v * fr.height - box.top - d / 2}px)`;
+    ring.style.opacity = handsStep === 0 ? 1 : 0;
+  }
+  function setHands(step) {
+    if (step === handsStep) return;
+    const starting = handsStep < 0;
+    handsStep = step;
+    clearInterval(handsTimer); handsTimer = null;
+    if (step < 0) { if (ring) ring.style.opacity = 0; return; }
+    if (starting) requestAnimationFrame(ringFrame);
+    if (reduceMotion.matches) return;
+    const wind = () => act3d(`#cam-${model} [data-wind]`);
+    if (step === 1) { pressShutter(); handsTimer = setInterval(pressShutter, 1900); }
+    if (step === 2) { wind(); handsTimer = setInterval(wind, 2600); }
+  }
+
+  /* ---------- Light cell (Model 02) ----------
+     No overlay graphics: the cell itself lights up softly, as if it has caught the light, while its chapter is
+     locked in place. */
+  let cellOn = false;
+  function cellRibs() { const g = partObject('Light cell'); return g ? g.children[g.children.length - 1] : null; }
+  function cellFrame(now) {
+    const ribs = cellRibs();
+    if (!ribs || !ribs.material || !ribs.material.emissive) return;
+    const k = !cellOn ? 0 : reduceMotion.matches ? 0.5 : 0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 1.3);   // one slow breath every 2.6 s
+    // Kept faint on purpose: any brighter and the cell reads as a flash going off.
+    ribs.material.emissive.setRGB(1.0 * k, 0.93 * k, 0.75 * k);
+    ribs.material.emissiveIntensity = 0.12;
+    camApi.set({});   // asks the camera page to draw a new frame
+    if (cellOn && !reduceMotion.matches) requestAnimationFrame(cellFrame);
+  }
+  function setCell(on) {
+    if (on === cellOn) return;
+    cellOn = on;
+    requestAnimationFrame(cellFrame);
   }
 
   /* ---------- Scroll story ----------
@@ -220,14 +290,13 @@
       $('.counter .num', el).textContent = 12 + n;
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
-    cell(el, p, onScreen) { setFocus(el, onScreen && p > 0.02 && p < 1); },
+    cell(el, p, onScreen) { const on = onScreen && p > 0.02 && p < 1; setFocus(el, on); setCell(on); },
     hands(el, p, onScreen) {
-      setFocus(el, onScreen && p > 0.02 && p < 1);   // only while the chapter is locked in place
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      setHands(onScreen && p > 0.02 && p < 1 ? i : -1);   // only while the chapter is locked in place
       if (el.dataset.i === String(i)) return;
       el.dataset.i = i;
       setIndex($$('.controls li', el), i);
-      if (i === 2 && onScreen) act3d(`#cam-${model} [data-wind]`);
     },
     pairs(el, p) {
       const join = clamp((p - 0.08) / 0.55, 0, 1);
