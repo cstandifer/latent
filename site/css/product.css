@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .site-header:has(.cameras[open]) { background: var(--paper); pointer-events: auto; }
 .cameras summary { list-style: none; cursor: pointer; }
 .cameras summary::-webkit-details-marker { display: none; }
-.cameras summary:hover, .cameras[open] summary { text-decoration: underline; text-underline-offset: 4px; }
+.cameras summary:hover, .cameras[open] summary { font-weight: 500; }
 .cameras ul {
   position: absolute; top: 100%; left: 0; right: 0;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter);
@@ -65,7 +65,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cameras .kind { color: var(--helper-muted); }
 .cameras .price { margin-left: auto; }
 .cameras .soon { color: var(--helper-muted); }
-.cameras [aria-current] .n { text-decoration: underline; text-underline-offset: 4px; }
+/* Hover: the picture grows a little and the words go to full Ink at medium weight. No underlines in this menu. */
+.cameras a:hover { text-decoration: none; }
+.cameras a:hover .what, .cameras [aria-current] .what { font-weight: 500; }
+.cameras a:hover .kind, .cameras [aria-current] .kind { color: var(--ink); }
 .menu-toggle { display: none; }
 
 /* ---------- Live 3D stage ---------- */
