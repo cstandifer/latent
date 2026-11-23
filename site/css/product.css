@@ -109,7 +109,6 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .buy-top { position: absolute; right: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; align-items: center; gap: var(--space-20); }
 .buy-top .price { font-weight: 500; }
 .buy-top .press { min-height: 44px; }
-.tagline { position: absolute; left: var(--margin); bottom: 140px; font-size: var(--size-tagline); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
 .rail { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-32); align-items: flex-end; }
 .group { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); background: var(--helper-panel); border: 1px solid var(--helper-line); border-radius: var(--radius-full); }
@@ -260,7 +259,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .cart .note { margin-top: var(--space-16); color: var(--helper-muted); font-size: var(--size-label); }
 
 /* ---------- Stage presets, desktop. sx in vw, sy in vh. ---------- */
-.chapter[data-chapter="landing"] { --sx: 3; --sy: -3; --ss: 0.8; }
+.chapter[data-chapter="landing"] { --sx: 0; --sy: -2; --ss: 0.8; }
 .chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
 .chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
 .chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; }
@@ -268,7 +267,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
 .chapter[data-chapter="buy"]     { --sx: -21; --sy: 2; --ss: 0.72; }
 
-/* ---------- Narrow windows: the control rail stays on one line and scrolls sideways, so it never climbs into the tagline. ---------- */
+/* ---------- Narrow windows: the control rail stays on one line and scrolls sideways, so it never wraps over the camera. ---------- */
 @media (max-width: 1180px) {
   .rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .rail > * { flex: none; }
@@ -288,7 +287,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
   .caption { max-width: 60%; }
   .buy-top { flex-direction: column; align-items: flex-end; gap: var(--space-8); }
-  .tagline { bottom: 190px; }
   .rail { bottom: var(--space-16); gap: var(--space-12); flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--margin) * -1); padding: 0 var(--margin) var(--space-4); right: var(--margin); scrollbar-width: none; }
   .rail .seg { flex-wrap: nowrap; }
   .rail > * { flex: none; }
@@ -330,7 +328,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   dialog.sheet { padding: var(--space-24) var(--margin) var(--space-48); }
   .specs div { grid-template-columns: 110px 1fr; }
 
-  .chapter[data-chapter="landing"] { --sx: 0; --sy: -4; --ss: 1; }
+  .chapter[data-chapter="landing"] { --sx: 0; --sy: 2; --ss: 1; }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
   .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; }
   .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
