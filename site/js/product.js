@@ -71,7 +71,7 @@
       if (win['cam' + model]) {
         clearInterval(wait);
         applyLook();
-        hookCallout(win['cam' + model]);
+        hookFocus(win['cam' + model]);
         body.classList.add('cam-ready');
       } else if (tries > 200) {
         clearInterval(wait);
@@ -95,31 +95,26 @@
   for (const b of $$('[data-act="wind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-wind]`));
   for (const b of $$('[data-act="rewind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-rewind]`));
 
-  /* ---------- Callout ring ----------
-     One ring sits on the live camera around the part being talked about (any element with data-part), and glides
-     to the next one as you scroll. The camera page does not hand out its 3D camera, so we borrow it: three.js passes it to any mesh's
-     onBeforeRender. From there we project each part to the screen on every frame, so the ring stays on the part
-     while the camera turns or moves. */
-  const ringSvg = $('.callout');
-  const ringItems = ringSvg ? $$('[data-part]', ringSvg.closest('.chapter')) : [];
+  /* ---------- Push-in on a part ----------
+     In some chapters the camera moves in close on the part being talked about (any element with data-part; the
+     one with .is-on is current). The camera page does not hand out its 3D camera, so we borrow it: three.js passes
+     it to any mesh's onBeforeRender. From there we find where the part sits on the stage each frame, then shift
+     and scale the stage so that part lands on the chapter's focus point (--focus-x in vw, --focus-y in vh, set
+     in CSS so the camera never runs under the text). */
   let cam3 = null;
-  let ringParts = [];
-  let ringOn = false;
-  let ringEl = null;
-  let ringNow = null;   // where the ring is drawn right now: { x, y, r }
-  function hookCallout(api) {
-    if (!ringSvg || !api || !api.parts) return;
+  let camApi = null;
+  let focusChapter = null;
+  function hookFocus(api) {
+    if (!api || !api.parts) return;
+    camApi = api;
     const body3 = api.parts.find((part) => part.name === 'Body') || api.parts[0];
     let hooked = false;
     body3.object.traverse((o) => { if (o.isMesh && !hooked) { hooked = true; o.onBeforeRender = (r, sc, c) => { cam3 = c; }; } });
-    ringParts = ringItems.map((li) => (api.parts.find((part) => part.name === li.dataset.part) || {}).object || null);
-    ringEl = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    ringSvg.appendChild(ringEl);
   }
-  // Where a part sits on screen: its middle, and a radius that just clears it.
-  function partOnScreen(obj, fr, box) {
+  // The middle of a part on the stage, as fractions of its width and height (0.5, 0.5 is the centre).
+  function partOnStage(obj) {
     const V = obj.position.constructor;
-    const pts = [];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     obj.updateWorldMatrix(true, true);
     obj.traverse((o) => {
       if (!o.isMesh || !o.geometry) return;
@@ -127,32 +122,38 @@
       const { min, max } = o.geometry.boundingBox;
       for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
         const v = new V(x, y, z).applyMatrix4(o.matrixWorld).project(cam3);
-        pts.push([fr.left + (v.x + 1) / 2 * fr.width - box.left, fr.top + (1 - v.y) / 2 * fr.height - box.top]);
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
       }
     });
-    if (!pts.length) return null;
-    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-    const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
-    const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
-    return { x, y, r: Math.max(14, r + 8) };
+    if (x0 === Infinity) return null;
+    return { u: ((x0 + x1) / 2 + 1) / 2, v: (1 - (y0 + y1) / 2) / 2 };
   }
-  function drawRing() {
-    if (!ringOn) return;
-    requestAnimationFrame(drawRing);
-    const i = ringItems.findIndex((li) => li.classList.contains('is-on'));
-    const obj = ringParts[i];
-    if (!cam3 || !frame || !obj) return;
-    const to = partOnScreen(obj, frame.getBoundingClientRect(), ringSvg.getBoundingClientRect());
-    if (!to) return;
-    if (!ringNow || reduceMotion.matches) ringNow = to;
-    else for (const k of ['x', 'y', 'r']) ringNow[k] += (to[k] - ringNow[k]) * 0.14;
-    ringEl.setAttribute('cx', ringNow.x); ringEl.setAttribute('cy', ringNow.y); ringEl.setAttribute('r', ringNow.r);
+  function focusFrame() {
+    if (!focusChapter) return;
+    requestAnimationFrame(focusFrame);
+    const el = $('[data-part].is-on', focusChapter);
+    const part = el && camApi && camApi.parts.find((q) => q.name === el.dataset.part);
+    if (!part || !cam3) return;
+    const at = partOnStage(part.object);
+    if (!at) return;
+    const zoom = Number(focusChapter.dataset.zoom) || 1.5;
+    const cs = getComputedStyle(stage);
+    const over = parseFloat(cs.getPropertyValue('--stage-over')) || 1;
+    const target = (prop, fallback) => (smooth.find((q) => q.el === stage && q.prop === prop) || { target: fallback }).target;
+    const k = target('--ss', 1) / over * zoom;
+    const ch = getComputedStyle(focusChapter);
+    const fx = parseFloat(ch.getPropertyValue('--focus-x')) || 50, fy = parseFloat(ch.getPropertyValue('--focus-y')) || 50;
+    const vw = window.innerWidth / 100, vh = window.innerHeight / 100;
+    follow(stage, '--fs', zoom);
+    follow(stage, '--fx', (fx - 50 - target('--sx', 0)) * vw - (at.u - 0.5) * stage.offsetWidth * k);
+    follow(stage, '--fy', (fy - 50 - target('--sy', 0)) * vh - (at.v - 0.5) * stage.offsetHeight * k);
   }
-  function setCallout(on) {
-    if (!ringSvg) return;
-    if (on && !ringOn) { ringOn = true; ringNow = null; requestAnimationFrame(drawRing); }
-    if (!on) ringOn = false;
-    ringSvg.style.opacity = on ? 1 : 0;
+  function setFocus(chapter, on) {
+    if (on && focusChapter !== chapter) { const start = !focusChapter; focusChapter = chapter; if (start) requestAnimationFrame(focusFrame); }
+    if (!on && focusChapter === chapter) {
+      focusChapter = null;
+      follow(stage, '--fs', 1); follow(stage, '--fx', 0); follow(stage, '--fy', 0);
+    }
   }
 
   /* ---------- Scroll story ----------
@@ -160,6 +161,7 @@
      chapters are long (see .chapter height), and each value follows its target with a soft lag. */
   const chapters = $$('.chapter');
   const stage = $('.stage');
+  const buyPin = $('.chapter.buy .pin');
   const once = new Set();
   let current = null;
 
@@ -218,9 +220,9 @@
       $('.counter .num', el).textContent = 12 + n;
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
-    cell(el, p, onScreen) { setCallout(onScreen && p > 0.02 && p < 1); },
+    cell(el, p, onScreen) { setFocus(el, onScreen && p > 0.02 && p < 1); },
     hands(el, p, onScreen) {
-      setCallout(onScreen && p > 0.02 && p < 1);   // only while the chapter is locked in place
+      setFocus(el, onScreen && p > 0.02 && p < 1);   // only while the chapter is locked in place
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
       if (el.dataset.i === String(i)) return;
       el.dataset.i = i;
@@ -271,6 +273,11 @@
 
     for (let i = 0; i < chapters.length; i += 1) {
       const sceneName = chapters[i].dataset.chapter;
+      // The shopping panel fades in as the buy area arrives and locks.
+      if (sceneName === 'buy') {
+        const lockTop = buyPin ? parseFloat(buyPin.style.top) || 0 : 0;
+        follow(chapters[i], '--panel-in', clamp(1 - (rects[i].top - lockTop) / (vh * 0.3), 0, 1));
+      }
       const scene = scenes[sceneName];
       if (!scene) continue;
       const span = Math.max(1, rects[i].height - vh);
@@ -283,7 +290,6 @@
   const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } };
   window.addEventListener('scroll', requestScroll, { passive: true });
   // The buy area locks to the bottom of the screen for one extra scroll before the footer.
-  const buyPin = $('.chapter.buy .pin');
   function placeBuy() { if (buyPin) buyPin.style.top = Math.min(0, window.innerHeight - buyPin.offsetHeight) + 'px'; }
   window.addEventListener('resize', () => { readPresets(); placeBuy(); requestScroll(); });
   readPresets();
