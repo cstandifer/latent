@@ -285,7 +285,7 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 
 | Page | Node | Contents |
 |---|---|---|
-| Brand | 0:1 | Logo 38:101, Typeface 38:98, Color 38:99, Controls and caption in use 38:100 |
+| Brand | 0:1 | Logo 38:101, Typeface 38:98, Color 38:99; Controls and caption in use 38:100 moved to Component Library as "Molecules: in use" (section 13) |
 | Component Library | 1:11 | Components below, plus the Foundations section 42:429 |
 | Sitemap | 1:10 | Sitemap board 24:98 |
 | Research | 6:10 | Research text 6:11 |
@@ -542,3 +542,4 @@ Wireframes are in Figma on the Playground page (node 22:322), under the "Checkou
      Header (22:557), Footer (28:405) and Nav logo (22:547) moved here from Playground; their instances stay linked. This supersedes their locations in section 6.2. The old "Checkout kit" frame on Playground was removed.
    - **The checkout flow moved** to the Hi-Fi Wireframes page (149:118), under "Checkout: express drawer (lo-fi)", as six top-level frames that use the library components. The four concepts and revision 1 stay on Playground as exploration, with a pointer where revision 2 used to be.
    - **Grid:** an 8 px square grid with lighter 4 px lines inside, added *alongside* the column grids rather than replacing them. The new styles are "Grid/Square 8 with 4" and "Grid/Mobile 390 + square". The second one is on by default for 390 frames; at 1440 the square grid is available but off.
+    - **"Controls and caption in use" moved** (Caitlin, Nov 22) from the Brand page to the Component Library as the section "Molecules: in use" (38:100, same node), directly below Molecules. It shows component usage on surfaces, not brand identity. A pointer stays on Brand. This supersedes its Brand location in the Figma map; the exported PNG `Assets/04 Brand, Controls and caption in use.png` is unchanged.
