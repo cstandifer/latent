@@ -679,13 +679,16 @@ const VX = 2, VY = 51.4;
     // deep inside. The body is a closed solid, so the recess is not cut into it: the opening is one opaque
     // surface whose shader traces each view ray into the tunnel, so everything inside shifts against the bezel
     // as the camera turns. Being opaque, it shows through the cover glass. Sizes in mm.
+    // the light seen through the finder is whatever is behind the camera: the backdrop, washed a quarter of the way
+    // to white so it still reads as light through glass. One shared uniform; applyLook() keeps it on the body colour's backdrop.
+    var finderLight = { value: new THREE.Color('#eceae5').lerp(new THREE.Color(0xffffff), 0.25) };
     // (var, not const: the eyepiece on the back uses the same tunnel, looking the other way)
     var finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
       uniforms: {
         uA: { value: new THREE.Vector2(w / 2, h / 2) }, uB: { value: new THREE.Vector2(o.farW / 2, o.farH / 2) }, uD: { value: o.depth },
         uE: { value: new THREE.Vector3(o.eyeW / 2, o.eyeH / 2, o.eyeR) }, uL: { value: new THREE.Vector4(...(o.lines || [0, 0, 0, 0])) },
         cNear: { value: new THREE.Color('rgb(74,84,92)') }, cDeep: { value: new THREE.Color('rgb(13,15,17)') },
-        cFar: { value: new THREE.Color('rgb(27,31,35)') }, cEye: { value: new THREE.Color('rgb(184,198,208)') }, cLine: { value: new THREE.Color('rgb(226,232,238)') },
+        cFar: { value: new THREE.Color('rgb(27,31,35)') }, cEye: finderLight, cLine: { value: new THREE.Color('rgb(226,232,238)') },
       },
       vertexShader: `
         varying vec3 vP; varying vec3 vC;
@@ -1161,6 +1164,7 @@ function applyLook() {
   M.btn.clearcoat = accent ? 0.55 : 0.3;
   root.style.setProperty('--backdrop', c.bg);
   const bg = new THREE.Color(c.bg);
+  finderLight.value.copy(bg).lerp(new THREE.Color(0xffffff), 0.25);   // light through the finder follows the backdrop
   bgRGB = [1, 2, 3].map(i => parseInt(c.bg.slice(i * 2 - 1, i * 2 + 1), 16));
   if (envFor !== state.color) {
     // the coloured sweep under and behind the camera tints the light that bounces onto it
@@ -1829,13 +1833,16 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
     // deep inside. The body is a closed solid, so the recess is not cut into it: the opening is one opaque
     // surface whose shader traces each view ray into the tunnel, so everything inside shifts against the bezel
     // as the camera turns. Being opaque, it shows through the cover glass. Sizes in mm.
+    // the light seen through the finder is whatever is behind the camera: the backdrop (Bone for both bodies),
+    // washed a quarter of the way to white so it still reads as light through glass
+    var finderLight = { value: new THREE.Color('#eceae5').lerp(new THREE.Color(0xffffff), 0.25) };
     // (var, not const: the eyepiece on the back uses the same tunnel, looking the other way)
     var finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
       uniforms: {
         uA: { value: new THREE.Vector2(w / 2, h / 2) }, uB: { value: new THREE.Vector2(o.farW / 2, o.farH / 2) }, uD: { value: o.depth },
         uE: { value: new THREE.Vector3(o.eyeW / 2, o.eyeH / 2, o.eyeR) }, uL: { value: new THREE.Vector4(...(o.lines || [0, 0, 0, 0])) },
         cNear: { value: new THREE.Color('rgb(74,84,92)') }, cDeep: { value: new THREE.Color('rgb(13,15,17)') },
-        cFar: { value: new THREE.Color('rgb(27,31,35)') }, cEye: { value: new THREE.Color('rgb(184,198,208)') }, cLine: { value: new THREE.Color('rgb(226,232,238)') },
+        cFar: { value: new THREE.Color('rgb(27,31,35)') }, cEye: finderLight, cLine: { value: new THREE.Color('rgb(226,232,238)') },
       },
       vertexShader: `
         varying vec3 vP; varying vec3 vC;
