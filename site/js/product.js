@@ -71,7 +71,7 @@
       if (win['cam' + model]) {
         clearInterval(wait);
         applyLook();
-        hookLeaders(win['cam' + model]);
+        hookCallout(win['cam' + model]);
         body.classList.add('cam-ready');
       } else if (tries > 200) {
         clearInterval(wait);
@@ -95,75 +95,64 @@
   for (const b of $$('[data-act="wind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-wind]`));
   for (const b of $$('[data-act="rewind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-rewind]`));
 
-  /* ---------- Leader lines (Model 01, hands on) ----------
-     Each line runs from a control's label to that part on the live camera. The camera page does not hand out its
-     3D camera, so we borrow it: three.js passes it to any mesh's onBeforeRender. From there we project each part's
-     position to the screen on every frame, so the lines stay attached while the camera turns or moves. */
-  const leaderSvg = $('.leaders');
-  const leaderItems = leaderSvg ? $$('.controls li[data-part]') : [];
+  /* ---------- Callout ring (Model 01, hands on) ----------
+     One ring sits on the live camera around the control being talked about, and glides to the next one as you
+     scroll. The camera page does not hand out its 3D camera, so we borrow it: three.js passes it to any mesh's
+     onBeforeRender. From there we project each part to the screen on every frame, so the ring stays on the part
+     while the camera turns or moves. */
+  const ringSvg = $('.callout');
+  const ringItems = ringSvg ? $$('.controls li[data-part]') : [];
   let cam3 = null;
-  let leaderParts = [];
-  let leadersOn = false;
-  let leaderDraw = [0, 0, 0];
-  function hookLeaders(api) {
-    if (!leaderSvg || !api || !api.parts) return;
-    const body3 = api.parts.find((p) => p.name === 'Body') || api.parts[0];
+  let ringParts = [];
+  let ringOn = false;
+  let ringEl = null;
+  let ringNow = null;   // where the ring is drawn right now: { x, y, r }
+  function hookCallout(api) {
+    if (!ringSvg || !api || !api.parts) return;
+    const body3 = api.parts.find((part) => part.name === 'Body') || api.parts[0];
     let hooked = false;
-    body3.object.traverse((o) => { if (o.isMesh && !hooked) { hooked = true; o.onBeforeRender = (r, s, c) => { cam3 = c; }; } });
-    leaderParts = leaderItems.map((li) => (api.parts.find((p) => p.name === li.dataset.part) || {}).object || null);
-    const NS = 'http://www.w3.org/2000/svg';
-    leaderItems.forEach(() => {
-      const path = document.createElementNS(NS, 'path'); path.setAttribute('pathLength', '1');
-      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', '3');
-      leaderSvg.append(path, dot);
-    });
+    body3.object.traverse((o) => { if (o.isMesh && !hooked) { hooked = true; o.onBeforeRender = (r, sc, c) => { cam3 = c; }; } });
+    ringParts = ringItems.map((li) => (api.parts.find((part) => part.name === li.dataset.part) || {}).object || null);
+    ringEl = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ringSvg.appendChild(ringEl);
   }
-  // The middle of a part, in the 3D world: the average of the centres of its pieces.
-  function partCenter(obj) {
+  // Where a part sits on screen: its middle, and a radius that just clears it.
+  function partOnScreen(obj, fr, box) {
     const V = obj.position.constructor;
-    const sum = new V(); let n = 0;
+    const pts = [];
     obj.updateWorldMatrix(true, true);
     obj.traverse((o) => {
       if (!o.isMesh || !o.geometry) return;
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      sum.add(o.geometry.boundingBox.getCenter(new V()).applyMatrix4(o.matrixWorld)); n += 1;
+      const { min, max } = o.geometry.boundingBox;
+      for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+        const v = new V(x, y, z).applyMatrix4(o.matrixWorld).project(cam3);
+        pts.push([fr.left + (v.x + 1) / 2 * fr.width - box.left, fr.top + (1 - v.y) / 2 * fr.height - box.top]);
+      }
     });
-    return n ? sum.multiplyScalar(1 / n) : obj.getWorldPosition(new V());
+    if (!pts.length) return null;
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
+    return { x, y, r: Math.max(14, r + 8) };
   }
-  function drawLeaders() {
-    if (!leadersOn) return;
-    requestAnimationFrame(drawLeaders);
-    if (!cam3 || !frame) return;
-    const fr = frame.getBoundingClientRect();
-    const box = leaderSvg.getBoundingClientRect();
-    const paths = $$('path', leaderSvg), dots = $$('circle', leaderSvg);
-    const stacked = window.innerWidth <= 760;   // phone: rows are stacked, so only the current line shows
-    leaderItems.forEach((li, i) => {
-      const obj = leaderParts[i];
-      const amount = leaderDraw[i];
-      const on = li.classList.contains('is-on');
-      if (!obj || amount <= 0 || (stacked && !on)) { paths[i].style.opacity = 0; dots[i].style.opacity = 0; return; }
-      const v = partCenter(obj).project(cam3);
-      const x = fr.left + (v.x + 1) / 2 * fr.width - box.left;
-      const y = fr.top + (1 - v.y) / 2 * fr.height - box.top;
-      const r = li.getBoundingClientRect();
-      const endY = r.top - box.top;
-      const endX = clamp(x, r.left - box.left + 12, r.right - box.left - 12);
-      const elbow = endY - 28 - i * 10;
-      paths[i].setAttribute('d', endX === x ? `M${x} ${y}V${endY}` : `M${x} ${y}V${elbow}H${endX}V${endY}`);
-      paths[i].style.strokeDashoffset = 1 - amount;
-      paths[i].style.opacity = on ? 1 : 0.35;
-      dots[i].setAttribute('cx', x); dots[i].setAttribute('cy', y);
-      dots[i].style.opacity = on ? 1 : 0.35;
-    });
+  function drawRing() {
+    if (!ringOn) return;
+    requestAnimationFrame(drawRing);
+    const i = ringItems.findIndex((li) => li.classList.contains('is-on'));
+    const obj = ringParts[i];
+    if (!cam3 || !frame || !obj) return;
+    const to = partOnScreen(obj, frame.getBoundingClientRect(), ringSvg.getBoundingClientRect());
+    if (!to) return;
+    if (!ringNow || reduceMotion.matches) ringNow = to;
+    else for (const k of ['x', 'y', 'r']) ringNow[k] += (to[k] - ringNow[k]) * 0.14;
+    ringEl.setAttribute('cx', ringNow.x); ringEl.setAttribute('cy', ringNow.y); ringEl.setAttribute('r', ringNow.r);
   }
-  function setLeaders(on, p) {
-    if (!leaderSvg) return;
-    // Each line draws in as its control's turn arrives: 0 to 0.34, 0.34 to 0.67, 0.67 to 1.
-    leaderDraw = [0.04, 0.34, 0.67].map((start) => (reduceMotion.matches ? (p >= start ? 1 : 0) : clamp((p - start) / 0.1, 0, 1)));
-    if (on && !leadersOn) { leadersOn = true; requestAnimationFrame(drawLeaders); }
-    if (!on) leadersOn = false;
-    leaderSvg.style.opacity = on ? 1 : 0;
+  function setCallout(on) {
+    if (!ringSvg) return;
+    if (on && !ringOn) { ringOn = true; ringNow = null; requestAnimationFrame(drawRing); }
+    if (!on) ringOn = false;
+    ringSvg.style.opacity = on ? 1 : 0;
   }
 
   /* ---------- Scroll story ----------
@@ -230,7 +219,7 @@
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
     hands(el, p, onScreen) {
-      setLeaders(onScreen && p < 1, p);   // only while the chapter is locked in place
+      setCallout(onScreen && p > 0.02 && p < 1);   // only while the chapter is locked in place
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
       if (el.dataset.i === String(i)) return;
       el.dataset.i = i;

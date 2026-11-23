@@ -173,14 +173,13 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .hands .story-text { grid-column: span 4; }
 .hands .story-text .lede { max-width: 380px; }
 .controls { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-48); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); margin-left: 33%; }
-.controls li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); color: var(--muted); }
+.controls li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); opacity: 0.45; transition: opacity 0.3s ease; }
 .controls .say { font-size: var(--size-lede); }
-.controls li.is-on { color: var(--ink); border-top-color: var(--ink); }
+.controls li.is-on { opacity: 1; border-top: 2px solid var(--ink); padding-top: calc(var(--space-16) - 1px); }
 .controls li.is-on .say { font-weight: 500; }
 
-.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.3s ease; }
-.leaders path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.leaders circle { fill: var(--ink); }
+.callout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+.callout circle { fill: none; stroke: var(--ink); stroke-width: 2; }
 
 /* 01 · Pairs */
 .pair-frame { align-self: center; display: flex; gap: var(--space-8); padding: var(--space-16); background: var(--panel); border: 1px solid var(--hairline); width: min(56vw, 640px); }
