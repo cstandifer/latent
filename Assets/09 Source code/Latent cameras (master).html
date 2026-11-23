@@ -1034,9 +1034,81 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
   {
     const stadium = (len, wid) => rrShape(len, wid, wid / 2 - 0.001);
     // crank disc with a real slot through its 0.36 mm height. The body cannot be cut, so the pocket below the slot is a
-    // dark surface: the bar's hidden thickness and its sinking short end pass behind it, inside the body.
+    // traced surface (below); the real bar's hidden thickness passes behind it, inside the body.
     crank.add(mesh(discHole(7.1, stadium(LEVER.len + 0.4, LEVER.wid + 0.4), 0.36, 0.12), M.bodyDS));
-    const pocket = down(mesh(new THREE.ShapeGeometry(stadium(LEVER.len + 0.6, LEVER.wid + 0.6)), M.pit)); pocket.position.y = -0.06; crank.add(pocket);
+    // The mouth of the pocket is one opaque surface whose shader traces each view ray into a 2.9 mm deep recess (assumed):
+    // its walls and floor in a darkened body tone, and the part of the lever that has rocked below the surface, shaded
+    // darker the deeper it sits, with its thumb dish. So the pressed end stays visible, pushed in, instead of vanishing.
+    const pocketMat = new THREE.ShaderMaterial({
+      uniforms: { cBody: { value: M.body.color }, uA: { value: 0 } },
+      vertexShader: `
+        varying vec3 vP; varying vec3 vC;
+        void main() {
+          vP = position;
+          vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 cBody; uniform float uA;
+        varying vec3 vP; varying vec3 vC;
+        // pocket: stadium outline (half straight length, radius), depth. Surface x runs along the lever, y across, -z inward
+        const float HS = 4.8, RP = 1.9, DP = 2.9;
+        // lever in its own frame (u along, w across, v outward), about the pivot at (PX, PZ): centre offset, half straight
+        // length, radius, half thickness, and where the thumb dish sits
+        const float PX = ${LEVER.pivotX.toFixed(4)}, PZ = -0.5, UC = ${(-LEVER.pivotX).toFixed(4)}, BH = 4.8, BR = 1.7, BT = 0.8, UD = ${(-4.7 - LEVER.pivotX).toFixed(4)};
+        float capFar(vec2 o, vec2 d, float cx, float r) {                 // leaving a round end from inside
+          vec2 oc = o - vec2(cx, 0.0); float a = dot(d, d), b = dot(oc, d), c = dot(oc, oc) - r * r;
+          return a < 1e-8 ? 1e6 : (-b + sqrt(max(b * b - a * c, 0.0))) / a;
+        }
+        float shadeAt(vec3 o) {
+          vec3 d = normalize(o - vC); d.z = min(d.z, -0.05);
+          // pocket walls and floor
+          float sw = abs(d.y) < 1e-6 ? 1e6 : ((d.y > 0.0 ? RP : -RP) - o.y) / d.y;
+          float xw = o.x + d.x * sw;
+          if (abs(xw) > HS) sw = capFar(o.xy, d.xy, sign(xw) * HS, RP);
+          float sf = DP / -d.z, s = min(sw, sf);
+          float depth = -d.z * s;
+          float f = s == sf ? 0.2 * (0.7 + 0.3 * smoothstep(0.0, 0.9, RP - abs(o.y + d.y * s))) : mix(0.36, 0.17, clamp(depth / DP, 0.0, 1.0));
+          // the lever, turned into its own frame
+          float ca = cos(uA), sa = sin(uA);
+          vec2 rel = vec2(o.x - PX, o.z - PZ);
+          vec3 ro = vec3(rel.x * ca + rel.y * sa, o.y, -rel.x * sa + rel.y * ca);            // u, w, v
+          vec3 rd = vec3(d.x * ca + d.z * sa, d.y, -d.x * sa + d.z * ca);
+          float foot = length(vec2(max(abs(ro.x - UC) - BH, 0.0), ro.y)) - BR;
+          if (foot < 0.0 && abs(ro.z) < BT) return 0.3;                                       // cut through the bar itself
+          if (rd.z < -1e-5 && ro.z > BT) {                                                    // its outer face
+            float st = (BT - ro.z) / rd.z; vec3 h = ro + rd * st;
+            if (st < s && length(vec2(max(abs(h.x - UC) - BH, 0.0), h.y)) < BR) {
+              s = st; f = mix(0.62, 0.3, smoothstep(0.0, 2.6, -d.z * st));
+              float r = length(vec2(h.x - UD, h.y));
+              f *= 1.0 - 0.3 * smoothstep(0.15, 1.15, r) * step(r, 1.2);                      // thumb dish
+            }
+          }
+          if (abs(rd.y) > 1e-5 && abs(ro.y) > BR) {                                           // its flanks
+            float st = (sign(ro.y) * BR - ro.y) / rd.y; vec3 h = ro + rd * st;
+            if (st > 0.0 && st < s && abs(h.z) < BT && abs(h.x - UC) < BH) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 2.6, -d.z * st)); }
+          }
+          for (int i = 0; i < 2; i++) {                                                       // its rounded ends
+            float cx = UC + (i == 0 ? -BH : BH);
+            vec2 oc = ro.xy - vec2(cx, 0.0); float a = dot(rd.xy, rd.xy), b = dot(oc, rd.xy), c = dot(oc, oc) - BR * BR, q = b * b - a * c;
+            if (a > 1e-8 && q > 0.0 && c > 0.0) {
+              float st = (-b - sqrt(q)) / a; vec3 h = ro + rd * st;
+              if (st > 0.0 && st < s && abs(h.z) < BT && (i == 0 ? h.x < cx : h.x > cx)) { s = st; f = mix(0.4, 0.2, smoothstep(0.0, 2.6, -d.z * st)); }
+            }
+          }
+          return f;
+        }
+        void main() {
+          vec3 dx = dFdx(vP), dy = dFdy(vP);
+          float f = 0.25 * (shadeAt(vP + 0.125 * dx + 0.375 * dy) + shadeAt(vP - 0.375 * dx + 0.125 * dy)
+                          + shadeAt(vP + 0.375 * dx - 0.125 * dy) + shadeAt(vP - 0.125 * dx - 0.375 * dy));
+          gl_FragColor = vec4(cBody * f, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const pocket = down(mesh(new THREE.ShapeGeometry(stadium(LEVER.len + 0.6, LEVER.wid + 0.6)), pocketMat)); pocket.position.y = -0.06; crank.add(pocket);
+    pocket.onBeforeRender = () => { pocketMat.uniforms.uA.value = -hinge.rotation.z; };   // follows the lever through the animation
 
     // lever bar: flat outer face with a fine chamfer, straight flanks, rounded on the side that lives inside the body.
     // Built as rings of a stadium outline, each inset and set deeper than the last. Local y = 0 is the outer face.
