@@ -2290,36 +2290,74 @@ for (const sx of [-1, 1]) {
 /* bottom plate: tripod socket and rewind release */
 {
   const down = o => { o.rotation.x = Math.PI / 2; return o; };
-  // tripod bush: a steel insert set just below the plate, with a real threaded bore
+  // tripod bush: a steel insert set just below the plate. Its face is a narrow land with a countersink leading into the bore.
   const tri = new THREE.Group();
-  const bore = [[3.9, 0.9], [3.9, 0.12], [3.3, 0.12]];
-  // 1/4-20 bush about 4.4 mm deep, roughly three and a half turns at the 1.27 mm pitch (ISO 1222), running up through the
-  // bottom plate into the chassis. The thread steps inward as it goes deeper, so the turns show as rings from straight below
-  for (let i = 0; i < 8; i++) bore.push([(i % 2 ? 3.3 : 3.0) - i * 0.04, 0.2 + i * 0.55]);
-  bore.push([2.7, 4.4], [0, 4.4]);
-  tri.add(mesh(latheY(bore, 64), M.steelPlain));
-  const floorDisc = down(mesh(new THREE.CircleGeometry(2.7, 40), M.pit)); floorDisc.position.y = 4.38; tri.add(floorDisc);
-  for (const rr of [1.3, 2.0]) { const t = down(mesh(new THREE.RingGeometry(rr, rr + 0.22, 48), M.steelPlain)); t.position.y = 4.37; tri.add(t); }
+  const bushSteel = Object.assign(M.steelPlain.clone(), { roughness: 0.3 });
+  tri.add(mesh(latheY([[3.25, 0.5], [3.6, 0.12], [3.9, 0.12], [3.9, 0.9]], 64), bushSteel));
+  // The bore is the same traced thread as model 01's: 1/4-20 (major 6.35, minor 4.98, pitch 1.27 mm, ISO 1222), 4.4 mm deep,
+  // running up through the bottom plate into the chassis. One helical thread, lit from one side, dark at the bottom, so it
+  // reads as a thread from straight below and shifts in the opening as the camera turns.
+  const boreMat = new THREE.ShaderMaterial({
+    uniforms: { cSteel: { value: new THREE.Color(0xb4b4b2) }, cDark: { value: new THREE.Color(0x040404) } },
+    vertexShader: `
+      varying vec3 vP; varying vec3 vC;
+      void main() {
+        vP = position;
+        vC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 cSteel; uniform vec3 cDark;
+      varying vec3 vP; varying vec3 vC;
+      vec3 shade(vec3 o) {
+        const float R0 = 3.25, R1 = 2.49, D = 4.4, PITCH = 1.27;
+        vec3 d = normalize(o - vC); d.z = min(d.z, -0.05);
+        float a = -d.z, k = (R0 - R1) / D;
+        float A = dot(d.xy, d.xy) - k * k * a * a, B = dot(o.xy, d.xy) + R0 * k * a, C = min(dot(o.xy, o.xy) - R0 * R0, 0.0);
+        float s = -C / (B + sqrt(max(B * B - A * C, 0.0)) + 1e-6);          // distance to the tapering wall
+        if (s * a >= D) return cDark;                                        // the floor of the bore
+        vec3 p = o + d * s;
+        float q = s * a / D, ang = atan(p.y, p.x);
+        float h = fract(s * a / PITCH + ang / 6.2831853);                    // one helical thread
+        float crest = smoothstep(0.15, 0.85, 1.0 - abs(h * 2.0 - 1.0));
+        float lit = 0.5 + 0.5 * cos(ang - 2.2);                              // light falls in from one side
+        return mix(cDark, cSteel, (0.08 + 0.92 * lit * lit) * mix(0.22, 1.0, crest) * mix(1.0, 0.2, smoothstep(0.0, 1.0, q)));
+      }
+      void main() {
+        vec3 dx = dFdx(vP), dy = dFdy(vP);
+        vec3 col = 0.25 * (shade(vP + 0.125 * dx + 0.375 * dy) + shade(vP - 0.375 * dx + 0.125 * dy)
+                         + shade(vP + 0.375 * dx - 0.125 * dy) + shade(vP - 0.125 * dx - 0.375 * dy));
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const boreDisc = down(mesh(new THREE.CircleGeometry(3.25, 56), boreMat)); boreDisc.position.y = 0.5; tri.add(boreDisc);
   part('Tripod socket', tri, [0, 0, 0], { explode: [0, -1, 0], spec: '1/4 inch thread, steel insert' });
 
   // rewind release: a small domed button sitting down in its countersunk opening
   const rel = new THREE.Group();
-  rel.add(mesh(latheY([[2.2, 1.2], [2.2, 0.75], [1.75, 0.75]], 40), M.core));
-  rel.add(mesh(latheY([[1.7, 1.2], [1.7, 0.4], [1.35, 0.22], [0, 0.16]], 40), M.steelPlain));
+  // (set 0.55 mm below the plate with a fuller dome and a dark gap around it, so it reads as a button down a hole: assumed)
+  rel.add(mesh(latheY([[2.2, 1.6], [2.2, 1.05], [1.75, 1.05]], 40), M.pit));
+  rel.add(mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 1.6]], 40), bushSteel));
   part('Rewind release', rel, [-34, 0, 0], { explode: [0, -1, 0], spec: 'Press before rewinding' });
 
   // engraving: name, format and serial number
   {
     const k = 40, cw = 34 * k, ch = 7 * k, c = canvasOf(cw, ch), x = c.getContext('2d');
-    x.fillStyle = '#8d8a83'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = `500 ${1.9 * k}px ${FONT}`;
-    try { x.letterSpacing = (0.42 * k) + 'px'; } catch (e) {}
-    x.fillText('LATENT 02', cw / 2, 2.0 * k);
-    x.font = `500 ${1.45 * k}px ${FONT}`;
-    try { x.letterSpacing = (0.2 * k) + 'px'; } catch (e) {}
-    x.fillText('35mm  ·  No. 0002417', cw / 2, 5.0 * k);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    // cut, then paint-filled: a thin shadow on the upper edge of each stroke and a thin highlight on the lower edge
+    for (const [fill, dy] of [['rgba(0,0,0,0.4)', -0.045], ['rgba(255,255,255,0.4)', 0.045], ['#8d8a83', 0]]) {
+      x.fillStyle = fill;
+      x.font = `500 ${1.9 * k}px ${FONT}`;
+      try { x.letterSpacing = (0.42 * k) + 'px'; } catch (e) {}
+      x.fillText('LATENT 02', cw / 2, (2.0 + dy) * k);
+      x.font = `500 ${1.45 * k}px ${FONT}`;
+      try { x.letterSpacing = (0.2 * k) + 'px'; } catch (e) {}
+      x.fillText('35mm  ·  No. 0002417', cw / 2, (5.0 + dy) * k);
+    }
     const d = down(decal(c, 34, 7));
-    d.position.set(24, -0.15, 0);
+    d.position.set(24, -0.03, 0);
     cam.add(d);
   }
 }
