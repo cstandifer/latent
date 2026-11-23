@@ -95,15 +95,11 @@
   for (const b of $$('[data-act="wind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-wind]`));
   for (const b of $$('[data-act="rewind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-rewind]`));
 
-  /* ---------- Push-in on a part ----------
-     In some chapters the camera moves in close on the part being talked about (any element with data-part; the
-     one with .is-on is current). The camera page does not hand out its 3D camera, so we borrow it: three.js passes
-     it to any mesh's onBeforeRender. From there we find where the part sits on the stage each frame, then shift
-     and scale the stage so that part lands on the chapter's focus point (--focus-x in vw, --focus-y in vh, set
-     in CSS so the camera never runs under the text). */
+  /* ---------- Finding a part on screen ----------
+     The camera page does not hand out its 3D camera, so we borrow it: three.js passes it to any mesh's
+     onBeforeRender. With it we can work out where a part of the live model sits on the stage. */
   let cam3 = null;
   let camApi = null;
-  let focusChapter = null;
   function hookFocus(api) {
     if (!api || !api.parts) return;
     camApi = api;
@@ -127,33 +123,6 @@
     });
     if (x0 === Infinity) return null;
     return { u: ((x0 + x1) / 2 + 1) / 2, v: (1 - (y0 + y1) / 2) / 2, w: (x1 - x0) / 2, h: (y1 - y0) / 2 };
-  }
-  function focusFrame() {
-    if (!focusChapter) return;
-    requestAnimationFrame(focusFrame);
-    const el = $('[data-part].is-on', focusChapter);
-    const part = el && camApi && camApi.parts.find((q) => q.name === el.dataset.part);
-    if (!part || !cam3) return;
-    const at = partOnStage(part.object);
-    if (!at) return;
-    const zoom = Number(focusChapter.dataset.zoom) || 1.5;
-    const cs = getComputedStyle(stage);
-    const over = parseFloat(cs.getPropertyValue('--stage-over')) || 1;
-    const target = (prop, fallback) => (smooth.find((q) => q.el === stage && q.prop === prop) || { target: fallback }).target;
-    const k = target('--ss', 1) / over * zoom;
-    const ch = getComputedStyle(focusChapter);
-    const fx = parseFloat(ch.getPropertyValue('--focus-x')) || 50, fy = parseFloat(ch.getPropertyValue('--focus-y')) || 50;
-    const vw = window.innerWidth / 100, vh = window.innerHeight / 100;
-    follow(stage, '--fs', zoom);
-    follow(stage, '--fx', (fx - 50 - target('--sx', 0)) * vw - (at.u - 0.5) * stage.offsetWidth * k);
-    follow(stage, '--fy', (fy - 50 - target('--sy', 0)) * vh - (at.v - 0.5) * stage.offsetHeight * k);
-  }
-  function setFocus(chapter, on) {
-    if (on && focusChapter !== chapter) { const start = !focusChapter; focusChapter = chapter; if (start) requestAnimationFrame(focusFrame); }
-    if (!on && focusChapter === chapter) {
-      focusChapter = null;
-      follow(stage, '--fs', 1); follow(stage, '--fx', 0); follow(stage, '--fy', 0);
-    }
   }
 
   /* ---------- Hands on (Model 01) ----------
@@ -216,7 +185,7 @@
     const k = !cellOn ? 0 : reduceMotion.matches ? 0.5 : 0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 1.3);   // one slow breath every 2.6 s
     // Kept faint on purpose: any brighter and the cell reads as a flash going off.
     ribs.material.emissive.setRGB(1.0 * k, 0.93 * k, 0.75 * k);
-    ribs.material.emissiveIntensity = 0.12;
+    ribs.material.emissiveIntensity = 0.22;
     camApi.set({});   // asks the camera page to draw a new frame
     if (cellOn && !reduceMotion.matches) requestAnimationFrame(cellFrame);
   }
@@ -290,7 +259,7 @@
       $('.counter .num', el).textContent = 12 + n;
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
-    cell(el, p, onScreen) { const on = onScreen && p > 0.02 && p < 1; setFocus(el, on); setCell(on); },
+    cell(el, p, onScreen) { setCell(onScreen && p > 0.02 && p < 1); },
     hands(el, p, onScreen) {
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
       setHands(onScreen && p > 0.02 && p < 1 ? i : -1);   // only while the chapter is locked in place

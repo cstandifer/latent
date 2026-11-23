@@ -62,8 +62,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stage {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   /* --sx, --sy, --ss and --so are written by product.js, which follows scroll with a soft lag. */
-  /* --fx, --fy (px) and --fs are the push-in on a part, also written by product.js. */
-  transform: translate(calc(var(--sx, 0) * 1vw + var(--fx, 0) * 1px), calc(var(--sy, 0) * 1vh + var(--fy, 0) * 1px)) scale(calc(var(--ss, 1) / var(--stage-over, 1) * var(--fs, 1)));
+  transform: translate(calc(var(--sx, 0) * 1vw), calc(var(--sy, 0) * 1vh)) scale(calc(var(--ss, 1) / var(--stage-over, 1)));
   opacity: var(--so, 1);
   will-change: transform;
 }
@@ -84,7 +83,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .chapter { position: relative; height: 320vh; }   /* long on purpose: slow, scroll-driven motion */
 .chapter.landing, .chapter.buy { height: auto; }
 .chapter.hands { height: 480vh; }  /* three controls, more than a screen of scrolling each */
-.chapter.cell { height: 220vh; }   /* one push-in on the light cell, so it holds briefly */
+.chapter.cell { height: 220vh; }   /* only the light cell changes here, so it holds briefly */
 .pin {
   position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden;
   padding: var(--header-h) var(--margin) var(--space-48);
@@ -264,7 +263,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="landing"] { --sx: 3; --sy: -3; --ss: 0.8; }
 .chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
 .chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
-.chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; --focus-x: 68; --focus-y: 30; }
+.chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; }
 .chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
 .chapter[data-chapter="buy"]     { --sx: -21; --sy: 2; --ss: 0.72; }
@@ -333,7 +332,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
   .chapter[data-chapter="landing"] { --sx: 0; --sy: -4; --ss: 1; }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
-  .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; --focus-x: 50; --focus-y: 56; }
+  .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; }
   .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
   .chapter[data-chapter="flash"]   { --sx: 0; --sy: 4; --ss: 0.85; }
   .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.8; }
