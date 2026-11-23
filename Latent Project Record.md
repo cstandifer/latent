@@ -531,3 +531,14 @@ Wireframes are in Figma on the Playground page (node 22:322), under the "Checkou
    - Shop Pay ([Shop Pay UX guidelines](https://shopify.dev/docs/api/commerce-components/pay/design-guidelines), read Nov 22): the button must be Shop purple #5433EB; the logo's color, size and position are fixed; width, height and radius may change. The logo-only version is the one recommended for checkout. The 18 px logo height is an approximation.
    - Apple Pay and Shop Pay are treated as exceptions to "teal means press": they are the payment companies' own buttons, not Latent's.
 5. **Effect on the roadmap:** the Phase 2 Cart page becomes a cart drawer (`ROADMAP.md`).
+6. **Request (Nov 22, evening):** move the checkout to the wireframe page, ungroup unnecessary layers, keep every main component in the Component Library, organized by atomic design ([Brad Frost, Atomic Design ch. 2](https://atomicdesign.bradfrost.com/chapter-2/)), and add a square grid.
+   **Choices:**
+   - **Foundations get their own page** (node 162:98), between Brand and Component Library. Rejected: merging them into Brand, or keeping them in the library. The Foundations section (42:429) moved there unchanged. It gained color-token and text-style tables and a square-grid specimen. The Brand page's Color and Typeface boards stay where they are; they hold the usage rules.
+   - **Component Library** (page 1:11) is split into sections:
+     - Atoms (163:98): Button/Primary, Button/Secondary, Apple Pay button, Shop Pay button, Pill, Nav logo, Frame mark, Lockup, and the new Checkbox, Radio and Divider.
+     - Molecules (163:101): Field, Line item, Summary row, Pill group, Control, Product caption, and the new Checkbox row, Delivery option and Drawer row.
+     - Organisms (163:104): Header, Footer, and the new Order summary and Cart drawer.
+     - Wireframe kit, not for production (163:107): the dashed notes, the stand-in checkout headers, and the grey placeholder pay button.
+     Header (22:557), Footer (28:405) and Nav logo (22:547) moved here from Playground; their instances stay linked. This supersedes their locations in section 6.2. The old "Checkout kit" frame on Playground was removed.
+   - **The checkout flow moved** to the Hi-Fi Wireframes page (149:118), under "Checkout: express drawer (lo-fi)", as six top-level frames that use the library components. The four concepts and revision 1 stay on Playground as exploration, with a pointer where revision 2 used to be.
+   - **Grid:** an 8 px square grid with lighter 4 px lines inside, added *alongside* the column grids rather than replacing them. The new styles are "Grid/Square 8 with 4" and "Grid/Mobile 390 + square". The second one is on by default for 390 frames; at 1440 the square grid is available but off.
