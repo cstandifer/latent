@@ -53,7 +53,9 @@
     }
     // Keep the master file untouched: hide its own page furniture and let our backdrop show through.
     const style = camDoc.createElement('style');
-    style.textContent = 'html,body,.cam{background:transparent!important}.models,.caption,.hint,.rail,.loading{display:none!important}';
+    style.textContent = 'html,body,.cam{background:transparent!important}.models,.caption,.hint,.rail,.loading{display:none!important}'
+      // Touch: a sideways drag turns the camera, two fingers pinch to zoom, and an up or down swipe still scrolls the page.
+      + 'canvas{touch-action:pan-y!important}';
     camDoc.head.appendChild(style);
     // The wheel scrolls the page here. It must not zoom the camera.
     win.addEventListener('wheel', (e) => {
@@ -69,6 +71,7 @@
       if (win['cam' + model]) {
         clearInterval(wait);
         applyLook();
+        hookLeaders(win['cam' + model]);
         body.classList.add('cam-ready');
       } else if (tries > 200) {
         clearInterval(wait);
@@ -80,7 +83,6 @@
     const ready = () => { try { return frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } };
     if (ready()) connectCamera(); else frame.addEventListener('load', connectCamera, { once: true });
   }
-  if (window.matchMedia('(pointer: fine)').matches) body.classList.add('can-drag');
 
   /* ---------- Controls shared by the landing rail and the buy area ---------- */
   for (const b of $$('[data-set]')) {
@@ -92,6 +94,77 @@
   for (const b of $$('[data-set][aria-pressed="true"]')) if (b.dataset.set !== 'strap') look[b.dataset.set] = b.dataset.value;
   for (const b of $$('[data-act="wind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-wind]`));
   for (const b of $$('[data-act="rewind"]')) b.addEventListener('click', () => act3d(`#cam-${model} [data-rewind]`));
+
+  /* ---------- Leader lines (Model 01, hands on) ----------
+     Each line runs from a control's label to that part on the live camera. The camera page does not hand out its
+     3D camera, so we borrow it: three.js passes it to any mesh's onBeforeRender. From there we project each part's
+     position to the screen on every frame, so the lines stay attached while the camera turns or moves. */
+  const leaderSvg = $('.leaders');
+  const leaderItems = leaderSvg ? $$('.controls li[data-part]') : [];
+  let cam3 = null;
+  let leaderParts = [];
+  let leadersOn = false;
+  let leaderDraw = [0, 0, 0];
+  function hookLeaders(api) {
+    if (!leaderSvg || !api || !api.parts) return;
+    const body3 = api.parts.find((p) => p.name === 'Body') || api.parts[0];
+    let hooked = false;
+    body3.object.traverse((o) => { if (o.isMesh && !hooked) { hooked = true; o.onBeforeRender = (r, s, c) => { cam3 = c; }; } });
+    leaderParts = leaderItems.map((li) => (api.parts.find((p) => p.name === li.dataset.part) || {}).object || null);
+    const NS = 'http://www.w3.org/2000/svg';
+    leaderItems.forEach(() => {
+      const path = document.createElementNS(NS, 'path'); path.setAttribute('pathLength', '1');
+      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', '3');
+      leaderSvg.append(path, dot);
+    });
+  }
+  // The middle of a part, in the 3D world: the average of the centres of its pieces.
+  function partCenter(obj) {
+    const V = obj.position.constructor;
+    const sum = new V(); let n = 0;
+    obj.updateWorldMatrix(true, true);
+    obj.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      sum.add(o.geometry.boundingBox.getCenter(new V()).applyMatrix4(o.matrixWorld)); n += 1;
+    });
+    return n ? sum.multiplyScalar(1 / n) : obj.getWorldPosition(new V());
+  }
+  function drawLeaders() {
+    if (!leadersOn) return;
+    requestAnimationFrame(drawLeaders);
+    if (!cam3 || !frame) return;
+    const fr = frame.getBoundingClientRect();
+    const box = leaderSvg.getBoundingClientRect();
+    const paths = $$('path', leaderSvg), dots = $$('circle', leaderSvg);
+    const stacked = window.innerWidth <= 760;   // phone: rows are stacked, so only the current line shows
+    leaderItems.forEach((li, i) => {
+      const obj = leaderParts[i];
+      const amount = leaderDraw[i];
+      const on = li.classList.contains('is-on');
+      if (!obj || amount <= 0 || (stacked && !on)) { paths[i].style.opacity = 0; dots[i].style.opacity = 0; return; }
+      const v = partCenter(obj).project(cam3);
+      const x = fr.left + (v.x + 1) / 2 * fr.width - box.left;
+      const y = fr.top + (1 - v.y) / 2 * fr.height - box.top;
+      const r = li.getBoundingClientRect();
+      const endY = r.top - box.top;
+      const endX = clamp(x, r.left - box.left + 12, r.right - box.left - 12);
+      const elbow = endY - 28 - i * 10;
+      paths[i].setAttribute('d', endX === x ? `M${x} ${y}V${endY}` : `M${x} ${y}V${elbow}H${endX}V${endY}`);
+      paths[i].style.strokeDashoffset = 1 - amount;
+      paths[i].style.opacity = on ? 1 : 0.35;
+      dots[i].setAttribute('cx', x); dots[i].setAttribute('cy', y);
+      dots[i].style.opacity = on ? 1 : 0.35;
+    });
+  }
+  function setLeaders(on, p) {
+    if (!leaderSvg) return;
+    // Each line draws in as its control's turn arrives: 0 to 0.34, 0.34 to 0.67, 0.67 to 1.
+    leaderDraw = [0.04, 0.34, 0.67].map((start) => (reduceMotion.matches ? (p >= start ? 1 : 0) : clamp((p - start) / 0.1, 0, 1)));
+    if (on && !leadersOn) { leadersOn = true; requestAnimationFrame(drawLeaders); }
+    if (!on) leadersOn = false;
+    leaderSvg.style.opacity = on ? 1 : 0;
+  }
 
   /* ---------- Scroll story ----------
      Scroll position drives every motion directly. Two things keep it from feeling fast:
@@ -156,8 +229,8 @@
       $('.counter .num', el).textContent = 12 + n;
       $$('.beats li', el).forEach((li, i) => li.classList.toggle('is-on', n >= i * 2));
     },
-    pocket(el, p) { follow(stage, '--slide', clamp(p, 0, 1) * 15); },   // vh. Stops with the top plate still showing.
     hands(el, p, onScreen) {
+      setLeaders(onScreen && p < 1, p);   // only while the chapter is locked in place
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
       if (el.dataset.i === String(i)) return;
       el.dataset.i = i;
@@ -206,24 +279,25 @@
     follow(stage, '--ss', mix(A.s, B.s, t));
     follow(stage, '--so', mix(A.o, B.o, t));
 
-    let inPocket = false;
     for (let i = 0; i < chapters.length; i += 1) {
       const sceneName = chapters[i].dataset.chapter;
       const scene = scenes[sceneName];
       if (!scene) continue;
       const span = Math.max(1, rects[i].height - vh);
       const p = clamp(-rects[i].top / span, 0, 1);
-      if (sceneName === 'pocket') { inPocket = rects[i].top <= 0 && rects[i].bottom > vh; if (!inPocket) continue; }
       // One-time triggers (the flash, the wind lever) only fire while their chapter is on screen.
       scene(chapters[i], p, rects[i].top <= 0 && rects[i].bottom > 0);
     }
-    if (!inPocket) follow(stage, '--slide', 0);
   }
   let ticking = false;
   const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } };
   window.addEventListener('scroll', requestScroll, { passive: true });
-  window.addEventListener('resize', () => { readPresets(); requestScroll(); });
+  // The buy area locks to the bottom of the screen for one extra scroll before the footer.
+  const buyPin = $('.chapter.buy .pin');
+  function placeBuy() { if (buyPin) buyPin.style.top = Math.min(0, window.innerHeight - buyPin.offsetHeight) + 'px'; }
+  window.addEventListener('resize', () => { readPresets(); placeBuy(); requestScroll(); });
   readPresets();
+  placeBuy();
   onScroll();
 
   /* ---------- Add-ons and cart ---------- */
@@ -297,6 +371,19 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cameras.open) { cameras.open = false; $('summary', cameras).focus(); } });
   }
   const header = $('.site-header');
+  // Hide on the way down, return on a solid band on the way up, transparent again at the very top.
+  let lastY = window.scrollY;
+  function headerOnScroll() {
+    const y = window.scrollY;
+    if (y < 8) header.classList.remove('is-hidden', 'is-solid');
+    else if (header.classList.contains('is-open')) { /* menu is open: leave it alone */ }
+    else if (y > lastY + 4) { header.classList.add('is-hidden'); if (cameras) cameras.open = false; }
+    else if (y < lastY - 4) { header.classList.remove('is-hidden'); header.classList.add('is-solid'); }
+    if (Math.abs(y - lastY) > 4 || y < 8) lastY = y;
+  }
+  window.addEventListener('scroll', headerOnScroll, { passive: true });
+  // Keyboard users who tab into a hidden header get it back.
+  header.addEventListener('focusin', () => { if (window.scrollY >= 8) header.classList.add('is-solid'); header.classList.remove('is-hidden'); });
   const toggle = $('.menu-toggle');
   function setMenu(open) {
     header.classList.toggle('is-open', open);

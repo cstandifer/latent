@@ -34,8 +34,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: var(--header-h);
   padding: 0 var(--margin); display: flex; align-items: center; justify-content: space-between;
   pointer-events: none;
+  transition: transform 0.3s ease, background-color 0.2s ease;
 }
 .site-header > * { pointer-events: auto; }
+/* Scrolling down hides the header. Scrolling back up brings it back on a solid Paper band, so it is always legible. */
+.site-header.is-hidden { transform: translateY(-100%); }
+.site-header.is-solid { background: var(--paper); border-bottom: 1px solid var(--line); pointer-events: auto; }
 .site-header .mark { display: flex; width: 44px; height: 44px; align-items: center; }
 .site-header nav { display: flex; align-items: center; gap: var(--space-40); }
 .site-header nav > :is(a, button), .site-header summary { display: inline-flex; align-items: center; min-height: var(--tap); }
@@ -57,26 +61,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- Live 3D stage ---------- */
 .stage {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  /* --sx, --sy, --ss, --so and --slide are written by product.js, which follows scroll with a soft lag. */
-  transform: translate(calc(var(--sx, 0) * 1vw), calc((var(--sy, 0) + var(--slide, 0)) * 1vh)) scale(var(--ss, 1));
+  /* --sx, --sy, --ss and --so are written by product.js, which follows scroll with a soft lag. */
+  transform: translate(calc(var(--sx, 0) * 1vw), calc(var(--sy, 0) * 1vh)) scale(calc(var(--ss, 1) / var(--stage-over, 1)));
   opacity: var(--so, 1);
   will-change: transform;
 }
-.stage iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
-body[data-chapter="landing"].can-drag .stage { pointer-events: auto; }
+/* On wide screens the stage is drawn 25% larger than the window and scaled back down by the same amount.
+   The camera looks the same size, but a zoomed-in camera is no longer cut off by the edge of the stage. */
+@media (min-width: 761px) { .stage { --stage-over: 1.25; inset: -12.5%; } }
+/* color-scheme must match the camera page (light). If the host is in dark mode and they differ, the browser paints the frame white. */
+.stage iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: light; }
+body[data-chapter="landing"] .stage { pointer-events: auto; cursor: grab; }
 .stage-status { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; z-index: 0; }
 body.cam-ready .stage-status { display: none; }
 body:not(.cam-ready) .stage { visibility: hidden; }
 
 /* ---------- Chapters ---------- */
-main { position: relative; z-index: 1; }
+/* The page sits above the camera. On the landing chapter it lets touches through, so the camera can be grabbed. */
+main { position: relative; z-index: 1; pointer-events: none; }
+.chapter:not(.landing) { pointer-events: auto; }
 .chapter { position: relative; height: 320vh; }   /* long on purpose: slow, scroll-driven motion */
 .chapter.landing, .chapter.buy { height: auto; }
+.chapter.pocket { height: 180vh; }   /* nothing moves here, so it holds only briefly */
 .pin {
   position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden;
   padding: var(--header-h) var(--margin) var(--space-48);
 }
-.chapter.landing .pin, .chapter.buy .pin { position: relative; }
+.chapter.landing .pin { position: relative; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); height: 100%; }
 .stack { display: flex; flex-direction: column; }
 .gap-4 { gap: var(--space-4); } .gap-12 { gap: var(--space-12); }
@@ -89,7 +100,8 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 
 /* Landing: the live 3D page */
 .landing .pin { pointer-events: none; }
-.landing .pin :is(button, a, .seg, .caption, .tagline) { pointer-events: auto; }
+.landing .pin :is(button, a, .seg) { pointer-events: auto; }
+.landing .pin { user-select: none; -webkit-user-select: none; }
 .caption { position: absolute; left: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; flex-direction: column; gap: 2px; max-width: 300px; }
 .caption h1 { margin-bottom: var(--space-8); }
 .caption .kind { font-weight: 500; }
@@ -145,16 +157,17 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .beats li.is-on { color: var(--ink); }
 
 /* 02 · Pocket */
-.pocket .pin { display: grid; grid-template-columns: 1fr 1fr; padding-right: 0; padding-bottom: 0; }
-.pocket .left { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--margin) var(--space-48) 0; }
+.pocket .pin { display: grid; grid-template-columns: 1fr 1fr; }
+.pocket .left { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--margin) 0 0; }
 .pocket .left .display { max-width: 440px; } .pocket .left .lede { max-width: 420px; }
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-40); }
 .facts li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
 .facts .num { white-space: nowrap; font-size: var(--size-display); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
-.facts .what { color: var(--muted); }
-.pocket .right { position: relative; }
-.pocket-shape { position: absolute; left: 15%; right: 15%; top: 48%; bottom: -24px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px 4px 48px 48px; }
-.pocket-shape::before { content: ""; position: absolute; inset: 12px 12px 36px; border: 1.5px dashed var(--stone); border-radius: 2px 2px 40px 40px; }
+.facts .what { color: var(--muted); white-space: nowrap; }
+.pocket .right { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; }
+.carry-photo { margin: 0; width: 62%; display: flex; flex-direction: column; gap: var(--space-12); }
+.carry-photo .photo { aspect-ratio: 3 / 2; }
+.carry-photo .credits { display: flex; justify-content: space-between; font-size: var(--size-label); color: var(--muted); }
 
 /* 01 · Hands on */
 .hands .story-text { grid-column: span 4; }
@@ -164,6 +177,10 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .controls .say { font-size: var(--size-lede); }
 .controls li.is-on { color: var(--ink); border-top-color: var(--ink); }
 .controls li.is-on .say { font-weight: 500; }
+
+.leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.3s ease; }
+.leaders path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.leaders circle { fill: var(--ink); }
 
 /* 01 · Pairs */
 .pair-frame { align-self: center; display: flex; gap: var(--space-8); padding: var(--space-16); background: var(--panel); border: 1px solid var(--hairline); width: min(56vw, 640px); }
@@ -184,8 +201,10 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 @keyframes burst { 0% { opacity: 0; } 12% { opacity: 0.95; } 100% { opacity: 0; } }
 
 /* Buy */
-/* The extra 104px (the footer height) keeps the panel clear of the fixed header once the footer has scrolled in. */
-.buy .pin { min-height: 100vh; height: auto; overflow: visible; padding-top: calc(var(--header-h) + 104px); }
+/* The buy area locks in place (its top is set by product.js so its bottom meets the bottom of the screen),
+   then holds for one more screen of scrolling before the footer arrives. */
+.buy .pin { min-height: 100vh; height: auto; overflow: visible; }
+.chapter.buy::after { content: ""; display: block; height: 100vh; }
 .buy .grid { align-items: start; height: auto; }
 .buy-panel { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: var(--space-28); padding: var(--space-4) 0 var(--space-24); }
 .buy-panel .head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -241,7 +260,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chapter[data-chapter="landing"] { --sx: 3; --sy: -3; --ss: 0.8; }
 .chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
 .chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
-.chapter[data-chapter="pocket"]  { --sx: 25; --sy: -8; --ss: 0.5; }
+.chapter[data-chapter="pocket"]  { --sx: 22; --sy: -17; --ss: 0.5; }
 .chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; }
 .chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
 .chapter[data-chapter="buy"]     { --sx: -18; --sy: 2; --ss: 0.72; }
@@ -256,7 +275,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 /* ---------- Phone (grid 390) ---------- */
 @media (max-width: 760px) {
-  .site-header { position: absolute; }
   .site-header nav { gap: var(--space-16); }
   .site-header nav > a, .site-header .cameras { display: none; }
   .site-header.is-open nav > a, .site-header.is-open .cameras { display: block; }
@@ -286,9 +304,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .beats { gap: var(--space-8); flex-direction: column; }
   .pocket .pin { display: flex; flex-direction: column; padding-right: var(--margin); }
   .pocket .left { padding: 0; gap: var(--space-16); justify-content: flex-start; }
-  .pocket .right { flex: 1; margin: 0 calc(var(--margin) * -1); }
-  .pocket .facts { order: 3; }
-  .pocket-shape { top: 55%; }
+  .pocket .right { flex: 1; }
+  .carry-photo { width: 100%; }
+  .carry-photo .photo { aspect-ratio: 5 / 2; }
+  .facts { gap: var(--space-20); }
+  .facts .num { font-size: calc(var(--size-display) * 0.75); }
   .hands .story-text { gap: var(--space-16); }
   .controls { position: absolute; margin-left: 0; grid-template-columns: 1fr; gap: 0; bottom: var(--space-24); }
   .controls li { padding: var(--space-12) 0; flex-direction: row; justify-content: space-between; align-items: baseline; }
@@ -308,13 +328,13 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
   .chapter[data-chapter="landing"] { --sx: 0; --sy: -4; --ss: 1; }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
-  .chapter[data-chapter="pocket"]  { --sx: 0; --sy: 6; --ss: 0.7; }
+  .chapter[data-chapter="pocket"]  { --sx: 0; --sy: 10; --ss: 0.7; }
   .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
   .chapter[data-chapter="flash"]   { --sx: 0; --sy: 4; --ss: 0.85; }
   .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.8; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body { transition: none !important; }
+  body, .site-header { transition: none !important; }
   .flash-burst.fire { animation: none; }
 }
