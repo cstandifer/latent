@@ -441,6 +441,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
+| Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -509,3 +510,24 @@ The AI contributions for this work are logged in section 10.
 8. **Left for the product page copy:** don't say the cell "powers" the exposure or compensates for filters; describe f/2.8–f/16 as "for flash"; decide whether to name shutter speeds.
 
 Branches: `research/model-02-lever-shaft` (PR #3) and `model/02-lever-finder` (PR #4). Renders in `Assets/01`–`04` and the private 3D link still show the earlier model until re-rendered and republished.
+
+---
+
+## 13. Checkout flow (Nov 22)
+
+Wireframes are in Figma on the Playground page (node 22:322), under the "Checkout Ideas" heading (node 119:460). The shared wireframe parts are local components in the "Checkout kit" frame (node 118:454). They are not part of the Component Library.
+
+1. **Request:** "in figma, can you help me design 3-4 different wireframes for checkout flows? put it in the playground."
+   **Outcome:** four lo-fi concepts, all using the same cart (Model 02 Light gray $179 + Model 01 Butter $79 = $258) so that only the flow changes. Concept 1, Single page (node 119:462). Concept 2, Accordion (node 120:607). Concept 3, Express drawer (node 121:702). Concept 4, One question per screen (node 122:821). The classic multi-step stepper was left out because it tests the same idea as the Accordion; Caitlin agreed.
+2. **Choice:** Concept 3, Express drawer. "Add to cart" opens a cart drawer instead of a cart page, checkout is guest-first, and an account is optional. Rejected: Single page, Accordion, One question per screen. Caitlin's reason: she liked the express drawer best and, from Polaroid's checkout, preferred collapsible drawers to a long scroll.
+3. **Choice (revision 2, node 129:907):**
+   - The checkout uses Polaroid-style drawers (Contact, Ship to, Delivery, Payment), one open at a time, each closing to a one-line summary.
+   - Account: a "Create an account with this email" checkbox under the email field, **unticked by default**. If it is ticked, a link to set a password is emailed after the order. Rejected: a password field in checkout (one more field), and a pre-ticked box (reads as a dark pattern).
+   - Express pay shows **only at the top of the checkout page**: Apple Pay first, Shop Pay beside it, the same size. The cart drawer has one press, the teal Check out. Rejected: Apple Pay in the drawer (Caitlin's call) and other wallets (she wants few options).
+   - Desktop pay buttons are 318 px (3 grid columns). Caitlin found full width far too big.
+   - **No discount code field:** Latent won't run discounts.
+4. **Button rules followed:**
+   - Apple Pay ([Apple HIG, Apple Pay](https://developer.apple.com/design/human-interface-guidelines/apple-pay), read Nov 22): the button can't be smaller than other payment buttons, shouldn't need a scroll to find, and comes first; it can only be black or white; the corner radius may change, so it keeps the Latent pill. It reads "Check Out with Apple Pay" on desktop and plain "Apple Pay" on the half-width phone buttons. The artwork comes from Apple's Apple Pay Mark download; the label is set in Inter Semi Bold standing in for SF Pro, which the Figma file couldn't render. On the live site the button must come from Apple's Apple Pay on the web code, not an image.
+   - Shop Pay ([Shop Pay UX guidelines](https://shopify.dev/docs/api/commerce-components/pay/design-guidelines), read Nov 22): the button must be Shop purple #5433EB; the logo's color, size and position are fixed; width, height and radius may change. The logo-only version is the one recommended for checkout. The 18 px logo height is an approximation.
+   - Apple Pay and Shop Pay are treated as exceptions to "teal means press": they are the payment companies' own buttons, not Latent's.
+5. **Effect on the roadmap:** the Phase 2 Cart page becomes a cart drawer (`ROADMAP.md`).

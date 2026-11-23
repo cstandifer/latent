@@ -1,7 +1,7 @@
 # Latent roadmap
 
 Owner: `orchestrator` keeps this current. Caitlin approves any change to scope or dates.
-Last updated: 2026-11-18
+Last updated: 2026-11-22
 Source of truth for what exists: `Latent Project Record.md` (sections 1–9) and `Assets/CATALOG.md`.
 
 ## Deadline
@@ -25,7 +25,7 @@ _(Drafted from the Project Record. Caitlin to confirm or rewrite.)_
 ## Phase 2: Build (Nov 25 – Dec 7)
 - [ ] Site scaffold in `site/` using the Figma tokens (`Assets/09 Source code/Figma variables and styles.json`) (`code-builder` → `code-reviewer`)
 - [ ] Home, Cameras, and the camera product page with the embedded 3D viewer from `Latent cameras (master).html`
-- [ ] Film and Gear listing pages plus product pages, then Cart
+- [ ] Film and Gear listing pages plus product pages, then the cart drawer and checkout (express drawer flow, decided Nov 22; Figma Playground node 129:907, record section 13)
 - [ ] Depth of Field journal page and newsletter signup
 - [ ] Real copy to replace the placeholder footer copy and Instagram link (`brand-ux-designer`)
 - [ ] Hardware fixes from Phase 1 applied to the models (`3d-designer`)
