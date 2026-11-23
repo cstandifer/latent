@@ -539,3 +539,26 @@ Planned on a storyboard (https://claude.ai/artifact/PFYUmLNZ9WrfZJkgJ2FcbA), sen
    - Nav labels follow the sitemap (Cameras, Film, Gear, Journal). The Figma header component says Cameras, Accessories, Journal, About. Open: which one.
    - Tech specs follow section 12 item 8: exposure reads "Automatic. No battery." and aperture "f/2.8 to f/16 for flash".
 7. **Not final:** photos, add-on prices, the film's name, size and weight, accordion text, and checkout are placeholders, marked in square brackets on the page. See `site/README.md`.
+
+## 14. Product page review and 3D detail fixes (Nov 22–23)
+
+Caitlin reviewed both pages as private previews (Model 02 https://claude.ai/artifact/Ktr9PmBmUYZu9BTtQm4gZo, Model 01 https://claude.ai/artifact/A7cAzn4YiN8WzvQmsZ9yNs) and sent corrections. All work is on PR #5.
+
+### 14.1 Page decisions
+1. **Camera in the landing section** can be dragged, pinched and zoomed. A dark-mode white box behind the camera was a bug and is fixed.
+2. **Header** hides on scroll down and returns on a Paper band on scroll up.
+3. **Buy area** locks at the bottom of the page, takes one more scroll to reach the footer, and its Paper panel fades in.
+4. **No graphics over the 3D camera.** Rejected in turn: leader lines ("i don't like the lines"), rings on Model 02 ("definitely no circle on 03/no battery"), and moving the camera in on a part ("I don't like how 01 moves around"). Kept: one circle on Model 01's frame counter, a shutter press and the wind-on on 01, and a soft glow on 02's light cell.
+5. **Model 02 chapter 3** is now "Nothing to charge. Ever." about the light cell, replacing the pocket chapter ("the pocket animation on 02 is odd"; "0 batteries - what does that even mean?").
+6. **Taglines removed** from both landing sections ("they work great for a home page but not here").
+7. **Cameras menu** is a full-width panel with a picture, number, kind and price per camera; no underlines, medium weight on hover.
+8. **Model 01 flash strip** is larger and rises with the scroll ("maybe they need to scroll up instead").
+
+### 14.2 3D model changes (`Assets/09 Source code/Latent cameras (master).html`, made by the 3d-designer agent at Caitlin's request)
+All dimensions below are visual choices by the agent, not sourced, and have not been through `hardware-check`.
+1. **Viewfinders, both models, front and back:** the painted finder is replaced by a shaded tunnel with real parallax; the back eyepiece shows light through. The light takes the backdrop colour (Caitlin: "would the color through the lens look a slight shade of the backdrop?").
+2. **Model 01 underside:** tripod bush with a dark threaded bore, rewind release as a domed button, battery cap with relief, contact shadows softened ("too strong").
+3. **Model 01 rewind crank** is a rocker lever (Caitlin: "press an end into the body and the other end pops up like a lever. Then you rotate it."). Opens 45 degrees on a hidden pivot a quarter along a 13 mm bar. 60 degrees was tried and rejected because the tip lands on the turning axis. A detent to hold it flat is assumed and not modelled. Open: lever material and size (options sheet shown Nov 23).
+4. **Model 02 underside:** tripod bore matched to 01, release button set deeper. No screws added (research/hardware/model-02.md says none on the base).
+5. **Not done:** renders in `Assets/01`-`04` and the older 3D links still show the earlier models.
+
