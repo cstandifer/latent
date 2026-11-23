@@ -679,7 +679,8 @@ const VX = 2, VY = 51.4;
     // deep inside. The body is a closed solid, so the recess is not cut into it: the opening is one opaque
     // surface whose shader traces each view ray into the tunnel, so everything inside shifts against the bezel
     // as the camera turns. Being opaque, it shows through the cover glass. Sizes in mm.
-    const finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
+    // (var, not const: the eyepiece on the back uses the same tunnel, looking the other way)
+    var finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
       uniforms: {
         uA: { value: new THREE.Vector2(w / 2, h / 2) }, uB: { value: new THREE.Vector2(o.farW / 2, o.farH / 2) }, uD: { value: o.depth },
         uE: { value: new THREE.Vector3(o.eyeW / 2, o.eyeH / 2, o.eyeR) }, uL: { value: new THREE.Vector4(...(o.lines || [0, 0, 0, 0])) },
@@ -899,7 +900,10 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
   // eyepiece
   const eye = new THREE.Group();
   eye.add(mesh(frameZ(10.6, 12.6, 2.6, 5.6, 7.6, 1.2, 1.7, 0.5), M.blackSoft));
-  const gl = mesh(new THREE.ShapeGeometry(rrShape(6.0, 8.0, 1.3)), M.window); gl.position.z = 0.55; eye.add(gl);
+  // looking in from behind: the same dark tunnel, with the front window as a soft patch of daylight deep inside.
+  // Apparent depth 4 mm and a 3.0 x 4.1 patch (the 8.6 x 11.6 front window, reduced by the finder optics): both assumed.
+  const view = mesh(new THREE.PlaneGeometry(6.0, 8.0), finderTunnel(6.0, 8.0, { depth: 4, farW: 4.4, farH: 6.0, eyeW: 3.0, eyeH: 4.1, eyeR: 0.5 })); view.position.z = 0.45; eye.add(view);
+  const gl = mesh(new THREE.ShapeGeometry(rrShape(6.0, 8.0, 1.3)), M.coverGlass); gl.position.z = 0.55; eye.add(gl);
   part('Eyepiece', back(eye), [VX, VY, ZB + 0.05], { spec: 'Finder eyepiece' });
 
   // flash-ready light
@@ -1825,7 +1829,8 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
     // deep inside. The body is a closed solid, so the recess is not cut into it: the opening is one opaque
     // surface whose shader traces each view ray into the tunnel, so everything inside shifts against the bezel
     // as the camera turns. Being opaque, it shows through the cover glass. Sizes in mm.
-    const finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
+    // (var, not const: the eyepiece on the back uses the same tunnel, looking the other way)
+    var finderTunnel = (w, h, o) => new THREE.ShaderMaterial({
       uniforms: {
         uA: { value: new THREE.Vector2(w / 2, h / 2) }, uB: { value: new THREE.Vector2(o.farW / 2, o.farH / 2) }, uD: { value: o.depth },
         uE: { value: new THREE.Vector3(o.eyeW / 2, o.eyeH / 2, o.eyeR) }, uL: { value: new THREE.Vector4(...(o.lines || [0, 0, 0, 0])) },
@@ -2066,7 +2071,10 @@ for (const sx of [-1, 1]) {
   const ZB = -D / 2;
   const eye = new THREE.Group();
   eye.add(mesh(frameZ(15, 12.4, 3.2, 9, 6.8, 1.5, 1.9, 0.55), M.blackSoft));
-  const gl = mesh(new THREE.ShapeGeometry(rrShape(9.4, 7.2, 1.6)), M.window); gl.position.z = 0.6; eye.add(gl);
+  // looking in from behind: the same dark tunnel, with the front window as a soft patch of daylight deep inside.
+  // Apparent depth 5 mm and a 4.8 x 2.9 patch (the 17.2 x 10.2 front window, reduced by the finder optics): both assumed.
+  const view = mesh(new THREE.PlaneGeometry(9.4, 7.2), finderTunnel(9.4, 7.2, { depth: 5, farW: 7.0, farH: 5.2, eyeW: 4.8, eyeH: 2.9, eyeR: 0.5 })); view.position.z = 0.5; eye.add(view);
+  const gl = mesh(new THREE.ShapeGeometry(rrShape(9.4, 7.2, 1.6)), M.coverGlass); gl.position.z = 0.6; eye.add(gl);
   eye.rotation.y = Math.PI;
   part('Eyepiece', eye, [31.5, FRONT_Y, ZB + 0.05], { explode: [0, 0, -1], spec: 'Finder eyepiece with rubber surround' }); // coaxial with the finder window
 
