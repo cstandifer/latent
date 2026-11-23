@@ -273,7 +273,7 @@
       $('.counter .num', el).textContent = join >= 0.98 ? 24 : 22;
     },
     flash(el, p, onScreen) {
-      follow(el, '--drop', clamp((p - 0.15) / 0.55, 0, 1));
+      follow(el, '--drop', clamp((p - 0.1) / 0.75, 0, 1));
       if (!onScreen || p < 0.1 || once.has('flash')) return;
       once.add('flash');
       const burst = $('.flash-burst');

@@ -45,17 +45,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .site-header nav > :is(a, button), .site-header summary { display: inline-flex; align-items: center; min-height: var(--tap); }
 .cart-link { border: 0; background: transparent; padding: 0; }
 .cart-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.cameras { position: relative; }
+/* Cameras menu: a full-width Paper panel under the header, one tile per camera. The header turns solid while it is open. */
+.site-header:has(.cameras[open]) { background: var(--paper); pointer-events: auto; }
 .cameras summary { list-style: none; cursor: pointer; }
 .cameras summary::-webkit-details-marker { display: none; }
-.cameras summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cameras summary:hover, .cameras[open] summary { text-decoration: underline; text-underline-offset: 4px; }
 .cameras ul {
-  position: absolute; top: 100%; left: calc(var(--space-16) * -1); min-width: 220px;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--space-8);
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter);
+  padding: var(--space-24) var(--margin) var(--space-40);
+  background: var(--paper); border-bottom: 1px solid var(--line);
 }
-.cameras li > * { display: flex; justify-content: space-between; gap: var(--space-24); padding: var(--space-12) var(--space-8); min-height: 44px; align-items: center; }
-.cameras li span span, .cameras li a span { color: var(--helper-muted); }
-.cameras [aria-current] { font-weight: 500; }
+.cameras li > * { display: block; }
+.cameras .tile { display: block; aspect-ratio: 3 / 2; background: var(--bone); border-radius: var(--radius-4); overflow: hidden; }
+.cameras .tile img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s ease; }
+.cameras a:hover .tile img { transform: scale(1.04); }
+.cameras .what { display: flex; align-items: baseline; gap: var(--space-8); padding-top: var(--space-12); }
+.cameras .n { font-weight: 500; }
+.cameras .kind { color: var(--helper-muted); }
+.cameras .price { margin-left: auto; }
+.cameras .soon { color: var(--helper-muted); }
+.cameras [aria-current] .n { text-decoration: underline; text-underline-offset: 4px; }
 .menu-toggle { display: none; }
 
 /* ---------- Live 3D stage ---------- */
@@ -193,8 +203,9 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .flash .words { grid-column: span 4; align-self: end; display: flex; flex-direction: column; gap: var(--space-16); }
 .flash .words .lede { max-width: 420px; }
 .flash .pin > .label { position: absolute; left: var(--margin); top: calc(var(--header-h) + var(--space-4)); }
-.photo-strip { grid-column: 10 / span 3; align-self: center; justify-self: center; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--helper-panel); border: 1px solid var(--helper-line); transform: rotate(4deg) translateY(calc((1 - var(--drop, 0)) * -110vh)); }
-.photo-strip .photo { width: min(12vw, 18vh, 170px); aspect-ratio: 20 / 19; }
+/* A strip of prints, longer than the screen, that scroll runs down past the camera like film through a gate. --drop (0 to 1) is written by product.js. */
+.photo-strip { position: absolute; top: 0; right: calc(var(--margin) + var(--space-40)); display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--helper-panel); border: 1px solid var(--helper-line); transform: rotate(3deg) translateY(calc((var(--drop, 0) - 1) * (100% + var(--space-80)) + var(--space-40))); }
+.photo-strip .photo { width: min(22vw, 320px); aspect-ratio: 20 / 19; }
 .flash-burst { position: fixed; inset: 0; z-index: 30; background: var(--white); opacity: 0; pointer-events: none; }
 .flash-burst.fire { animation: burst 0.5s ease-out 1; }
 @keyframes burst { 0% { opacity: 0; } 12% { opacity: 0.95; } 100% { opacity: 0; } }
@@ -282,7 +293,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .site-header.is-open nav > a, .site-header.is-open .cameras { display: block; }
   .site-header.is-open nav { position: fixed; inset: var(--header-h) 0 auto 0; background: var(--paper); border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: 0; padding: var(--space-8) var(--margin) var(--space-24); }
   .site-header.is-open nav > :is(a, button), .site-header.is-open summary { min-height: var(--space-48); display: flex; align-items: center; }
-  .site-header.is-open .cameras ul { position: static; border: 0; padding: 0 0 0 var(--space-16); background: transparent; }
+  .site-header.is-open .cameras ul { position: static; display: block; border: 0; padding: 0 0 var(--space-8); background: transparent; }
+  .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-16); min-height: var(--space-64); }
+  .site-header.is-open .cameras .tile { flex: none; width: var(--space-80); }
+  .site-header.is-open .cameras .what { flex: 1; padding-top: 0; }
   .menu-toggle { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0; order: 2; }
   .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
   .caption { max-width: 60%; }
