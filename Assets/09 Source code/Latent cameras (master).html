@@ -1042,7 +1042,7 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
     // its walls and floor in a darkened body tone, and the part of the lever that has rocked below the surface, shaded
     // darker the deeper it sits, with its thumb dish. So the pressed end stays visible, pushed in, instead of vanishing.
     const pocketMat = new THREE.ShaderMaterial({
-      uniforms: { cBody: { value: M.body.color }, cLever: { value: M.screw.color }, uA: { value: 0 } },
+      uniforms: { cBody: { value: M.body.color }, cLever: { value: M.screw.color }, uA: { value: 0 }, uL: { value: new THREE.Vector3(0, 0, 1) } },
       vertexShader: `
         varying vec3 vP; varying vec3 vC;
         void main() {
@@ -1051,10 +1051,10 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: `
-        uniform vec3 cBody; uniform vec3 cLever; uniform float uA;
+        uniform vec3 cBody; uniform vec3 cLever; uniform float uA; uniform vec3 uL;   // uL: toward the key light, in this surface's frame
         varying vec3 vP; varying vec3 vC;
         // pocket: stadium outline (half straight length, radius), depth. Surface x runs along the lever, y across, -z inward
-        const float HS = 4.8, RP = 1.9, DP = 3.6;
+        const float HS = 4.8, RP = 1.9, DP = 3.6, WW = 0.6, WF = 0.34;   // WW, WF: key light on the walls and on the floor
         // lever in its own frame (u along, w across, v outward), about the pivot at (PX, PZ): centre offset, half straight
         // length, radius, half thickness, and where the thumb dish sits
         const float PX = ${LEVER.pivotX.toFixed(4)}, PZ = -0.5, UC = ${(-LEVER.pivotX).toFixed(4)}, BH = 4.8, BR = 1.7, BT = 0.8, UD = ${(LEVER.dimX - LEVER.pivotX).toFixed(4)};
@@ -1062,15 +1062,32 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
           vec2 oc = o - vec2(cx, 0.0); float a = dot(d, d), b = dot(oc, d), c = dot(oc, oc) - r * r;
           return a < 1e-8 ? 1e6 : (-b + sqrt(max(b * b - a * c, 0.0))) / a;
         }
+        // how much key light reaches a point in the pocket: the ray toward the light has to leave through the mouth
+        // (so the wall nearest the light shades what lies below it) and miss the lever bar (so it is darkest under the lever)
+        float litAt(vec3 p, bool onLever) {
+          float v = 1.0 - smoothstep(-0.5, 0.3, length(vec2(max(abs(p.x + uL.x * max(-p.z, 0.0) / uL.z) - HS, 0.0), p.y + uL.y * max(-p.z, 0.0) / uL.z)) - RP);
+          if (onLever) return v;
+          float ca = cos(uA), sa = sin(uA);
+          vec2 rel = vec2(p.x - PX, p.z - PZ);
+          vec3 rp = vec3(rel.x * ca + rel.y * sa, p.y, -rel.x * sa + rel.y * ca);
+          vec3 rl = vec3(uL.x * ca + uL.z * sa, uL.y, -uL.x * sa + uL.z * ca);
+          if (rl.z > 1e-4 && rp.z < 0.0) { vec3 c = rp - rl * (rp.z / rl.z); v *= smoothstep(-0.5, 0.5, length(vec2(max(abs(c.x - UC) - BH, 0.0), c.y)) - BR); }
+          return v;
+        }
         float shadeAt(vec3 o) {
           vec3 d = normalize(o - vC); d.z = min(d.z, -0.05);
           // pocket walls and floor
           float sw = abs(d.y) < 1e-6 ? 1e6 : ((d.y > 0.0 ? RP : -RP) - o.y) / d.y;
           float xw = o.x + d.x * sw;
-          if (abs(xw) > HS) sw = capFar(o.xy, d.xy, sign(xw) * HS, RP);
+          bool cap = abs(xw) > HS;
+          if (cap) sw = capFar(o.xy, d.xy, sign(xw) * HS, RP);
           float sf = DP / -d.z, s = min(sw, sf);
           float depth = -d.z * s;
-          float f = s == sf ? 0.2 * (0.7 + 0.3 * smoothstep(0.0, 0.9, RP - abs(o.y + d.y * s))) : mix(0.36, 0.17, clamp(depth / DP, 0.0, 1.0));
+          vec3 hp = o + d * s;
+          // ambient part, then the key light: the wall facing the light catches it, the wall nearest the light stays dark
+          vec3 n = s == sf ? vec3(0.0, 0.0, 1.0) : cap ? vec3(-normalize(hp.xy - vec2(sign(xw) * HS, 0.0)), 0.0) : vec3(0.0, -sign(d.y), 0.0);
+          float f = s == sf ? 0.16 * (0.7 + 0.3 * smoothstep(0.0, 0.9, RP - abs(hp.y))) : mix(0.29, 0.14, clamp(depth / DP, 0.0, 1.0));
+          float kd = s == sf ? WF * uL.z : WW * max(dot(n, uL), 0.0);
           // the lever, turned into its own frame
           float ca = cos(uA), sa = sin(uA);
           vec2 rel = vec2(o.x - PX, o.z - PZ);
@@ -1098,7 +1115,8 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
               if (st > 0.0 && st < s && abs(h.z) < BT && (i == 0 ? h.x < cx : h.x > cx)) { s = st; f = -mix(0.7, 0.3, smoothstep(0.0, 3.1, -d.z * st)); }
             }
           }
-          return f;
+          hp = o + d * s;
+          return f < 0.0 ? f * mix(0.62, 1.0, litAt(hp, true)) : f + kd * litAt(hp, false);
         }
         void main() {
           vec3 dx = dFdx(vP), dy = dFdy(vP);
@@ -1114,7 +1132,52 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
         }`,
     });
     const pocket = down(mesh(new THREE.ShapeGeometry(stadium(LEVER.len + 0.6, LEVER.wid + 0.6)), pocketMat)); pocket.position.y = -0.06; crank.add(pocket);
-    pocket.onBeforeRender = () => { pocketMat.uniforms.uA.value = -hinge.rotation.z; };   // follows the lever through the animation
+    // Cast shadow of the raised lever on the disc and the base. The scene's key light (the spot cluster at -21, 17, 21
+    // and the key strip softbox, camera left and in front) is above the camera, so its shadow map never reaches this
+    // downward face; the underside is lit by bounce from below. The shadow is therefore worked out in a shader: light
+    // from below, leaning toward the key's bearing (-x, +z) by 0.7 mm per mm of height (assumed), so the shadow falls
+    // away from the key. Each point of the bar that stands off the surface drops a soft blot that widens and fades with
+    // its height: nothing when the lever is flush, more as it tilts, and it turns with the disc because the bar does.
+    const KEY_DIR = new THREE.Vector3(-1, -2, 1).normalize();   // toward the light, in camera-body space
+    const castMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+      uniforms: { uA: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3(0, -1, 0) }, uL: { value: KEY_DIR.clone() }, uS: { value: 0.1 } },
+      vertexShader: `
+        varying vec3 vW;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform vec3 uA; uniform vec3 uB; uniform vec3 uN; uniform vec3 uL; uniform float uS;   // bar centreline ends, outward normal, light (world); mm per unit
+        varying vec3 vW;
+        void main() {
+          float hA = dot(uA - vW, uN) / uS, hB = dot(uB - vW, uN) / uS, ln = dot(uL, uN);      // heights off this surface, mm
+          float a = 0.0;
+          if (hB > 0.0) {
+            vec3 pA = (uA - uL * (hA * uS / ln) - vW) / uS, pB = (uB - uL * (hB * uS / ln) - vW) / uS;   // ends thrown onto the surface
+            float t0 = hA >= 0.0 ? 0.0 : hA / (hA - hB);
+            for (int i = 0; i < 14; i++) {
+              float t = mix(t0, 1.0, (float(i) + 0.5) / 14.0), h = mix(hA, hB, t), sg = 1.2 + 0.15 * h;
+              vec3 e = mix(pA, pB, t);
+              a = max(a, smoothstep(0.0, 0.6, h) / (1.0 + h / 9.0) * exp(-dot(e, e) / (sg * sg)));
+            }
+          }
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 0.42 * a);
+        }`,
+    });
+    const castDisc = (() => { const s = new THREE.Shape(); s.absarc(0, 0, 6.98, 0, Math.PI * 2, false); s.holes.push(new THREE.Path(stadium(LEVER.len + 0.4, LEVER.wid + 0.4).getPoints())); return down(mesh(new THREE.ShapeGeometry(s, 48), castMat)); })();
+    castDisc.position.y = -0.375; crank.add(castDisc);
+    const castBase = down(mesh(new THREE.RingGeometry(6.9, 13, 64), castMat)); castBase.position.set(33, -0.035, 0); bottom.add(castBase);
+    const inv = new THREE.Matrix4();
+    const lightUp = () => {   // follows the lever, the disc and the camera body through the animation
+      const u = castMat.uniforms;
+      pocketMat.uniforms.uA.value = -hinge.rotation.z;
+      u.uA.value.set(-LEVER.pivotX - 4.8, 0, 0); hinge.localToWorld(u.uA.value);
+      u.uB.value.set(-LEVER.pivotX + 4.8, 0, 0); hinge.localToWorld(u.uB.value);
+      u.uN.value.set(0, -1, 0).transformDirection(cam.matrixWorld);
+      u.uL.value.copy(KEY_DIR).transformDirection(cam.matrixWorld);
+      u.uS.value = cam.matrixWorld.getMaxScaleOnAxis();
+      pocketMat.uniforms.uL.value.copy(u.uL.value).transformDirection(inv.copy(pocket.matrixWorld).invert());
+    };
+    pocket.onBeforeRender = castDisc.onBeforeRender = castBase.onBeforeRender = lightUp;
 
     // lever bar: flat outer face with a fine chamfer, straight flanks, rounded on the side that lives inside the body.
     // Built as rings of a stadium outline, each inset and set deeper than the last. Local y = 0 is the outer face.
