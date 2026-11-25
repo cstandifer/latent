@@ -301,8 +301,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
   body:has(.site-header.is-open) { overflow: hidden; }
   .site-header.is-open nav > :is(a, button), .site-header.is-open summary { min-height: var(--space-48); display: flex; align-items: center; }
   .site-header.is-open .cameras ul { position: static; display: block; border: 0; padding: 0 0 var(--space-8); background: transparent; }
-  .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-16); min-height: var(--space-64); }
-  .site-header.is-open .cameras .tile { flex: none; width: var(--space-80); }
+  .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-20); padding: var(--space-4) 0; }
+  .site-header.is-open .cameras .tile { flex: none; width: calc(var(--space-64) * 2); }
+  .site-header.is-open .cameras .what { font-size: var(--size-lede); }
+  .site-header.is-open .cameras .price { display: none; }   /* no prices in the phone menu: bigger pictures and names instead */
+  .site-header.is-open .cameras .tile:has(img) { background: transparent; }   /* the camera pictures sit straight on the menu */
   .site-header.is-open .cameras .what { flex: 1; padding-top: 0; }
   /* Menu icon: two lines set 3:2 apart, the top and bottom edge of the frame. They cross to close. */
   .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: var(--space-12); width: var(--tap); height: var(--tap); border: 0; background: transparent; padding: 0; order: 2; }
