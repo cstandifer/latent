@@ -34,6 +34,7 @@
     const pressed = $(`[data-set="${key}"][data-value="${value}"]`);
     for (const out of $$(`[data-name-of="${key}"]`)) out.textContent = pressed ? pressed.dataset.name : value;
     if (key === 'color' && BACKDROPS[value]) body.style.setProperty('--backdrop', BACKDROPS[value]);
+    if (key === 'color' || key === 'body') for (const im of $$('.buy-shot img')) im.hidden = im.dataset.shot !== value;
   }
   function act3d(selector) {
     const b = camDoc && camDoc.querySelector(selector);
@@ -273,7 +274,7 @@
       $('.counter .num', el).textContent = join >= 0.98 ? 24 : 22;
     },
     flash(el, p, onScreen) {
-      follow(el, '--drop', clamp((p - 0.1) / 0.75, 0, 1));
+      follow(el, '--drop', clamp((p - 0.1) / 0.9, 0, 1));
       if (!onScreen || p < 0.1 || once.has('flash')) return;
       once.add('flash');
       const burst = $('.flash-burst');
@@ -281,6 +282,7 @@
     },
   };
 
+  const dots = $('.dots');
   function onScroll() {
     const vh = window.innerHeight;
     const rects = chapters.map((c) => c.getBoundingClientRect());
@@ -303,6 +305,8 @@
       else if (rects[i].top <= vh) { from = i - 1; to = i; t = smoothstep(1 - rects[i].top / vh); break; }
       else break;
     }
+    // The colour dots on the phone landing fade out over the first eighth of a screen of scrolling.
+    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.125), 0, 1); follow(dots, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); }
     const A = presets[from], B = presets[to];
     follow(stage, '--sx', mix(A.x, B.x, t));
     follow(stage, '--sy', mix(A.y, B.y, t));
