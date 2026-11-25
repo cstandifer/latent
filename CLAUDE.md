@@ -26,7 +26,7 @@ Everyone may read everything. **Never write outside what you own.** If something
 ## Brand rules every agent respects
 - **Teal means press.** `accent/shutter` #17807B is only for the one thing to press on a page.
 - Color proportion: Bone 50, Paper 20, Ink 15, Stone 10, Line 5.
-- Hanken Grotesk; base-4 spacing; Grid 1440 (12 col / 48 / 24) and 390 (4 col / 20 / 16).
+- Hanken Grotesk; base-4 spacing; Grid 1440 (12 col / 48 / 24) and 390 (4 col / 20 / 16), plus an 8px square grid with 4px lines inside (on by default at 390). Grid and token values live on the Figma Foundations page; main components live only in the Component Library (Atoms, Molecules, Organisms).
 - Frame mark stays empty. Landscape 3:2 is for models 02–04, portrait 2:3 for model 01.
 - Tokens live in `Assets/09 Source code/Figma variables and styles.json` and in record section 6. Use them; no magic numbers.
 
