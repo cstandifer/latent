@@ -577,3 +577,21 @@ Figma: mobile screens live on their own page, **Mobile Hi-Fi Wireframes** (25 fr
 
 AI use: Claude captured the built pages, converted them into Figma layers, mocked the option stills and made the phone changes in `site/`. By mistake it briefly renamed and moved the Brand page while placing the import, then restored the name and position; nothing on the page was changed.
 
+## 16. Phone review rounds and Figma refresh (Nov 24–25)
+
+Caitlin reviewed both product pages live on her phone over several rounds and decided:
+
+- **Menu:** camera rows show the picture, number and kind only. No price and no tile behind the picture, so the pictures and names can be bigger.
+- **No numbered eyebrow labels** ("02 / Half-Frame") anywhere, desktop or phone. She reads them as an AI pattern.
+- **Model 01 flash strip** never stops: it keeps rising as you scroll and leaves with the chapter.
+- **3D on a phone:** the landing camera no longer takes touches, so a swipe always scrolls. An **Explore in 3D** button opens it full screen, where every touch turns or zooms it. The same button then reads **Exit 3D** (she preferred this to a cross in the corner). Chosen over a two-finger turn and over leaving drag-to-turn on the landing.
+- **Colour dots** fade more slowly (over a third of a screen). Past the landing they **stay at the top of the screen** so the colour can be changed all the way down; they step aside on the photo-pairs section and the buy screen.
+- **Add to cart screen (phone):** the Paper covers the whole screen and rises under the live camera, which locks into its spot at the top. No fade, no flat picture, and no dip at any scroll speed (measured frame by frame on fast and slow scrolls).
+- **Add-ons start unticked** on desktop and phone.
+- **Cameras are bigger on a phone:** landing about 30% bigger, story sections and buy screen 15 to 20%. Desktop stays as it was.
+- **Model 01 hands-on:** the shutter press gets a close-up and a deeper press; the wind lever gets a close-up too. Copy: "count down the night." / "capture the moment." / "wind on. slow down."
+- **Model 02 photos are true 3:2 on a phone** ("Ready before you are" and "Nothing to charge"). To fit, the no-battery paragraph is one sentence on a phone: "It reads the light and sets the exposure for you." Short phones get a slightly smaller camera there.
+
+Figma (Nov 25): new components in the Component Library, built on the file's colour, spacing and type tokens. Atoms: Swatch (Size × Selected; colour comes from the Model 01 colorway variable), Menu icon (Closed, Open), 3D button (Explore, Exit). Molecules: Colour picker (Landing, Pinned), Add-on row (Checked Off, On), Step row (Default, Current), Fact. Organisms: Mobile menu, Buy panel (phone); the mobile Header now uses the Menu icon. Mobile Hi-Fi Wireframes and the desktop product rows on Hi-Fi Wireframes were replaced with frames taken from the live pages; the earlier frames moved to Playground. Story frames are still flat copies of the page, not built from instances, except the two menu frames. The mobile storyboard was refreshed to match.
+
+AI use: Claude made every site change in `site/`, measured the scroll behaviour with scripted phone tests, built the Figma components and re-imported the frames. Copy alternatives it offered ("press. it's yours.", "wind on. take your time.") were not taken.
