@@ -235,7 +235,6 @@
   const buyPin = $('.chapter.buy .pin');
   const buySheet = $('.buy-sheet'), buyShot = $('.buy-shot');
   const phone = window.matchMedia('(max-width: 760px)');
-  let locked = false;
   const once = new Set();
   let current = null;
 
@@ -250,11 +249,12 @@
     if (reduceMotion.matches) { v.cur = target; el.style.setProperty(prop, target.toFixed(4)); return; }
     if (!running) { running = true; requestAnimationFrame(tick); }
   }
-  // Once a value has caught up with its target, snap keeps it exactly on the target with no lag (the camera locked to the buy panel).
-  function snap(el, prop, target) {
+  // hold puts a value exactly on its target with no lag (the camera riding on the buy panel).
+  function hold(el, prop, target) {
     const v = smooth.find((s) => s.el === el && s.prop === prop);
-    if (!v || Math.abs(v.target - v.cur) > 0.5) { follow(el, prop, target); return; }
-    v.cur = target; v.target = target; el.style.setProperty(prop, target.toFixed(4));
+    if (!v) { follow(el, prop, target); return; }
+    v.cur = target; v.target = target;
+    el.style.setProperty(prop, target.toFixed(4));
   }
   function tick() {
     let moving = false;
@@ -369,24 +369,29 @@
     }
     const A = presets[from];
     let B = presets[to];
-    // Phone: the buy panel leaves an empty spot for the camera. The camera aims for that spot and then moves with it, and the Paper sheet rises under it.
+    // Phone: the buy panel leaves an empty spot for the camera, and the Paper sheet rises under it. The camera first slides to the
+    // middle and grows to its buy size. It waits at its own height until the spot rises to meet it, and from then on it is held
+    // exactly on the spot with no lag, so it never dips, trails behind or settles afterwards.
     const onBuy = chapters[to].dataset.chapter === 'buy';
-    let rideY = null;
+    let riding = false;
     if (buySheet && buyShot && phone.matches) {
       const bi = chapters.length - 1;
       buySheet.style.setProperty('--sheet-y', clamp(rects[bi].top, 0, vh).toFixed(1) + 'px');
       if (onBuy) {
         const r = buyShot.getBoundingClientRect();
-        B = { x: B.x, y: ((r.top + r.height / 2) / vh - 0.5) * 100, s: B.s, o: 1 };
-        rideY = Math.min(A.y, B.y);   // the camera waits where it is until its spot rises to meet it, then goes up with it: it never dips
+        const spotY = ((r.top + r.height / 2) / vh - 0.5) * 100;
+        const early = t === 1 ? 1 : smoothstep(clamp((1 - rects[bi].top / vh) / 0.5, 0, 1));   // sideways move and growth finish in the first half of the arrival
+        follow(stage, '--sx', mix(A.x, B.x, early));
+        follow(stage, '--ss', mix(A.s, B.s, early));
+        if (spotY <= A.y) hold(stage, '--sy', spotY); else follow(stage, '--sy', A.y);
+        riding = true;
       }
-      const lock = onBuy && t === 1;
-      if (lock !== locked) { locked = lock; }
-      if (lock) { snap(stage, '--sx', B.x); snap(stage, '--sy', B.y); snap(stage, '--ss', B.s); }
     }
-    if (!locked) follow(stage, '--sx', mix(A.x, B.x, t));
-    if (!locked) follow(stage, '--sy', rideY === null ? mix(A.y, B.y, t) : rideY);
-    if (!locked) follow(stage, '--ss', mix(A.s, B.s, t));
+    if (!riding) {
+      follow(stage, '--sx', mix(A.x, B.x, t));
+      follow(stage, '--sy', mix(A.y, B.y, t));
+      follow(stage, '--ss', mix(A.s, B.s, t));
+    }
     follow(stage, '--so', mix(A.o, B.o, t));
 
     for (let i = 0; i < chapters.length; i += 1) {
