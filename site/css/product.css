@@ -122,6 +122,7 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .buy-top { position: absolute; right: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; align-items: center; gap: var(--space-20); }
 .buy-top .price { font-weight: 500; }
 .buy-top .press { min-height: 44px; }
+.with-price, .dots { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
 .rail { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-32); align-items: flex-end; }
 .group { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); background: var(--helper-panel); border: 1px solid var(--helper-line); border-radius: var(--radius-full); }
@@ -309,9 +310,15 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
   .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
-  .caption { max-width: 60%; }
-  .buy-top { flex-direction: column; align-items: flex-end; gap: var(--space-8); }
-  .rail { bottom: var(--space-16); gap: var(--space-12); flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--margin) * -1); padding: 0 var(--margin) var(--space-4); right: var(--margin); scrollbar-width: none; }
+  /* Landing on a phone: name and one priced button on the first row, the description full width under them. */
+  .caption { max-width: none; right: var(--margin); }
+  .caption h1 { margin-bottom: var(--space-20); }
+  .buy-top .price { display: none; }
+  .with-price { display: inline; }
+  /* Colour dots instead of the pill rail. Dragging turns the camera, so the view buttons are not needed here. */
+  .dots { position: absolute; left: 0; right: 0; bottom: var(--space-20); display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .dots .swatches { margin: 0; justify-content: center; }
+  .rail { display: none; }
   .rail .seg { flex-wrap: nowrap; }
   .rail > * { flex: none; }
   .seg button { min-height: var(--tap); }
@@ -343,7 +350,10 @@ dialog.sheet::backdrop { background: var(--scrim); }
   /* Same vertical strip as desktop, sized for the phone. It passes over the camera. */
   .photo-strip { right: var(--margin); padding: var(--space-12); gap: var(--space-8); background: var(--paper); }
   body[data-model="01"] .photo-strip .photo { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
-  .photo-strip .photo { width: 50vw; }
+  /* The camera sits left (see the flash preset below), the words stay under it, the strip runs down the right. */
+  .flash .words { width: 42%; align-self: flex-start; }
+  .flash .words .display { font-size: calc(var(--size-display) * 0.75); }
+  .photo-strip .photo { width: 40vw; }
   /* The buy area covers the whole screen. */
   .buy .pin { min-height: 0; padding: 0; }
   .buy .grid { display: block; min-height: 0; }
@@ -359,7 +369,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .chapter[data-chapter="zone"]    { --sx: 0; --sy: 12; --ss: 0.8; }
   .chapter[data-chapter="cell"]  { --sx: 0; --sy: 10; --ss: 0.7; }
   .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 0.9; }
-  .chapter[data-chapter="flash"]   { --sx: 0; --sy: 4; --ss: 0.85; }
+  .chapter[data-chapter="flash"]   { --sx: -24; --sy: -12; --ss: 0.55; }
   .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.8; }
 }
 
