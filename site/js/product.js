@@ -202,6 +202,9 @@
   const chapters = $$('.chapter');
   const stage = $('.stage');
   const buyPin = $('.chapter.buy .pin');
+  const buySheet = $('.buy-sheet'), buyShot = $('.buy-shot');
+  const phone = window.matchMedia('(max-width: 760px)');
+  let locked = false;
   const once = new Set();
   let current = null;
 
@@ -215,6 +218,12 @@
     v.target = target;
     if (reduceMotion.matches) { v.cur = target; el.style.setProperty(prop, target.toFixed(4)); return; }
     if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  // Once a value has caught up with its target, snap keeps it exactly on the target with no lag (the camera locked to the buy panel).
+  function snap(el, prop, target) {
+    const v = smooth.find((s) => s.el === el && s.prop === prop);
+    if (!v || Math.abs(v.target - v.cur) > 0.5) { follow(el, prop, target); return; }
+    v.cur = target; v.target = target; el.style.setProperty(prop, target.toFixed(4));
   }
   function tick() {
     let moving = false;
@@ -284,19 +293,18 @@
 
   const dots = $('.dots');
   /* Phone: Explore in 3D. The camera takes the whole screen and every touch; closing puts it back at its landing angle. */
-  const exploreOpen = $('.explore-open'), exploreClose = $('.explore-close');
+  const exploreOpen = $('.explore-open');
   function setExplore(on) {
     body.classList.toggle('exploring', on);
     if (camDoc) camDoc.documentElement.classList.toggle('explore', on);
-    if (on) { window.scrollTo(0, 0); exploreClose.focus(); return; }
+    exploreOpen.textContent = on ? 'Exit 3D' : 'Explore in 3D';
+    if (on) { window.scrollTo(0, 0); return; }
     const home = camDoc && camDoc.getElementById('c' + model + '-view-hero');
     if (home) home.click();
     look.view = 'hero';
-    exploreOpen.focus();
   }
-  if (exploreOpen && exploreClose) {
-    exploreOpen.addEventListener('click', () => setExplore(true));
-    exploreClose.addEventListener('click', () => setExplore(false));
+  if (exploreOpen) {
+    exploreOpen.addEventListener('click', () => setExplore(!body.classList.contains('exploring')));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('exploring')) setExplore(false); });
   }
   function onScroll() {
@@ -321,12 +329,26 @@
       else if (rects[i].top <= vh) { from = i - 1; to = i; t = smoothstep(1 - rects[i].top / vh); break; }
       else break;
     }
-    // The colour dots on the phone landing fade out over the first eighth of a screen of scrolling.
-    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.125), 0, 1); follow(body, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); if (exploreOpen) exploreOpen.classList.toggle('is-gone', u === 0); }
-    const A = presets[from], B = presets[to];
-    follow(stage, '--sx', mix(A.x, B.x, t));
-    follow(stage, '--sy', mix(A.y, B.y, t));
-    follow(stage, '--ss', mix(A.s, B.s, t));
+    // The colour dots on the phone landing fade out over the first third of a screen of scrolling.
+    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.33), 0, 1); follow(body, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); if (exploreOpen) exploreOpen.classList.toggle('is-gone', u === 0); }
+    const A = presets[from];
+    let B = presets[to];
+    // Phone: the buy panel leaves an empty spot for the camera. The camera aims for that spot and then moves with it, and the Paper sheet rises under it.
+    const onBuy = chapters[to].dataset.chapter === 'buy';
+    if (buySheet && buyShot && phone.matches) {
+      const bi = chapters.length - 1;
+      buySheet.style.setProperty('--sheet-y', clamp(rects[bi].top, 0, vh).toFixed(1) + 'px');
+      if (onBuy) {
+        const r = buyShot.getBoundingClientRect();
+        B = { x: B.x, y: ((r.top + r.height / 2) / vh - 0.5) * 100, s: B.s, o: 1 };
+      }
+      const lock = onBuy && t === 1;
+      if (lock !== locked) { locked = lock; }
+      if (lock) { snap(stage, '--sx', B.x); snap(stage, '--sy', B.y); snap(stage, '--ss', B.s); }
+    }
+    if (!locked) follow(stage, '--sx', mix(A.x, B.x, t));
+    if (!locked) follow(stage, '--sy', mix(A.y, B.y, t));
+    if (!locked) follow(stage, '--ss', mix(A.s, B.s, t));
     follow(stage, '--so', mix(A.o, B.o, t));
 
     for (let i = 0; i < chapters.length; i += 1) {
