@@ -140,14 +140,43 @@
     btn.userData.pressing = true;
     const y0 = btn.position.y, t0 = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / 520);
+      const t = Math.min(1, (now - t0) / 700);
       const k = Math.sin(Math.PI * t);
-      btn.position.y = y0 - 1.6 * k;
-      btn.scale.setScalar(1 - 0.1 * k);
+      btn.position.y = y0 - 2.4 * k;
+      btn.scale.setScalar(1 - 0.12 * k);
       camApi.set({});   // asks the camera page to draw a new frame
       if (t < 1) requestAnimationFrame(step); else btn.userData.pressing = false;
     };
     requestAnimationFrame(step);
+  }
+  /* Close-up: the 3D camera draws a smaller part of its own view, so the zoom stays sharp and nothing is cut off at the
+     edge of the stage. The part being shown is pulled part of the way to the middle of the screen. */
+  const zoom = { k: 1, to: 1, part: null, running: false };
+  function zoomFrame() {
+    zoom.running = false;
+    if (!cam3 || !camApi) return;
+    const d = zoom.to - zoom.k;
+    const done = Math.abs(d) < 0.002;
+    zoom.k = done || reduceMotion.matches ? zoom.to : zoom.k + d * 0.05;
+    const A = cam3.aspect;   // setViewOffset sets the aspect from its first two numbers, so they carry the real one
+    const view = cam3.view && cam3.view.enabled ? cam3.view : { offsetX: 0, offsetY: 0, width: A, height: 1 };
+    const obj = zoom.part && partObject(zoom.part);
+    const at = obj && partOnStage(obj);
+    if (zoom.k === 1 || !at) cam3.clearViewOffset();
+    else {
+      const w = 1 / zoom.k, pull = 0.5 * (1 - w) / (1 - 1 / ZOOM_MAX);
+      const u0 = (view.offsetX + at.u * view.width) / A, v0 = view.offsetY + at.v * view.height;   // where the part sits with no zoom
+      cam3.setViewOffset(A, 1, (u0 - mix(u0, 0.5, pull) * w) * A, v0 - mix(v0, 0.5, pull) * w, w * A, w);
+    }
+    cam3.updateProjectionMatrix();
+    camApi.set({});   // asks the camera page to draw a new frame
+    if (!done) { zoom.running = true; requestAnimationFrame(zoomFrame); }
+  }
+  const ZOOM_MAX = 2;
+  function zoomTo(k, part) {
+    zoom.to = k;
+    if (part) zoom.part = part;
+    if (!zoom.running) { zoom.running = true; requestAnimationFrame(zoomFrame); }
   }
   function ringFrame() {
     if (handsStep < 0) return;
@@ -167,6 +196,7 @@
     const starting = handsStep < 0;
     handsStep = step;
     clearInterval(handsTimer); handsTimer = null;
+    zoomTo(step === 1 ? (phone.matches ? 1.8 : 1.5) : 1, 'Shutter release');   // the press gets a close-up
     if (step < 0) { if (ring) ring.style.opacity = 0; return; }
     if (starting) requestAnimationFrame(ringFrame);
     if (reduceMotion.matches) return;
