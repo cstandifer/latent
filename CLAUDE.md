@@ -16,7 +16,7 @@ The Project Record and CATALOG cite exact paths in `Assets/`. Never rename or mo
 | `orchestrator` | `ROADMAP.md` | the agent that owns the next task |
 | `3d-designer` | `Assets/09 Source code/Latent cameras (master).html` (the 3D model source) and new renders in `Assets/01`–`04` | `film-camera-expert` (accuracy), `hardware-engineer` (buildability), `code-builder` (embed) |
 | `brand-ux-designer` | `Assets/05 Logo`, `Assets/06 Figma boards`, the Figma file's Brand, screen and Playground pages | `design-system-designer` (every new or changed component), `code-builder` (screen specs), `code-reviewer` (UX review) |
-| `design-system-designer` | The Figma file's Foundations, Library: Web and Library: iOS pages (all main components, variables and styles), `Assets/09 Source code/Figma variables and styles.json`, `design-system/` | `code-builder` (tokens, component specs), `code-reviewer` (second audit) |
+| `design-system-designer` | The Figma file's Foundations, Component Library · Web and Component Library · Mobile pages (all main components, variables and styles), `Assets/09 Source code/Figma variables and styles.json`, `design-system/` | `code-builder` (tokens, component specs), `code-reviewer` (second audit) |
 | `code-builder` | `site/` (the e-commerce build) | `code-reviewer`, always |
 | `code-reviewer` | nothing (read-only) | the owner of whatever it reviewed |
 | `film-camera-expert` | `research/cameras/` | whoever asked |
@@ -29,7 +29,7 @@ Everyone may read everything. **Never write outside what you own.** If something
 - Color proportion: Bone 50, Paper 20, Ink 15, Stone 10, Line 5.
 - Hanken Grotesk; Grid 1440 (12 col / 48 / 24) and 390 (4 col / 20 / 16), plus an 8px square grid with 4px lines inside (on by default at 390).
 - **8px layout:** positions, sizes and gaps are multiples of 8; 4 only for small spacing inside a component.
-- **The design system is `design-system-designer`'s.** Tokens live on the Figma Foundations page; main components live only on Library: Web and Library: iOS (Atoms, Molecules, Organisms). The spec is `design-system/README.md`. Any component, token or library change goes through `design-system-designer`, and nothing from the library is shown to Caitlin until `design-system-audit` passes.
+- **The design system is `design-system-designer`'s.** Tokens live on the Figma Foundations page; main components live only on Component Library · Web and Component Library · Mobile (Atoms, Molecules, Organisms). The spec is `design-system/README.md`. Any component, token or library change goes through `design-system-designer`, and nothing from the library is shown to Caitlin until `design-system-audit` passes.
 - Frame mark stays empty. Landscape 3:2 is for models 02–04, portrait 2:3 for model 01.
 - Tokens live in `Assets/09 Source code/Figma variables and styles.json` and in record section 6. Use them; no magic numbers.
 

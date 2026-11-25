@@ -23,7 +23,7 @@ _(Drafted from the Project Record. Caitlin to confirm or rewrite.)_
 - [ ] Map the sitemap to a page list and a build order (`brand-ux-designer` → `code-builder`)
 
 ## Phase 2: Build (Nov 25 – Dec 7)
-- [ ] Migrate the Component Library to Library: Web and Library: iOS pages, add semantic tokens on Foundations, and run a full `design-system-audit` (`design-system-designer`; Caitlin OKs the plan first). Spec: `design-system/README.md`
+- [ ] Full `design-system-audit` of Component Library · Web and · Mobile (already split), fix findings, and propose semantic tokens on Foundations (`design-system-designer`; Caitlin OKs the token plan first). Spec: `design-system/README.md`
 - [ ] Site scaffold in `site/` using the Figma tokens (`Assets/09 Source code/Figma variables and styles.json`) (`code-builder` → `code-reviewer`)
 - [ ] Home, Cameras, and the camera product page with the embedded 3D viewer from `Latent cameras (master).html`
 - [ ] Film and Gear listing pages plus product pages, then the cart drawer and checkout (express drawer flow, decided Nov 22; Figma Hi-Fi Wireframes node 165:236, record section 13)

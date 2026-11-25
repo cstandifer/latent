@@ -1,6 +1,6 @@
 ---
 name: design-system-audit
-description: Audit Latent's Figma design system (Foundations, Library Web, Library iOS) for clipping, overlap, off-grid values, stray fills, fixed sizes that should hug, unbound tokens and bad names, and fix them before anything is shown to Caitlin. Used by design-system-designer; code-reviewer can run it read-only as a second look.
+description: Audit Latent's Figma design system (Foundations, Component Library · Web and · Mobile) for clipping, overlap, off-grid values, stray fills, fixed sizes that should hug, unbound tokens and bad names, and fix them before anything is shown to Caitlin. Used by design-system-designer; code-reviewer can run it read-only as a second look.
 ---
 
 # Design system audit
@@ -28,7 +28,7 @@ Run a read-only script over the pages you changed (or all three library pages fo
 - A variant set whose sizing modes are not AUTO after `combineAsVariants`.
 
 **Fills and borders**
-- Any fill on a section or a variant set frame (sections: Line border only; sets: no fill, no border unless Figma's default dashed set outline).
+- Any fill on a section (Line border only), or on a variant set frame unless its description says a white variant needs it.
 
 **Tokens**
 - A fill, stroke or text color not bound to a variable.
@@ -37,8 +37,8 @@ Run a read-only script over the pages you changed (or all three library pages fo
 - A semantic variable that points straight to a hex instead of a primitive.
 
 **Placement and names**
-- A main component outside Library: Web or Library: iOS.
-- A component on the wrong page (an iOS-only component on Web, or a viewport-identical component duplicated on iOS).
+- A main component outside Component Library · Web or Component Library · Mobile.
+- A component on the wrong page (a phone-only component on Web, or a shared component duplicated as a second master on Mobile instead of an instance).
 - Generic names: `Frame`, `Group`, `Rectangle`, `Component`, numbered copies (`Button 2`), or names that don't follow `Category/Name` with Title Case variant properties.
 - A main component with an empty description.
 

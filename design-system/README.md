@@ -10,20 +10,20 @@ This is the spec the Figma file follows. If the file and this page disagree, the
 |---|---|
 | Brand | Identity and usage rules (logo, Color and Typeface boards). Kept as it is; the Project Record cites it. |
 | Foundations | Tokens: primitive and semantic color, spacing, radius, type scale, text styles, grids, with tables and specimens. Kept as it is, extended with the semantic layer. |
-| Library: Web | Main components for the 1440 site, plus every component that is identical on both viewports (marked **Shared**). |
-| Library: iOS | Main components that differ on iPhone (390, iOS only): size, touch target, layout or behavior. |
+| Component Library · Web | Main components for the 1440 site, plus every component that is identical on both viewports (marked **Shared**). |
+| Component Library · Mobile | Main components that differ on iPhone (390, iOS sizing): size, touch target, layout or behavior, plus a "Shared with web (linked copies)" index of instances. |
 | Sitemap, Research | Unchanged. |
 | Playground | Explorations and anything superseded. Nothing is deleted; it moves here. |
 | Hi-Fi Wireframes, Mobile Hi-Fi Wireframes | Screens built from library instances. No main components. |
 
-**Status (Nov 25):** Library: Web and Library: iOS don't exist yet. Until the migration runs, the current Component Library page (1:11) is the library, with Desktop and Mobile columns. The migration is `design-system-designer`'s first job, and Caitlin OKs its plan before it moves anything.
+**Status (Nov 25):** both library pages exist: Component Library · Web (1:11) and Component Library · Mobile (324:198), built in the product page thread (record, "Library split"). Mobile is iOS for sizing (390 wide); no native iOS components. Header, Footer and the wireframe header stand-in are separate web and mobile components. `design-system-designer` audits and builds on this layout; it does not redo the move.
 
-A component lives in exactly one place. If it looks and behaves the same on both viewports, it lives on Library: Web as Shared, and Library: iOS lists it in a "Shared from Web" index using instances. If it differs, Web and iOS each have their own main component with the same name, so `Header` on Web and `Header` on iOS line up.
+A component lives in exactly one place. If it looks and behaves the same on both viewports, it lives on Component Library · Web as Shared, and Component Library · Mobile lists it under "Shared with web (linked copies)" as instances, so a change on Web shows on Mobile. If it differs, Web and Mobile each have their own main component.
 
 ## 2. Layout of a library page
 - A page header frame at the top left: page name, one-line purpose, and the date of the last clean audit.
 - Sections in atomic order, side by side across the page: **Atoms, Molecules, Organisms**, then "In use" examples, then "Wireframe kit (not for production)" on Web only.
-- Sections have a Line border and **no fill**. Variant sets have **no fill**.
+- Sections have a Line border and **no fill**. Variant sets have **no fill**, unless a white variant needs one to be seen; say so in the set's description.
 - Inside a section, components stack vertically in labeled clusters (for example Actions, Selection, Brand marks, Structure).
 - Each section starts with its name and a one-line purpose.
 - Header and footer sets hold only the picked styles. Alternatives live on Playground.
