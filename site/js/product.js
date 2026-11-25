@@ -56,7 +56,7 @@
     const style = camDoc.createElement('style');
     style.textContent = 'html,body,.cam{background:transparent!important}.models,.caption,.hint,.rail,.loading{display:none!important}'
       // Touch: a sideways drag turns the camera, two fingers pinch to zoom, and an up or down swipe still scrolls the page.
-      + 'canvas{touch-action:pan-y!important}';
+      + 'canvas{touch-action:pan-y!important}html.explore canvas{touch-action:none!important}';
     camDoc.head.appendChild(style);
     // The wheel scrolls the page here. It must not zoom the camera.
     win.addEventListener('wheel', (e) => {
@@ -283,6 +283,22 @@
   };
 
   const dots = $('.dots');
+  /* Phone: Explore in 3D. The camera takes the whole screen and every touch; closing puts it back at its landing angle. */
+  const exploreOpen = $('.explore-open'), exploreClose = $('.explore-close');
+  function setExplore(on) {
+    body.classList.toggle('exploring', on);
+    if (camDoc) camDoc.documentElement.classList.toggle('explore', on);
+    if (on) { window.scrollTo(0, 0); exploreClose.focus(); return; }
+    const home = camDoc && camDoc.getElementById('c' + model + '-view-hero');
+    if (home) home.click();
+    look.view = 'hero';
+    exploreOpen.focus();
+  }
+  if (exploreOpen && exploreClose) {
+    exploreOpen.addEventListener('click', () => setExplore(true));
+    exploreClose.addEventListener('click', () => setExplore(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('exploring')) setExplore(false); });
+  }
   function onScroll() {
     const vh = window.innerHeight;
     const rects = chapters.map((c) => c.getBoundingClientRect());
@@ -306,7 +322,7 @@
       else break;
     }
     // The colour dots on the phone landing fade out over the first eighth of a screen of scrolling.
-    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.125), 0, 1); follow(dots, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); }
+    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.125), 0, 1); follow(body, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); if (exploreOpen) exploreOpen.classList.toggle('is-gone', u === 0); }
     const A = presets[from], B = presets[to];
     follow(stage, '--sx', mix(A.x, B.x, t));
     follow(stage, '--sy', mix(A.y, B.y, t));

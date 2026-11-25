@@ -122,7 +122,7 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .buy-top { position: absolute; right: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; align-items: center; gap: var(--space-20); }
 .buy-top .price { font-weight: 500; }
 .buy-top .press { min-height: 44px; }
-.with-price, .dots, .buy-shot { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
+.with-price, .dots, .buy-shot, .explore-open, .explore-close, .explore-hint { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
 .rail { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-32); align-items: flex-end; }
 .group { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); background: var(--helper-panel); border: 1px solid var(--helper-line); border-radius: var(--radius-full); }
@@ -319,7 +319,18 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .with-price { display: inline; }
   /* Colour dots instead of the pill rail. Dragging turns the camera, so the view buttons are not needed here. */
   .dots { position: absolute; left: 0; right: 0; bottom: var(--space-20); display: flex; flex-direction: column; align-items: center; gap: var(--space-4); opacity: var(--top-ui, 1); }   /* --top-ui is written by product.js: the dots fade as soon as the page starts to scroll */
-  .dots.is-gone { visibility: hidden; }
+  .dots.is-gone, .explore-open.is-gone { visibility: hidden; }
+  /* On a phone the landing camera does not take touches, so a swipe always scrolls. Explore in 3D opens it full screen, where every touch turns or zooms it. */
+  body[data-chapter="landing"] .stage { pointer-events: none; cursor: auto; }
+  .explore-open { display: inline-flex; align-items: center; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--space-96) + var(--space-8)); min-height: var(--tap); padding: var(--space-8) var(--space-20); font-size: var(--size-button); font-weight: 500; white-space: nowrap; border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel); opacity: var(--top-ui, 1); }
+  body.exploring { overflow: hidden; }
+  body.exploring .stage { pointer-events: auto; }
+  body.exploring :is(.site-header, .caption, .buy-top, .explore-open) { visibility: hidden; }
+  body.exploring .explore-close { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; position: fixed; top: var(--space-8); right: calc(var(--margin) - var(--space-8)); z-index: 25; width: var(--tap); height: var(--tap); border: 0; background: transparent; padding: 0; }
+  .explore-close span { display: block; width: var(--space-24); height: 2px; background: var(--ink); }
+  .explore-close span:first-child { transform: translateY(1px) rotate(45deg); }
+  .explore-close span:last-child { transform: translateY(-1px) rotate(-45deg); }
+  body.exploring .explore-hint { display: block; position: fixed; top: var(--space-20); left: var(--margin); z-index: 25; font-size: var(--size-label); color: var(--muted); pointer-events: none; }
   .dots .swatches { margin: 0; justify-content: center; }
   .rail { display: none; }
   .rail .seg { flex-wrap: nowrap; }
