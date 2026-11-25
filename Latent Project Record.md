@@ -440,6 +440,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
+| Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
 | Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
 
 ### 10.1 The agent team
@@ -452,6 +453,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | code-reviewer | Read-only review of code and design |
 | film-camera-expert | How real film cameras work; notes in `research/cameras/` |
 | hardware-engineer | Whether the designs could physically be built; notes in `research/hardware/` |
+| design-system-designer | Tokens, the Foundations and Library pages, component structure, naming, grid; runs `design-system-audit` (added Nov 25, section 17) |
 
 ---
 
@@ -544,3 +546,18 @@ Wireframes are in Figma on the Playground page (node 22:322), under the "Checkou
     - **"Controls and caption in use" moved** (Caitlin, Nov 22) from the Brand page to the Component Library as the section "Molecules: in use" (38:100, same node), directly below Molecules. It shows component usage on surfaces, not brand identity. A pointer stays on Brand. This supersedes its Brand location in the Figma map; the exported PNG `Assets/04 Brand, Controls and caption in use.png` is unchanged.
     - **Header and footer** (Caitlin, Nov 22): the library shows only the picked styles, Transparent header and Line footer (sets 22:557 and 28:405, desktop and mobile). The other styles became "Header explorations (not picked)" (169:1335) and "Footer explorations (not picked)" (169:1524) on Playground, and the boards there stay linked to them. This supersedes the variant lists in the component table above. While moving them, 20 header instances (the product page stills and the Transparent board) turned out to be linked to a hidden leftover copy of the header set; they were relinked to the library set.
     - **Library regrouped** (Caitlin, Nov 22): related components became variant sets: Button (Type = Primary, Secondary; 170:330), Pay button (Provider = Apple Pay, Shop Pay; 170:331) and Wireframe/Header stand-in (Viewport = Desktop, Mobile; 170:332). All 56 instances and their overrides survived the merge. Checkbox and Radio stay separate sets, because they mean different things. Sections sit side by side across the page in atomic order; inside each, components stack vertically in labeled clusters (for example Actions, Brand marks, Selection, Structure). Sections keep a Line-colored border but no background fill.
+
+---
+
+## 17. Design system agent (Nov 25)
+
+Numbered 17 because open branches already use 13 to 16.
+
+1. **Request:** "if we need a design system agent we should add that. This is something that really matters to me." Then: "use it as the expert on how this should be organized. I like logical systems that are well documented and visually organized."
+   **Context:** Component Library cleanups kept slipping: frames too small and clipping their contents, uneven spacing, values off the 8px grid, background fills she didn't want, and mobile and desktop mixed together.
+   **Choice:** a new agent, `design-system-designer`, that owns the Foundations and Library pages, every main component, variable and style, and `Assets/09 Source code/Figma variables and styles.json`. `brand-ux-designer` keeps the look, screens, flows and Playground, and hands components over. A companion skill, `design-system-audit`, checks for clipping, overlap, off-grid values, fills on sections and sets, fixed sizes that should hug, unbound tokens and generic names, and must pass before anything is shown to Caitlin. Rejected: adding these rules to `brand-ux-designer`, because the same agent designing and tidying is where the tidying slipped.
+   **Outcome:** `.claude/agents/design-system-designer.md`, `.claude/skills/design-system-audit/SKILL.md`, and the spec `design-system/README.md`. `CLAUDE.md`, `brand-ux-designer.md`, `code-builder.md` and `code-reviewer.md` updated to hand design-system work to it.
+2. **Choice: one Figma file, split by page:** Foundations (primitive and semantic tokens; Brand and Foundations kept as they are), Library: Web, Library: iOS (iOS only). Rejected: separate library files, because publishing and linking libraries adds overhead three weeks from the deadline; and one library page with Desktop and Mobile columns (her Nov 25 morning layout), which she replaced with this. Components identical on both viewports live once on Library: Web, marked Shared.
+   **Status:** not migrated yet. The current Component Library page stays the library until Caitlin OKs the migration plan.
+3. **Choice: spacing.** Positions, sizes and gaps are multiples of 8; 4 only for small spacing inside a component. This replaces "base-4 spacing" in `CLAUDE.md`. Rejected: strict 8 everywhere. Reason given by Claude, which Caitlin agreed with: it would break the existing 4px pill-group padding.
+
