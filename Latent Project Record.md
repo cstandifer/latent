@@ -562,3 +562,18 @@ All dimensions below are visual choices by the agent, not sourced, and have not 
 4. **Model 02 underside:** tripod bore matched to 01, release button set deeper. No screws added (research/hardware/model-02.md says none on the base).
 5. **Not done:** renders in `Assets/01`-`04` and the older 3D links still show the earlier models.
 
+## 15. Mobile product pages and Figma update (Nov 24)
+
+Caitlin reviewed a 390-wide storyboard of both built product pages in Claude before anything went to Figma, and decided:
+
+- **Menu** covers the whole screen on a phone. The word "Menu" is replaced by a two-line icon that turns into a cross. The four cameras are listed as soon as the menu opens.
+- **Add-ons and buy** covers the whole screen on a phone (before, a panel rose over the camera and hid most of it).
+- **Landing, name block:** one teal button carries the price ("Add to cart · $79"); the description runs full width below. Chosen over price beside the button and over a full-width button at the bottom.
+- **Landing, controls:** colour dots replace the pill rail on a phone. The view buttons, Wind on and Rewind are dropped there because a sideways drag turns the camera (checked by touch test: drag turns it, a vertical swipe scrolls). Chosen over two wrapped rows, two chips that open a sheet, and a faded swipe row.
+- **Model 01 flash:** the strip is vertical and large, as on desktop. The camera moves left and the strip runs down the right, so nothing is covered. Chosen over the strip passing over a centred camera.
+- Model 02's No battery screen stays as built.
+
+Figma: mobile screens live on their own page, **Mobile Hi-Fi Wireframes** (25 frames at 390). The desktop product frames on Hi-Fi Wireframes were replaced with 25 frames taken from the built pages; the Nov 22 storyboard stills moved to Playground. In both, text and controls are editable layers and the 3D camera is a flat picture.
+
+AI use: Claude captured the built pages, converted them into Figma layers, mocked the option stills and made the phone changes in `site/`. By mistake it briefly renamed and moved the Brand page while placing the import, then restored the name and position; nothing on the page was changed.
+
