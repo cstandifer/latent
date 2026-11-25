@@ -285,7 +285,7 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 
 | Page | Node | Contents |
 |---|---|---|
-| Brand | 0:1 | Logo 38:101, Typeface 38:98, Color 38:99, Controls and caption in use 38:100 |
+| Brand | 0:1 | Logo 38:101, Typeface 38:98, Color 38:99; Controls and caption in use 38:100 moved to Component Library as "Molecules: in use" (section 13) |
 | Component Library | 1:11 | Components below, plus the Foundations section 42:429 |
 | Sitemap | 1:10 | Sitemap board 24:98 |
 | Research | 6:10 | Research text 6:11 |
@@ -403,8 +403,7 @@ There are no paint or effect styles; color lives in the variables.
 - **Logo canvas:** the small camera drawing on it may still show an older lever position. The branding chat noted it would be updated once the top was settled.
 - **Placeholder copy:** the footer copy and Instagram link are placeholders.
 - **Menu overlay:** the main component is gone. Rebuild it or detach the remaining instance.
-- **Header choice:** six header styles are still open.
-- **Footer choice:** four footer styles are still open.
+- **Header and footer choice:** resolved Nov 22 (Transparent header, Line footer; section 13).
 
 ---
 
@@ -441,9 +440,11 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
+| Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
 | Nov 22 | Claude (product page plan) | Storyboard stills for the Model 01 and 02 product pages, copy options, a strap and Gear page pattern modelled on Polaroid's strap pages, and the stills sent to a new Figma Wireframes page | Chose the scroll story per camera; rewrote or rejected several copy lines; rejected hand-drawn straps on the renders; chose Transparent header and Line footer; asked for real photos, not renders, for add-ons |
 | Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
 | Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
+| Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -455,6 +456,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | code-reviewer | Read-only review of code and design |
 | film-camera-expert | How real film cameras work; notes in `research/cameras/` |
 | hardware-engineer | Whether the designs could physically be built; notes in `research/hardware/` |
+| design-system-designer | Tokens, the Foundations and Library pages, component structure, naming, grid; runs `design-system-audit` (added Nov 25, section 17) |
 
 ---
 
@@ -513,7 +515,44 @@ The AI contributions for this work are logged in section 10.
 
 Branches: `research/model-02-lever-shaft` (PR #3) and `model/02-lever-finder` (PR #4). Renders in `Assets/01`–`04` and the private 3D link still show the earlier model until re-rendered and republished.
 
-## 13. Product pages for Models 01 and 02 (Nov 22)
+---
+
+## 13. Checkout flow (Nov 22)
+
+Wireframes are in Figma on the Playground page (node 22:322), under the "Checkout Ideas" heading (node 119:460). The shared wireframe parts are local components in the "Checkout kit" frame (node 118:454). They are not part of the Component Library.
+
+1. **Request:** "in figma, can you help me design 3-4 different wireframes for checkout flows? put it in the playground."
+   **Outcome:** four lo-fi concepts, all using the same cart (Model 02 Light gray $179 + Model 01 Butter $79 = $258) so that only the flow changes. Concept 1, Single page (node 119:462). Concept 2, Accordion (node 120:607). Concept 3, Express drawer (node 121:702). Concept 4, One question per screen (node 122:821). The classic multi-step stepper was left out because it tests the same idea as the Accordion; Caitlin agreed.
+2. **Choice:** Concept 3, Express drawer. "Add to cart" opens a cart drawer instead of a cart page, checkout is guest-first, and an account is optional. Rejected: Single page, Accordion, One question per screen. Caitlin's reason: she liked the express drawer best and, from Polaroid's checkout, preferred collapsible drawers to a long scroll.
+3. **Choice (revision 2, node 129:907):**
+   - The checkout uses Polaroid-style drawers (Contact, Ship to, Delivery, Payment), one open at a time, each closing to a one-line summary.
+   - Account: a "Create an account with this email" checkbox under the email field, **unticked by default**. If it is ticked, a link to set a password is emailed after the order. Rejected: a password field in checkout (one more field), and a pre-ticked box (reads as a dark pattern).
+   - Express pay shows **only at the top of the checkout page**: Apple Pay first, Shop Pay beside it, the same size. The cart drawer has one press, the teal Check out. Rejected: Apple Pay in the drawer (Caitlin's call) and other wallets (she wants few options).
+   - Desktop pay buttons are 318 px (3 grid columns). Caitlin found full width far too big.
+   - **No discount code field:** Latent won't run discounts.
+4. **Button rules followed:**
+   - Apple Pay ([Apple HIG, Apple Pay](https://developer.apple.com/design/human-interface-guidelines/apple-pay), read Nov 22): the button can't be smaller than other payment buttons, shouldn't need a scroll to find, and comes first; it can only be black or white; the corner radius may change, so it keeps the Latent pill. It reads "Check Out with Apple Pay" on desktop and plain "Apple Pay" on the half-width phone buttons. The artwork comes from Apple's Apple Pay Mark download; the label is set in Inter Semi Bold standing in for SF Pro, which the Figma file couldn't render. On the live site the button must come from Apple's Apple Pay on the web code, not an image.
+   - Shop Pay ([Shop Pay UX guidelines](https://shopify.dev/docs/api/commerce-components/pay/design-guidelines), read Nov 22): the button must be Shop purple #5433EB; the logo's color, size and position are fixed; width, height and radius may change. The logo-only version is the one recommended for checkout. The 18 px logo height is an approximation.
+   - Apple Pay and Shop Pay are treated as exceptions to "teal means press": they are the payment companies' own buttons, not Latent's.
+5. **Effect on the roadmap:** the Phase 2 Cart page becomes a cart drawer (`ROADMAP.md`).
+6. **Request (Nov 22, evening):** move the checkout to the wireframe page, ungroup unnecessary layers, keep every main component in the Component Library, organized by atomic design ([Brad Frost, Atomic Design ch. 2](https://atomicdesign.bradfrost.com/chapter-2/)), and add a square grid.
+   **Choices:**
+   - **Foundations get their own page** (node 162:98), between Brand and Component Library. Rejected: merging them into Brand, or keeping them in the library. The Foundations section (42:429) moved there unchanged. It gained color-token and text-style tables and a square-grid specimen. The Brand page's Color and Typeface boards stay where they are; they hold the usage rules.
+   - **Component Library** (page 1:11) is split into sections:
+     - Atoms (163:98): Button/Primary, Button/Secondary, Apple Pay button, Shop Pay button, Pill, Nav logo, Frame mark, Lockup, and the new Checkbox, Radio and Divider.
+     - Molecules (163:101): Field, Line item, Summary row, Pill group, Control, Product caption, and the new Checkbox row, Delivery option and Drawer row.
+     - Organisms (163:104): Header, Footer, and the new Order summary and Cart drawer.
+     - Wireframe kit, not for production (163:107): the dashed notes, the stand-in checkout headers, and the grey placeholder pay button.
+     Header (22:557), Footer (28:405) and Nav logo (22:547) moved here from Playground; their instances stay linked. This supersedes their locations in section 6.2. The old "Checkout kit" frame on Playground was removed.
+   - **The checkout flow moved** to the Hi-Fi Wireframes page (149:118), under "Checkout: express drawer (lo-fi)", as six top-level frames that use the library components. The four concepts and revision 1 stay on Playground as exploration, with a pointer where revision 2 used to be.
+   - **Grid:** an 8 px square grid with lighter 4 px lines inside, added *alongside* the column grids rather than replacing them. The new styles are "Grid/Square 8 with 4" and "Grid/Mobile 390 + square". The second one is on by default for 390 frames; at 1440 the square grid is available but off.
+    - **"Controls and caption in use" moved** (Caitlin, Nov 22) from the Brand page to the Component Library as the section "Molecules: in use" (38:100, same node), directly below Molecules. It shows component usage on surfaces, not brand identity. A pointer stays on Brand. This supersedes its Brand location in the Figma map; the exported PNG `Assets/04 Brand, Controls and caption in use.png` is unchanged.
+    - **Header and footer** (Caitlin, Nov 22): the library shows only the picked styles, Transparent header and Line footer (sets 22:557 and 28:405, desktop and mobile). The other styles became "Header explorations (not picked)" (169:1335) and "Footer explorations (not picked)" (169:1524) on Playground, and the boards there stay linked to them. This supersedes the variant lists in the component table above. While moving them, 20 header instances (the product page stills and the Transparent board) turned out to be linked to a hidden leftover copy of the header set; they were relinked to the library set.
+    - **Library regrouped** (Caitlin, Nov 22): related components became variant sets: Button (Type = Primary, Secondary; 170:330), Pay button (Provider = Apple Pay, Shop Pay; 170:331) and Wireframe/Header stand-in (Viewport = Desktop, Mobile; 170:332). All 56 instances and their overrides survived the merge. Checkbox and Radio stay separate sets, because they mean different things. Sections sit side by side across the page in atomic order; inside each, components stack vertically in labeled clusters (for example Actions, Brand marks, Selection, Structure). Sections keep a Line-colored border but no background fill.
+
+---
+
+## 14. Product pages for Models 01 and 02 (Nov 22)
 
 Planned on a storyboard (https://claude.ai/artifact/PFYUmLNZ9WrfZJkgJ2FcbA), sent as stills to the Figma Wireframes page (node 149:118), then built in `site/`. Product page is due Tuesday, Nov 24.
 
@@ -540,7 +579,7 @@ Planned on a storyboard (https://claude.ai/artifact/PFYUmLNZ9WrfZJkgJ2FcbA), sen
    - Tech specs follow section 12 item 8: exposure reads "Automatic. No battery." and aperture "f/2.8 to f/16 for flash".
 7. **Not final:** photos, add-on prices, the film's name, size and weight, accordion text, and checkout are placeholders, marked in square brackets on the page. See `site/README.md`.
 
-## 14. Product page review and 3D detail fixes (Nov 22–23)
+## 15. Product page review and 3D detail fixes (Nov 22–23)
 
 Caitlin reviewed both pages as private previews (Model 02 https://claude.ai/artifact/Ktr9PmBmUYZu9BTtQm4gZo, Model 01 https://claude.ai/artifact/A7cAzn4YiN8WzvQmsZ9yNs) and sent corrections. All work is on PR #5.
 
@@ -562,7 +601,7 @@ All dimensions below are visual choices by the agent, not sourced, and have not 
 4. **Model 02 underside:** tripod bore matched to 01, release button set deeper. No screws added (research/hardware/model-02.md says none on the base).
 5. **Not done:** renders in `Assets/01`-`04` and the older 3D links still show the earlier models.
 
-## 15. Mobile product pages and Figma update (Nov 24)
+## 16. Mobile product pages and Figma update (Nov 24)
 
 Caitlin reviewed a 390-wide storyboard of both built product pages in Claude before anything went to Figma, and decided:
 
@@ -577,7 +616,21 @@ Figma: mobile screens live on their own page, **Mobile Hi-Fi Wireframes** (25 fr
 
 AI use: Claude captured the built pages, converted them into Figma layers, mocked the option stills and made the phone changes in `site/`. By mistake it briefly renamed and moved the Brand page while placing the import, then restored the name and position; nothing on the page was changed.
 
-## 16. Phone review rounds and Figma refresh (Nov 24–25)
+## 17. Design system agent (Nov 25)
+
+After the merges of Nov 25 the product page sections are 14, 15, 16 and 18.
+
+1. **Request:** "if we need a design system agent we should add that. This is something that really matters to me." Then: "use it as the expert on how this should be organized. I like logical systems that are well documented and visually organized."
+   **Context:** Component Library cleanups kept slipping: frames too small and clipping their contents, uneven spacing, values off the 8px grid, background fills she didn't want, and mobile and desktop mixed together.
+   **Choice:** a new agent, `design-system-designer`, that owns the Foundations and Library pages, every main component, variable and style, and `Assets/09 Source code/Figma variables and styles.json`. `brand-ux-designer` keeps the look, screens, flows and Playground, and hands components over. A companion skill, `design-system-audit`, checks for clipping, overlap, off-grid values, fills on sections and sets, fixed sizes that should hug, unbound tokens and generic names, and must pass before anything is shown to Caitlin. Rejected: adding these rules to `brand-ux-designer`, because the same agent designing and tidying is where the tidying slipped.
+   **Outcome:** `.claude/agents/design-system-designer.md`, `.claude/skills/design-system-audit/SKILL.md`, and the spec `design-system/README.md`. `CLAUDE.md`, `brand-ux-designer.md`, `code-builder.md` and `code-reviewer.md` updated to hand design-system work to it.
+2. **Choice: one Figma file, split by page:** Foundations (primitive and semantic tokens; Brand and Foundations kept as they are), Component Library · Web, Component Library · Mobile (iOS sizing). Rejected: separate library files, because publishing and linking libraries adds overhead three weeks from the deadline; and one library page with Desktop and Mobile columns (her Nov 25 morning layout), which she replaced with this. Components identical on both viewports live once on Component Library · Web, marked Shared.
+   **Status:** already done in the product page thread as Component Library · Web (1:11) and Component Library · Mobile (324:198) (see "Library split" on that branch). The spec uses those page names; the agent audits and builds on them.
+3. **Choice: spacing.** Positions, sizes and gaps are multiples of 8; 4 only for small spacing inside a component. This replaces "base-4 spacing" in `CLAUDE.md`. Rejected: strict 8 everywhere. Reason given by Claude, which Caitlin agreed with: it would break the existing 4px pill-group padding.
+
+---
+
+## 18. Phone review rounds and Figma refresh (Nov 24–25)
 
 Caitlin reviewed both product pages live on her phone over several rounds and decided:
 
