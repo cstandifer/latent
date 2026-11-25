@@ -328,6 +328,15 @@ dialog.sheet::backdrop { background: var(--scrim); }
   body.exploring :is(.site-header, .caption, .buy-top) { visibility: hidden; }
   body.exploring .explore-hint { display: block; position: fixed; top: var(--space-20); left: var(--margin); z-index: 25; font-size: var(--size-label); color: var(--muted); pointer-events: none; }
   .dots .swatches { margin: 0; justify-content: center; }
+  /* Past the landing the colour dots move to the top of the screen (product.js moves them), so the colour can be changed all the way down.
+     They sit in the gap between the mark and the cart, above the header band, and step aside where the camera is not on show. */
+  .dots.is-top { position: fixed; top: 0; bottom: auto; left: calc(50% - var(--space-24)); right: auto; transform: translateX(-50%); height: var(--header-h); z-index: 21; flex-direction: row; opacity: 1; visibility: visible; animation: dots-in 0.4s ease; }
+  .dots.is-top .label { display: none; }
+  .dots.is-top .swatches { flex-wrap: nowrap; gap: 0; }
+  .dots.is-top .swatches button { width: var(--space-32); height: var(--space-32); }
+  .dots.is-top .swatches button span { width: var(--space-16); height: var(--space-16); }
+  :is(body[data-chapter="buy"], body[data-chapter="pairs"], body[data-chapter="advance"], body:has(.site-header.is-open), body:has(dialog[open])) > .dots.is-top { display: none; }
+  @keyframes dots-in { from { opacity: 0; } to { opacity: 1; } }
   .rail { display: none; }
   .rail .seg { flex-wrap: nowrap; }
   .rail > * { flex: none; }

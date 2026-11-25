@@ -196,7 +196,8 @@
     const starting = handsStep < 0;
     handsStep = step;
     clearInterval(handsTimer); handsTimer = null;
-    zoomTo(step === 1 ? (phone.matches ? 1.8 : 1.5) : 1, 'Shutter release');   // the press gets a close-up
+    // The press and the wind get a close-up. The lever turns around the shutter button, so both zoom on the same spot; the wind stays a little wider so the lever has room to swing.
+    zoomTo(step === 1 ? (phone.matches ? 1.8 : 1.5) : step === 2 ? (phone.matches ? 1.6 : 1.4) : 1, 'Shutter release');
     if (step < 0) { if (ring) ring.style.opacity = 0; return; }
     if (starting) requestAnimationFrame(ringFrame);
     if (reduceMotion.matches) return;
@@ -322,6 +323,7 @@
   };
 
   const dots = $('.dots');
+  const dotsHome = dots && dots.parentElement;
   /* Phone: Explore in 3D. The camera takes the whole screen and every touch; closing puts it back at its landing angle. */
   const exploreOpen = $('.explore-open');
   function setExplore(on) {
@@ -360,24 +362,30 @@
       else break;
     }
     // The colour dots on the phone landing fade out over the first third of a screen of scrolling.
-    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.33), 0, 1); follow(body, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); if (exploreOpen) exploreOpen.classList.toggle('is-gone', u === 0); }
+    if (dots) { const u = clamp(1 - window.scrollY / (vh * 0.33), 0, 1); follow(body, '--top-ui', u); dots.classList.toggle('is-gone', u === 0); if (exploreOpen) exploreOpen.classList.toggle('is-gone', u === 0);
+      // Past the landing they are pinned to the top of the screen. They move to the end of the page so they can sit above the header.
+      const top = phone.matches && u === 0 && name !== 'landing';
+      if (top !== dots.classList.contains('is-top')) { dots.classList.toggle('is-top', top); (top ? body : dotsHome).appendChild(dots); }
+    }
     const A = presets[from];
     let B = presets[to];
     // Phone: the buy panel leaves an empty spot for the camera. The camera aims for that spot and then moves with it, and the Paper sheet rises under it.
     const onBuy = chapters[to].dataset.chapter === 'buy';
+    let rideY = null;
     if (buySheet && buyShot && phone.matches) {
       const bi = chapters.length - 1;
       buySheet.style.setProperty('--sheet-y', clamp(rects[bi].top, 0, vh).toFixed(1) + 'px');
       if (onBuy) {
         const r = buyShot.getBoundingClientRect();
         B = { x: B.x, y: ((r.top + r.height / 2) / vh - 0.5) * 100, s: B.s, o: 1 };
+        rideY = Math.min(A.y, B.y);   // the camera waits where it is until its spot rises to meet it, then goes up with it: it never dips
       }
       const lock = onBuy && t === 1;
       if (lock !== locked) { locked = lock; }
       if (lock) { snap(stage, '--sx', B.x); snap(stage, '--sy', B.y); snap(stage, '--ss', B.s); }
     }
     if (!locked) follow(stage, '--sx', mix(A.x, B.x, t));
-    if (!locked) follow(stage, '--sy', mix(A.y, B.y, t));
+    if (!locked) follow(stage, '--sy', rideY === null ? mix(A.y, B.y, t) : rideY);
     if (!locked) follow(stage, '--ss', mix(A.s, B.s, t));
     follow(stage, '--so', mix(A.o, B.o, t));
 
