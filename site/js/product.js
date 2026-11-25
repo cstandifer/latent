@@ -401,7 +401,7 @@
   /* ---------- Header ---------- */
   const cameras = $('.cameras');
   if (cameras) {
-    document.addEventListener('click', (e) => { if (cameras.open && !cameras.contains(e.target)) cameras.open = false; });
+    document.addEventListener('click', (e) => { if (cameras.open && !cameras.contains(e.target) && !e.target.closest('.menu-toggle')) cameras.open = false; });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cameras.open) { cameras.open = false; $('summary', cameras).focus(); } });
   }
   const header = $('.site-header');
@@ -422,7 +422,8 @@
   function setMenu(open) {
     header.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Close' : 'Menu';
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    if (cameras) cameras.open = open;   // on a phone the four cameras are listed as soon as the menu opens
   }
   if (toggle) {
     toggle.addEventListener('click', () => setMenu(!header.classList.contains('is-open')));

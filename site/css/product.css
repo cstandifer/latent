@@ -294,13 +294,20 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .site-header nav { gap: var(--space-16); }
   .site-header nav > a, .site-header .cameras { display: none; }
   .site-header.is-open nav > a, .site-header.is-open .cameras { display: block; }
-  .site-header.is-open nav { position: fixed; inset: var(--header-h) 0 auto 0; background: var(--paper); border-bottom: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: 0; padding: var(--space-8) var(--margin) var(--space-24); }
+  /* Menu covers the whole screen. The mark and the close icon stay on top of it. */
+  .site-header.is-open nav { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); flex-direction: column; align-items: stretch; gap: 0; padding: var(--header-h) var(--margin) var(--space-48); }
+  .site-header.is-open :is(.mark, .menu-toggle) { position: relative; z-index: 1; }
+  body:has(.site-header.is-open) { overflow: hidden; }
   .site-header.is-open nav > :is(a, button), .site-header.is-open summary { min-height: var(--space-48); display: flex; align-items: center; }
   .site-header.is-open .cameras ul { position: static; display: block; border: 0; padding: 0 0 var(--space-8); background: transparent; }
   .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-16); min-height: var(--space-64); }
   .site-header.is-open .cameras .tile { flex: none; width: var(--space-80); }
   .site-header.is-open .cameras .what { flex: 1; padding-top: 0; }
-  .menu-toggle { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0; order: 2; }
+  /* Menu icon: two lines set 3:2 apart, the top and bottom edge of the frame. They cross to close. */
+  .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: var(--space-12); width: var(--tap); height: var(--tap); border: 0; background: transparent; padding: 0; order: 2; }
+  .menu-toggle span { display: block; width: var(--space-24); height: 2px; background: var(--ink); transition: transform 0.2s ease; }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
   .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
   .caption { max-width: 60%; }
   .buy-top { flex-direction: column; align-items: flex-end; gap: var(--space-8); }
@@ -333,11 +340,14 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .controls li { padding: var(--space-12) 0; flex-direction: row; justify-content: space-between; align-items: baseline; }
   .pair-frame { width: 100%; }
   .flash .pin { display: flex; flex-direction: column; justify-content: flex-end; }
-  .photo-strip { position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--header-h) + var(--space-40)); flex-direction: row; padding: var(--space-8); gap: var(--space-8); transform: rotate(-3deg) translateY(calc((1 - var(--drop, 0)) * -60vh)); }
-  .photo-strip .photo { width: calc((100vw - var(--margin) * 2 - var(--space-40)) / 4); font-size: 0; }
-  .buy .pin { min-height: 0; padding-top: 46vh; padding-left: 0; padding-right: 0; padding-bottom: 0; }
+  /* Same vertical strip as desktop, sized for the phone. It passes over the camera. */
+  .photo-strip { right: var(--margin); padding: var(--space-12); gap: var(--space-8); background: var(--paper); }
+  body[data-model="01"] .photo-strip .photo { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+  .photo-strip .photo { width: 50vw; }
+  /* The buy area covers the whole screen. */
+  .buy .pin { min-height: 0; padding: 0; }
   .buy .grid { display: block; min-height: 0; }
-  .buy-panel { padding: var(--space-24) var(--margin) var(--space-48); }
+  .buy-panel { min-height: 100vh; padding: var(--header-h) var(--margin) var(--space-48); }
   .buy-panel { gap: var(--space-24); }
   .addons .thumb { width: 56px; height: 56px; }
   .addons .swatches { margin-left: 26px; }
