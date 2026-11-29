@@ -231,85 +231,26 @@ body {
 }
 </script>
 <script type="module">
+/* Latent cameras: one shared core, and one build per model. Only the model the page asks for (#01, #02) boots,
+   so a page gets one renderer and one studio. Switching models here boots the other one on first use. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
+/* ===================================================================================================
+   SHARED CORE: fonts, texture makers, geometry and label helpers, the stage (renderer, studio, key
+   light, part registry, contact shadow, views, render on request), the exploded view and the still API.
+   =================================================================================================== */
 const FONT = '"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
-try {
-  await Promise.race([
-    document.fonts.load('500 24px "Hanken Grotesk"'),
-    new Promise(r => setTimeout(r, 1500)),
-  ]);
-} catch (e) { /* fall back to system sans */ }
-
-/* ---------- renderer ---------- */
-const root = document.getElementById('cam-01');
-const canvas = root.querySelector('.stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setClearColor(0x000000, 0);
-renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.1;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(18, 1, 1, 800);
-const TARGET = new THREE.Vector3(0, 2.75, 0.2);
-
-/* ---------- studio environment (softboxes in a gray room) ---------- */
-function buildStudio(floorValue = 0.95, tint = null) {
-  const s = new THREE.Scene();
-  if (tint) tint = tint.clone().lerp(new THREE.Color(1, 1, 1), 0.35); // bounce light is paler than the sweep itself
-  const grad = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 90);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#d0d0d0'); g.addColorStop(1, '#3c3c3c');
-    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const plane = (w, h, pos, v, soft, col) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col ? col.clone().multiplyScalar(v) : new THREE.Color().setScalar(v), side: THREE.DoubleSide, map: soft ? grad : null }));
-    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
-  };
-  // the room: a pale sweep under and behind the camera, dark everywhere else
-  plane(64, 64, [0, -12, 0], tint ? 1.15 : floorValue, false, tint);     // floor
-  plane(64, 64, [0, 0, -31], tint ? 0.9 : 0.72, false, tint);     // back of the sweep
-  plane(64, 64, [0, 31, 0], 0.05);      // ceiling
-  plane(64, 64, [0, 0, 31], 0.42);      // behind the viewer
-  plane(64, 64, [-31, 0, 0], 0.07);     // left
-  plane(64, 64, [31, 0, 0], 0.2);       // right
-  // softboxes with soft edges
-  plane(30, 24, [-5, 22, -6], 4.2, true);   // overhead
-  plane(46, 18, [0, 10, -29], 1.5, true);   // back fill
-  plane(12, 32, [-25, 9, 14], 6.2, true);    // key strip, camera left
-  plane(20, 24, [25, 7, 10], 1.7, true);     // fill, camera right
-  plane(40, 16, [0, 12, 29], 1.5, true);     // front fill above the viewer
-  plane(5, 26, [16, 10, -27], 5.5, true);    // rim strips behind
-  plane(5, 26, [-16, 10, -27], 3.8, true);
-  const pm = new THREE.PMREMGenerator(renderer);
-  const tex = pm.fromScene(s, 0).texture;
-  pm.dispose();
-  return tex;
-}
-scene.environmentIntensity = 0.74;
-
-/* key light cluster: several shadow lights fake one soft area light */
-const KEY_N = 6;
-for (let i = 0; i < KEY_N; i++) {
-  const a = (i / KEY_N) * Math.PI * 2;
-  const l = new THREE.SpotLight(0xfff9f2, 1300 / KEY_N, 0, 0.42, 1, 2);
-  l.position.set(-21 + Math.cos(a) * 3.0, 17 + Math.sin(a) * 1.6, 21 + Math.sin(a) * 3.0);
-  l.target.position.set(0, 3, 0);
-  l.castShadow = true;
-  l.shadow.mapSize.set(2048, 2048);
-  l.shadow.camera.near = 8; l.shadow.camera.far = 70;
-  l.shadow.bias = -0.0005;
-  l.shadow.normalBias = 0.05;
-  scene.add(l, l.target);
-}
+const fontsReady = (async () => {
+  try {
+    await Promise.race([
+      document.fonts.load('500 24px "Hanken Grotesk"'),
+      new Promise(r => setTimeout(r, 1500)),
+    ]);
+  } catch (e) { /* fall back to system sans */ }
+})();
+let MAX_ANISO = 1;   // read from the first renderer; it is the same GPU for every canvas on the page
 
 /* ---------- textures ---------- */
 function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -397,11 +338,6 @@ function shadeFromHeight(src, floor) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
   return t;
 }
-const leatherH = leatherHeight(512, 38, 11);
-const pebbleN = normalFromHeight(leatherH, 2.6);
-pebbleN.repeat.set(1 / 26, 1 / 26); // one tile per 26 mm, cells about 0.7 mm
-const leatherShade = shadeFromHeight(leatherH, 0.8);
-leatherShade.repeat.set(1 / 26, 1 / 26);
 function smudgeMap(size, seed) {
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -418,12 +354,6 @@ function smudgeMap(size, seed) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-const smudge = smudgeMap(256, 23);
-const blastN = normalFromHeight(noiseHeight(256, 5), 4.5);
-blastN.repeat.set(1 / 6, 1 / 6); // fine bead-blast grain
-const smudgePlate = smudgeMap(256, 41);
-smudgePlate.repeat.set(1 / 48, 1 / 48);
-
 function labelTexture(c) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -431,38 +361,7 @@ function labelTexture(c) {
   return t;
 }
 const INK_LIGHT = '#d6d3cc';
-
-/* ---------- materials ---------- */
 const DS = THREE.DoubleSide;
-const M = {
-  // molded ABS: one colour through the whole body, with a fine mould texture
-  body: new THREE.MeshPhysicalMaterial({ color: 0xe9d68a, roughness: 0.5, metalness: 0, normalMap: blastN, normalScale: new THREE.Vector2(0.1, 0.1), roughnessMap: smudgePlate }),
-  bodyDS: new THREE.MeshPhysicalMaterial({ color: 0xe9d68a, roughness: 0.5, metalness: 0, side: DS }),
-  seam: new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 0.85, side: DS, polygonOffset: true, polygonOffsetFactor: -1 }),
-  btn: new THREE.MeshPhysicalMaterial({ color: 0x1b948d, roughness: 0.3, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.2, side: DS }),
-  blackGloss: new THREE.MeshPhysicalMaterial({ color: 0x0e0e0f, roughness: 0.26, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.18, side: DS }),
-  blackSoft: new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.7, metalness: 0, side: DS }),
-  wheel: new THREE.MeshStandardMaterial({ color: 0x19191a, roughness: 0.6, metalness: 0, side: DS }),
-  pit: new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 0.85, side: DS }),
-  glass: new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, roughness: 0, metalness: 0, transmission: 1, thickness: 0.3, ior: 1.5,
-    iridescence: 0.5, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140], envMapIntensity: 1.5,
-  }),
-  glassInner: new THREE.MeshPhysicalMaterial({
-    color: 0x1a1420, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
-    iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [230, 330], envMapIntensity: 1.3,
-  }),
-  window: new THREE.MeshPhysicalMaterial({
-    color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
-    iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4,
-  }),
-  coverGlass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, thickness: 0.1, ior: 1.5, iridescence: 0.5, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140], envMapIntensity: 1.3 }),
-  reflector: new THREE.MeshPhysicalMaterial({ color: 0xe6e6e6, metalness: 1, roughness: 0.2, side: DS }),
-  tube: new THREE.MeshPhysicalMaterial({ color: 0x9fabb7, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9 }),
-  fresnel: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.07, transmission: 1, thickness: 0.3, ior: 1.5, envMapIntensity: 1.2 }),
-  led: new THREE.MeshPhysicalMaterial({ color: 0xff5a36, roughness: 0.2, emissive: 0xff3b12, emissiveIntensity: 0.8, clearcoat: 1 }),
-  screw: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, metalness: 1, roughness: 0.42, side: DS }),
-};
 const TEAL = 0x1b948d;
 
 /* ---------- geometry helpers (all dimensions in millimetres) ---------- */
@@ -597,20 +496,562 @@ function decal(c, w, h) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
 }
 
-/* ---------- the camera, part by part ---------- */
-const cam = new THREE.Group();
-cam.scale.setScalar(0.1); // model in mm, world in cm
-scene.add(cam);
-const parts = []; // name, object and spec line for every part
-function part(name, object, pos, info = {}) {
-  object.position.set(pos[0], pos[1], pos[2]);
-  object.traverse(o => { if (o.isMesh) { o.castShadow = info.cast !== false; o.receiveShadow = info.receive !== false; } });
-  object.name = name;
-  (info.parent || cam).add(object);
-  parts.push({ name, object, spec: info.spec || '' });
-  return object;
-}
 const mesh = (g, m) => new THREE.Mesh(g, m);
+const easeInOutCubic = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const clamp01 = v => Math.min(1, Math.max(0, v));
+
+/* ---------- the stage: everything one model needs around it ----------
+   cfg: { target: [x, y, z] in cm, fit: [min distance, width factor], overhead: softboxes, build: fn } */
+function createStage(root, cfg) {
+  /* ---------- renderer ---------- */
+  const canvas = root.querySelector('.stage');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(18, 1, 1, 800);
+  const BASE_TARGET = new THREE.Vector3(...cfg.target);
+  const TARGET = BASE_TARGET.clone();   // moves only while the camera is exploded
+
+  /* ---------- studio environment (softboxes in a gray room) ---------- */
+  function buildStudio(floorValue = 0.95, tint = null) {
+    const s = new THREE.Scene();
+    if (tint) tint = tint.clone().lerp(new THREE.Color(1, 1, 1), 0.35); // bounce light is paler than the sweep itself
+    const grad = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 90);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#d0d0d0'); g.addColorStop(1, '#3c3c3c');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    })();
+    const plane = (w, h, pos, v, soft, col) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col ? col.clone().multiplyScalar(v) : new THREE.Color().setScalar(v), side: THREE.DoubleSide, map: soft ? grad : null }));
+      m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+    };
+    // the room: a pale sweep under and behind the camera, dark everywhere else
+    plane(64, 64, [0, -12, 0], tint ? 1.15 : floorValue, false, tint);     // floor
+    plane(64, 64, [0, 0, -31], tint ? 0.9 : 0.72, false, tint);     // back of the sweep
+    plane(64, 64, [0, 31, 0], 0.05);      // ceiling
+    plane(64, 64, [0, 0, 31], 0.42);      // behind the viewer
+    plane(64, 64, [-31, 0, 0], 0.07);     // left
+    plane(64, 64, [31, 0, 0], 0.2);       // right
+    // softboxes with soft edges
+    for (const b of cfg.overhead) plane(...b, true);   // overhead softboxes, set per model
+    plane(12, 32, [-25, 9, 14], 6.2, true);    // key strip, camera left
+    plane(20, 24, [25, 7, 10], 1.7, true);     // fill, camera right
+    plane(40, 16, [0, 12, 29], 1.5, true);     // front fill above the viewer
+    plane(5, 26, [16, 10, -27], 5.5, true);    // rim strips behind
+    plane(5, 26, [-16, 10, -27], 3.8, true);
+    const pm = new THREE.PMREMGenerator(renderer);
+    const tex = pm.fromScene(s, 0).texture;
+    pm.dispose();
+    return tex;
+  }
+  scene.environmentIntensity = 0.74;
+
+  /* key light cluster: several shadow lights fake one soft area light */
+  const KEY_N = 6;
+  for (let i = 0; i < KEY_N; i++) {
+    const a = (i / KEY_N) * Math.PI * 2;
+    const l = new THREE.SpotLight(0xfff9f2, 1300 / KEY_N, 0, 0.42, 1, 2);
+    l.position.set(-21 + Math.cos(a) * 3.0, 17 + Math.sin(a) * 1.6, 21 + Math.sin(a) * 3.0);
+    l.target.position.set(0, 3, 0);
+    l.castShadow = true;
+    l.shadow.mapSize.set(2048, 2048);
+    l.shadow.camera.near = 8; l.shadow.camera.far = 70;
+    l.shadow.bias = -0.0005;
+    l.shadow.normalBias = 0.05;
+    scene.add(l, l.target);
+  }
+
+  /* ---------- shared textures ---------- */
+  const leatherH = leatherHeight(512, 38, 11);
+  const pebbleN = normalFromHeight(leatherH, 2.6);
+  pebbleN.repeat.set(1 / 26, 1 / 26); // one tile per 26 mm, cells about 0.7 mm
+  const leatherShade = shadeFromHeight(leatherH, 0.8);
+  leatherShade.repeat.set(1 / 26, 1 / 26);
+  const smudge = smudgeMap(256, 23);
+  const blastN = normalFromHeight(noiseHeight(256, 5), 4.5);
+  blastN.repeat.set(1 / 6, 1 / 6); // fine bead-blast grain
+  const smudgePlate = smudgeMap(256, 41);
+  smudgePlate.repeat.set(1 / 48, 1 / 48);
+
+  /* ---------- the camera, part by part ---------- */
+  const cam = new THREE.Group();
+  cam.scale.setScalar(0.1); // model in mm, world in cm
+  scene.add(cam);
+  const parts = []; // registry: name, object, explode direction, spec line for every part
+  function part(name, object, pos, info = {}) {
+    object.position.set(pos[0], pos[1], pos[2]);
+    object.traverse(o => { if (o.isMesh) { o.castShadow = info.cast !== false; o.receiveShadow = info.receive !== false; } });
+    object.name = name;
+    (info.parent || cam).add(object);
+    parts.push({ name, object, explode: info.explode || [0, 0, 0], spec: info.spec || '' });
+    return object;
+  }
+
+  /* render on request, shared with the build (it is called only after the build finishes) */
+  let look = null;   // what the model build hands back: { M, state, applyLook, bg? }
+  let pending = false;
+  function requestRender() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  function setPressed(key, value) {
+    root.querySelectorAll(`.seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+  }
+  const K = { root, canvas, renderer, scene, camera, TARGET, buildStudio, cam, parts, part, requestRender, setPressed, goToView: (...a) => goToView(...a),
+    leatherH, pebbleN, leatherShade, smudge, blastN, smudgePlate };
+
+  /* ---------- the model ---------- */
+  look = cfg.build(K);
+
+  /* ---------- baked contact shadow on the floor ---------- */
+  const floor = new THREE.Group();
+  scene.add(floor);
+  function bakeContactShadow() {
+    // re-callable: a re-bake (after the exploded view settles) replaces the previous layers
+    for (const m of [...floor.children]) { floor.remove(m); m.material.dispose(); }
+    for (const rt of floor.userData.targets || []) rt.dispose();
+    if (floor.userData.geo) floor.userData.geo.dispose();
+    const SIZE = 30, RES = 512, HEIGHT = 3.2; // cm
+    const rtA = new THREE.WebGLRenderTarget(RES, RES);
+    const rtB = new THREE.WebGLRenderTarget(RES, RES);
+    const oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
+    oc.rotation.x = Math.PI / 2; oc.updateMatrixWorld();
+    const occ = new THREE.ShaderMaterial({
+      uniforms: { h: { value: HEIGHT } }, side: DS,
+      vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
+    });
+    const prevTarget = renderer.getRenderTarget();
+    floor.visible = false;
+    scene.overrideMaterial = occ;
+    renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, oc);
+    scene.overrideMaterial = null;
+    floor.visible = true;
+
+    const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const blur = new THREE.ShaderMaterial({
+      uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
+        void main(){ float a = 0.0; float wsum = 0.0;
+          for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 60.0); a += texture2D(t, vUv + dir * float(i)).a * w; wsum += w; }
+          gl_FragColor = vec4(0.0, 0.0, 0.0, a / wsum); }`,
+    });
+    quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blur));
+    const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(quadScene, quadCam); };
+    const px = 1 / RES;
+    const rtC = new THREE.WebGLRenderTarget(RES, RES);
+    pass(rtA, rtB, px * 0.55, 0); pass(rtB, rtC, 0, px * 0.55);            // tight
+    pass(rtA, rtB, px * 2.2, 0); pass(rtB, rtA, 0, px * 2.2);
+    pass(rtA, rtB, px * 0.9, 0); pass(rtB, rtA, 0, px * 0.9);              // wide
+    renderer.setRenderTarget(prevTarget);
+
+    const g = new THREE.PlaneGeometry(SIZE, SIZE); g.rotateX(Math.PI / 2);
+    const layer = (tex, opacity, y) => {
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.BackSide }));
+      m.position.y = y; m.renderOrder = -1; m.userData.opacity = opacity; floor.add(m);
+    };
+    floor.userData.targets = [rtA, rtB, rtC]; floor.userData.geo = g;
+    layer(rtA.texture, 0.5, 0.002);
+    layer(rtC.texture, 0.34, 0.003);
+  }
+
+  /* ---------- camera, controls, views ---------- */
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.copy(TARGET);
+  controls.enablePan = false;
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.7;
+  controls.maxPolarAngle = Math.PI - 0.01;
+  controls.addEventListener('change', requestRender);
+  controls.addEventListener('start', () => { anim = null; setPressed('view', null); });
+
+  const VIEWS = {
+    hero: [-0.6, 1.27], front: [0, 1.53], top: [Math.PI, 0.02], back: [Math.PI, 1.46], side: [-Math.PI / 2, 1.5], bottom: [0, Math.PI - 0.02],
+  };
+  const fitDistance = aspect => Math.max(cfg.fit[0], cfg.fit[1] / aspect);
+  // what the views frame now: the plain fit, widened toward the exploded bounding sphere as the camera comes apart
+  const fitNow = aspect => X.scale === 1 ? fitDistance(aspect) : fitDistance(aspect) * X.scale;
+  function placeCamera(theta, phi, dist) {
+    const s = new THREE.Spherical(dist, phi, theta);
+    camera.position.setFromSpherical(s).add(TARGET);
+    camera.lookAt(TARGET);
+  }
+  let anim = null;
+  function goToView(name, instant) {
+    const [theta, phi] = VIEWS[name];
+    const dist = fitNow(camera.aspect);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (instant || reduce) { anim = null; placeCamera(theta, phi, dist); controls.update(); requestRender(); return; }
+    const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
+    let dTheta = theta - cur.theta;
+    dTheta = ((dTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    anim = { t0: performance.now(), dur: 800, from: cur, dTheta, phi, dist };
+    requestRender();
+  }
+
+  function zoomLimits() {
+    controls.minDistance = fitNow(camera.aspect) * 0.45;
+    controls.maxDistance = fitNow(camera.aspect) * 1.7;
+  }
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    const first = camera.userData.sized !== true;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    zoomLimits();
+    if (first) { camera.userData.sized = true; goToView(look.state.view, true); }
+    requestRender();
+  }
+
+  function frame(now) {
+    pending = false;
+    if (anim) {
+      const k = Math.min(1, (now - anim.t0) / anim.dur);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, anim.from.radius + (anim.dist - anim.from.radius) * e);
+      if (k >= 1) anim = null; else requestRender();
+    }
+    if (controls.update()) requestRender();
+    renderer.render(scene, camera);
+  }
+
+
+  /* ---------- UI ---------- */
+  root.querySelectorAll('.seg').forEach(seg => {
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const key = seg.dataset.key, value = b.dataset.value;
+      look.state[key] = value; setPressed(key, value);
+      if (key === 'view') goToView(value); else look.applyLook();
+    });
+  });
+
+
+  /* ---------- exploded view ----------
+     Each registered part (or group) has a unit direction, a distance and a window [t0, t1] inside 0..1.
+     offset = home + dir * dist * easeInOutCubic(local t). Distances are automatic unless given: the part clears
+     its own depth along dir plus a gap (14 mm), and clears any part it sits on (same parent, same direction,
+     overlapping footprint), so nothing passes through anything while all windows run together.
+     A group entry carries its children; children registered with { parent } spread inside their own window.
+     Unregistered meshes that sit inside a registered part's box (engravings, decals) ride with that part. */
+  const X = { entries: [], value: 0, prepared: false, scale: 1, shift: new THREE.Vector3(), r0: 1, r1: 1, c0: new THREE.Vector3(), c1: new THREE.Vector3(),
+    baked: 0, timer: 0, gap: 14, shadowMin: 0.35, frame: true };
+  function explodeAdd(object, o = {}) {
+    if (X.value !== 0) applyExplode(0);
+    const e = { name: o.name || object.name, object, dir: new THREE.Vector3(...(o.dir || [0, 0, 0])), dist: o.dist ?? null, gap: o.gap ?? null,
+      t: o.t || [0, 1], parent: o.parent || null, ride: o.ride || null, home: object.position.clone(), d: 0, followers: [] };
+    if (e.dir.lengthSq() > 0) e.dir.normalize();
+    X.entries.push(e); X.prepared = false;
+    return e;
+  }
+  // box of an object's meshes, in the frame of another object (its parent, usually)
+  function boxIn(obj, frameObj) {
+    frameObj.updateWorldMatrix(true, false); obj.updateWorldMatrix(true, true);
+    const inv = frameObj.matrixWorld.clone().invert(), box = new THREE.Box3(), b = new THREE.Box3(), m = new THREE.Matrix4();
+    obj.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.union(b.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)));
+    });
+    return box;
+  }
+  function spanOn(box, axis) {
+    let lo = Infinity, hi = -Infinity;
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const p = x * axis.x + y * axis.y + z * axis.z; lo = Math.min(lo, p); hi = Math.max(hi, p);
+    }
+    return [lo, hi];
+  }
+  function prepareExplode() {
+    for (const e of X.entries) e.object.position.copy(e.home);
+    for (const f of X.entries.flatMap(e => e.followers)) f.object.position.copy(f.home);
+    for (const e of X.entries) e.followers = [];
+    cam.updateWorldMatrix(true, true);
+    const ws = new THREE.Vector3();
+    for (const e of X.entries) {
+      e.box = boxIn(e.object, e.object.parent);
+      e.gapLocal = (e.gap ?? X.gap) * cam.scale.x / e.object.parent.getWorldScale(ws).x;   // mm in the parent's own units
+    }
+    // automatic distances, stacked per parent and direction, nearest part first
+    const done = [];
+    const sorted = X.entries.filter(e => !e.ride && e.dir.lengthSq() > 0).map(e => ({ e, span: spanOn(e.box, e.dir) })).sort((p, q) => p.span[0] - q.span[0] || p.span[1] - q.span[1]);
+    for (const p of sorted) {
+      const { e, span: [a, b] } = p;
+      const u = new THREE.Vector3(), v = new THREE.Vector3();
+      u.copy(Math.abs(e.dir.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).cross(e.dir).normalize(); v.crossVectors(e.dir, u);
+      const overlaps = (bx, by) => { for (const ax of [u, v]) { const [p0, p1] = spanOn(bx, ax), [q0, q1] = spanOn(by, ax); if (Math.min(p1, q1) - Math.max(p0, q0) <= 0.01) return false; } return true; };
+      let d = b - a + e.gapLocal;
+      for (const q of done) {
+        if (q.e.object.parent !== e.object.parent || q.e.dir.dot(e.dir) < 0.999 || !overlaps(q.e.box, e.box)) continue;
+        d = Math.max(d, q.span[1] + q.e.d + e.gapLocal - a);
+      }
+      e.auto = d; e.d = e.dist ?? d;
+      done.push(p);
+    }
+    for (const e of X.entries) if (e.ride) { const r = X.entries.find(q => q.name === e.ride); e.rideEntry = r || null; }
+    // followers: unregistered meshes sitting inside a registered sibling's box
+    const owned = new Set(X.entries.map(e => e.object));
+    for (const parent of new Set(X.entries.map(e => e.object.parent))) {
+      for (const c of parent.children) {
+        if (owned.has(c)) continue;
+        let hasMesh = false; c.traverse(o => { if (o.isMesh) hasMesh = true; });
+        if (!hasMesh) continue;
+        const cb = boxIn(c, parent), tol = 1.0;
+        let best = null, bestVol = Infinity;
+        for (const e of X.entries) {
+          if (e.object.parent !== parent) continue;
+          const eb = e.box.clone().expandByScalar(tol);
+          if (!eb.containsBox(cb)) continue;
+          const s = e.box.getSize(ws), vol = s.x * s.y * s.z;
+          if (vol < bestVol) { best = e; bestVol = vol; }
+        }
+        if (best) best.followers.push({ object: c, home: c.position.clone() });
+      }
+    }
+    // framing: bounding spheres of the camera at rest and fully exploded, in world units
+    const sphere = () => { const s = new THREE.Box3().setFromObject(cam).getBoundingSphere(new THREE.Sphere()); return s; };
+    const s0 = sphere(); X.r0 = s0.radius; X.c0.copy(s0.center);
+    X.prepared = true;
+    placeExplode(1);
+    const s1 = sphere(); X.r1 = s1.radius; X.c1.copy(s1.center);
+    placeExplode(X.value);
+  }
+  function offsetOf(e, v) {
+    if (e.rideEntry) return offsetOf(e.rideEntry, v);
+    const k = clamp01((v - e.t[0]) / Math.max(1e-6, e.t[1] - e.t[0]));
+    return [e.dir, e.d * easeInOutCubic(k)];
+  }
+  function placeExplode(v) {
+    for (const e of X.entries) {
+      const [dir, s] = offsetOf(e, v);
+      e.object.position.copy(e.home).addScaledVector(dir, s);
+      for (const f of e.followers) f.object.position.copy(f.home).addScaledVector(dir, s);
+    }
+  }
+  // where to look and how far back, for an explode value. The plain fit is widened by how much the bounding sphere
+  // of the parts, where they are at that value, has grown, and the target follows the sphere's centre; so the
+  // framing tracks the staged motion and ends on the fully exploded sphere (X.r1, X.c1).
+  function framing(v) {
+    if (!X.prepared || v === 0) return { target: BASE_TARGET.clone(), scale: 1 };
+    if (v !== X.value) placeExplode(v);
+    const s = new THREE.Box3().setFromObject(cam).getBoundingSphere(new THREE.Sphere());
+    if (v !== X.value) placeExplode(X.value);
+    return { target: BASE_TARGET.clone().add(s.center).sub(X.c0), scale: Math.max(1, s.radius / X.r0) };
+  }
+  function shadowFade(v) {
+    const k = 1 - (1 - X.shadowMin) * easeInOutCubic(clamp01(v));
+    for (const m of floor.children) m.material.opacity = m.userData.opacity * k;
+  }
+  function applyExplode(v) {
+    v = clamp01(Number(v) || 0);
+    if (v !== 0 && !X.prepared) prepareExplode();
+    X.value = v;
+    if (X.prepared) placeExplode(v);
+    if (X.frame) {
+      const f = framing(v), prevScale = X.scale, prevTarget = TARGET.clone();
+      const off = camera.position.clone().sub(prevTarget).multiplyScalar(f.scale / prevScale);
+      X.scale = f.scale; TARGET.copy(f.target);
+      camera.position.copy(TARGET).add(off); camera.lookAt(TARGET);
+      controls.target.copy(TARGET); zoomLimits();
+    }
+    shadowFade(v);
+  }
+  // instant: for scroll-driven pages. The shadows are redrawn once the value stops changing.
+  function settleExplode() {
+    clearTimeout(X.timer); X.timer = 0;
+    renderer.shadowMap.needsUpdate = true;
+    if (X.baked !== X.value) { bakeContactShadow(); shadowFade(X.value); X.baked = X.value; }
+    requestRender();
+  }
+  function setExplode(v) {
+    applyExplode(v);
+    clearTimeout(X.timer);
+    X.timer = setTimeout(settleExplode, 160);
+    requestRender();
+  }
+  function explodeTo(v, ms = 1200) {
+    const from = X.value, to = clamp01(v), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || ms <= 0 || from === to) { setExplode(to); return Promise.resolve(); }
+    return new Promise(done => {
+      const t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / ms); setExplode(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); else done(); };
+      requestAnimationFrame(step);
+    });
+  }
+  // register every part that has an explode direction; a part inside a sub-group makes that group an entry too
+  function explodeFromRegistry(over = {}) {
+    const groups = new Map();
+    for (const p of parts) {
+      const o = over[p.name] || {}, dir = o.dir || p.explode;
+      if (o.ride) { explodeAdd(p.object, { ride: o.ride, name: p.name }); continue; }
+      if (!dir || !dir.some(Boolean)) continue;
+      const parent = p.object.parent;
+      if (parent === cam) { explodeAdd(p.object, { dir, t: o.t || [0, 0.7], dist: o.dist, gap: o.gap, name: p.name }); continue; }
+      if (!groups.has(parent)) groups.set(parent, explodeAdd(parent, { dir, t: [0.1, 0.6], name: parent.name || 'group' }));
+      explodeAdd(p.object, { dir, t: o.t || [0.5, 1], dist: o.dist, gap: o.gap, parent: groups.get(parent), name: p.name });
+    }
+    return X.entries;
+  }
+
+  /* ---------- start ---------- */
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  bakeContactShadow();
+  look.applyLook();
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  root.querySelector('.loading').hidden = true;
+
+  /* still renders, used to produce flat pictures */
+  const api = {
+    parts, M: look.M, scene, camera,
+    // plain frame from any orbit position, for checking the live look
+    frame(w, h, theta, phi, dist, tx, ty, tz) {
+      const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect, pos = camera.position.clone();
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      const t = new THREE.Vector3(tx, ty, tz);
+      camera.position.setFromSpherical(new THREE.Spherical(dist, phi, theta)).add(t); camera.lookAt(t);
+      renderer.render(scene, camera);
+      const url = canvas.toDataURL('image/png');
+      renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); camera.aspect = aspect; camera.updateProjectionMatrix();
+      camera.position.copy(pos); camera.lookAt(TARGET); controls.update(); requestRender();
+      return url;
+    },
+    set(opts) {
+      const { explode, ...rest } = opts;   // explode is 0..1 and is not a look option
+      if (explode !== undefined) setExplode(explode);
+      Object.assign(look.state, rest); for (const k of Object.keys(rest)) setPressed(k, rest[k]); look.applyLook(); if (rest.view) goToView(rest.view, true);
+    },
+    still(w, h, view, zoom = 1, fx = true) {
+      if (X.timer) settleExplode();   // a still always shows settled shadows
+      const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
+      const pos = camera.position.clone();
+      renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      const [theta, phi] = VIEWS[view || look.state.view];
+      placeCamera(theta, phi, fitNow(camera.aspect) / zoom);
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      const A = canvasOf(w, h), a = A.getContext('2d', { willReadFrequently: true });
+      a.drawImage(canvas, 0, 0);
+      const src = a.getImageData(0, 0, w, h), p0 = src.data;
+
+      if (fx) {
+        // depth pass
+        const dist = camera.position.distanceTo(TARGET), zn = dist - 14, zf = dist + 16;
+        const depthMat = new THREE.ShaderMaterial({
+          uniforms: { zn: { value: zn }, zf: { value: zf } }, side: DS,
+          vertexShader: 'varying float vz; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'varying float vz; uniform float zn; uniform float zf; void main(){ float d = clamp((vz - zn) / (zf - zn), 0.0, 1.0); gl_FragColor = vec4(d, d, d, 1.0); }',
+        });
+        const rt = new THREE.WebGLRenderTarget(w, h);
+        scene.overrideMaterial = depthMat;
+        renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, camera);
+        const dbuf = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, dbuf);
+        renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; rt.dispose();
+
+        const blur = r => { const c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.filter = 'blur(' + r.toFixed(2) + 'px)'; x.drawImage(A, 0, 0); return x.getImageData(0, 0, w, h).data; };
+        const p1 = blur(w / 900), p2 = blur(w / 330);
+        const focus = (dist - 3.0 - zn) / (zf - zn);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4, d = dbuf[((h - 1 - y) * w + x) * 4] / 255;
+          const t = Math.max(0, Math.min(1, (Math.abs(d - focus) - 0.08) / 0.3));
+          if (t <= 0) continue;
+          const [qa, qb, k] = t < 0.5 ? [p0, p1, t * 2] : [p1, p2, (t - 0.5) * 2];
+          const aa = qa[i + 3] / 255, ab = qb[i + 3] / 255, ao = aa + (ab - aa) * k;
+          for (let c = 0; c < 3; c++) {
+            const pm = qa[i + c] * aa + (qb[i + c] * ab - qa[i + c] * aa) * k;
+            p0[i + c] = ao > 0.001 ? pm / ao : 0;
+          }
+          p0[i + 3] = ao * 255;
+        }
+      }
+
+      // transparent and flat versions, each with a little film grain
+      const grain = () => (Math.random() + Math.random() + Math.random() - 1.5) * (fx ? 4.2 : 0);
+      const T = canvasOf(w, h), tx = T.getContext('2d'), ti = tx.createImageData(w, h), td = ti.data;
+      const F = canvasOf(w, h), fxc = F.getContext('2d'), fi = fxc.createImageData(w, h), fd = fi.data;
+      const BG = look.bg ? look.bg() : [236, 234, 229];
+      for (let i = 0; i < p0.length; i += 4) {
+        const al = p0[i + 3] / 255, g1 = grain();
+        for (let c = 0; c < 3; c++) {
+          td[i + c] = al > 0.03 ? p0[i + c] + g1 : p0[i + c];
+          fd[i + c] = p0[i + c] * al + BG[c] * (1 - al) + g1;
+        }
+        td[i + 3] = p0[i + 3]; fd[i + 3] = 255;
+      }
+      tx.putImageData(ti, 0, 0); fxc.putImageData(fi, 0, 0);
+
+      renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
+      camera.aspect = aspect; camera.updateProjectionMatrix();
+      camera.position.copy(pos); camera.lookAt(TARGET); controls.update();
+      requestRender();
+      return { transparent: T.toDataURL('image/png'), flat: F.toDataURL('image/png') };
+    },
+    // exploded view: camNN.set({ explode: 0..1 }) moves parts at once; explodeTo animates
+    explodeTo,
+    explode: { add: explodeAdd, fromRegistry: explodeFromRegistry, get value() { return X.value; }, entries: X.entries, framing },
+  };
+  if (new URLSearchParams(location.search).get('explodeTest') === '1') explodeTestRail(root, look, api);
+  return api;
+}
+
+/* test only (?explodeTest=1): registers the model's explode registry and adds a slider to the rail */
+function explodeTestRail(root, look, api) {
+  api.explode.fromRegistry(look.explodeTest || {});
+  const rail = root.querySelector('.rail');
+  if (!rail) return;
+  const g = document.createElement('div');
+  g.className = 'group';
+  g.innerHTML = '<span class="label">Explode (test)</span><input type="range" min="0" max="1" step="0.01" value="0" style="accent-color: var(--ink); width: 160px">';
+  g.querySelector('input').addEventListener('input', e => api.set({ explode: Number(e.target.value) }));
+  rail.appendChild(g);
+}
+
+/* ================= Model 01: half-frame point-and-shoot ================= */
+function build01(K) {
+const { root, renderer, scene, buildStudio, blastN, smudgePlate, cam, parts, part, requestRender, setPressed, goToView } = K;
+
+/* ---------- materials ---------- */
+const M = {
+  // molded ABS: one colour through the whole body, with a fine mould texture
+  body: new THREE.MeshPhysicalMaterial({ color: 0xe9d68a, roughness: 0.5, metalness: 0, normalMap: blastN, normalScale: new THREE.Vector2(0.1, 0.1), roughnessMap: smudgePlate }),
+  bodyDS: new THREE.MeshPhysicalMaterial({ color: 0xe9d68a, roughness: 0.5, metalness: 0, side: DS }),
+  seam: new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 0.85, side: DS, polygonOffset: true, polygonOffsetFactor: -1 }),
+  btn: new THREE.MeshPhysicalMaterial({ color: 0x1b948d, roughness: 0.3, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.2, side: DS }),
+  blackGloss: new THREE.MeshPhysicalMaterial({ color: 0x0e0e0f, roughness: 0.26, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.18, side: DS }),
+  blackSoft: new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 0.7, metalness: 0, side: DS }),
+  wheel: new THREE.MeshStandardMaterial({ color: 0x19191a, roughness: 0.6, metalness: 0, side: DS }),
+  pit: new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 0.85, side: DS }),
+  glass: new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0, metalness: 0, transmission: 1, thickness: 0.3, ior: 1.5,
+    iridescence: 0.5, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140], envMapIntensity: 1.5,
+  }),
+  glassInner: new THREE.MeshPhysicalMaterial({
+    color: 0x1a1420, roughness: 0.02, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
+    iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [230, 330], envMapIntensity: 1.3,
+  }),
+  window: new THREE.MeshPhysicalMaterial({
+    color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
+    iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4,
+  }),
+  coverGlass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: 1, thickness: 0.1, ior: 1.5, iridescence: 0.5, iridescenceIOR: 1.38, iridescenceThicknessRange: [95, 140], envMapIntensity: 1.3 }),
+  reflector: new THREE.MeshPhysicalMaterial({ color: 0xe6e6e6, metalness: 1, roughness: 0.2, side: DS }),
+  tube: new THREE.MeshPhysicalMaterial({ color: 0x9fabb7, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9 }),
+  fresnel: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.07, transmission: 1, thickness: 0.3, ior: 1.5, envMapIntensity: 1.2 }),
+  led: new THREE.MeshPhysicalMaterial({ color: 0xff5a36, roughness: 0.2, emissive: 0xff3b12, emissiveIntensity: 0.8, clearcoat: 1 }),
+  screw: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, metalness: 1, roughness: 0.42, side: DS }),
+};
+
 const TONE = 'rgba(0,0,0,0.3)'; // tone-on-tone moulded lettering
 
 const W = 110, H = 62, D = 34, R = 11, EDGE = 3;
@@ -1344,54 +1785,6 @@ part('Finger ridge', mesh(plateZ(6, 34, 3, 1.9, 0.95), M.bodyDS), [-43, 27, ZF -
   cam.add(d2);
 }
 
-/* ---------- baked contact shadow on the floor ---------- */
-const floor = new THREE.Group();
-scene.add(floor);
-function bakeContactShadow() {
-  const SIZE = 30, RES = 512, HEIGHT = 3.2; // cm
-  const rtA = new THREE.WebGLRenderTarget(RES, RES);
-  const rtB = new THREE.WebGLRenderTarget(RES, RES);
-  const oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
-  oc.rotation.x = Math.PI / 2; oc.updateMatrixWorld();
-  const occ = new THREE.ShaderMaterial({
-    uniforms: { h: { value: HEIGHT } }, side: DS,
-    vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
-  });
-  const prevTarget = renderer.getRenderTarget();
-  floor.visible = false;
-  scene.overrideMaterial = occ;
-  renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, oc);
-  scene.overrideMaterial = null;
-  floor.visible = true;
-
-  const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const blur = new THREE.ShaderMaterial({
-    uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
-      void main(){ float a = 0.0; float wsum = 0.0;
-        for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 60.0); a += texture2D(t, vUv + dir * float(i)).a * w; wsum += w; }
-        gl_FragColor = vec4(0.0, 0.0, 0.0, a / wsum); }`,
-  });
-  quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blur));
-  const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(quadScene, quadCam); };
-  const px = 1 / RES;
-  const rtC = new THREE.WebGLRenderTarget(RES, RES);
-  pass(rtA, rtB, px * 0.55, 0); pass(rtB, rtC, 0, px * 0.55);            // tight
-  pass(rtA, rtB, px * 2.2, 0); pass(rtB, rtA, 0, px * 2.2);
-  pass(rtA, rtB, px * 0.9, 0); pass(rtB, rtA, 0, px * 0.9);              // wide
-  renderer.setRenderTarget(prevTarget);
-
-  const g = new THREE.PlaneGeometry(SIZE, SIZE); g.rotateX(Math.PI / 2);
-  const layer = (tex, opacity, y) => {
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.BackSide }));
-    m.position.y = y; m.renderOrder = -1; floor.add(m);
-  };
-  layer(rtA.texture, 0.5, 0.002);
-  layer(rtC.texture, 0.34, 0.003);
-}
-
 /* ---------- options ---------- */
 const state = { color: 'butter', button: 'accent', view: 'hero' };
 const COLORS = {
@@ -1423,376 +1816,17 @@ function applyLook() {
   }
   requestRender();
 }
-
-/* ---------- camera, controls, views ---------- */
-const controls = new OrbitControls(camera, canvas);
-controls.target.copy(TARGET);
-controls.enablePan = false;
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.rotateSpeed = 0.7;
-controls.maxPolarAngle = Math.PI - 0.01;
-controls.addEventListener('change', requestRender);
-controls.addEventListener('start', () => { anim = null; setPressed('view', null); });
-
-const VIEWS = {
-  hero: [-0.6, 1.27], front: [0, 1.53], top: [Math.PI, 0.02], back: [Math.PI, 1.46], side: [-Math.PI / 2, 1.5], bottom: [0, Math.PI - 0.02],
-};
-const fitDistance = aspect => Math.max(45, 63 / aspect);
-function placeCamera(theta, phi, dist) {
-  const s = new THREE.Spherical(dist, phi, theta);
-  camera.position.setFromSpherical(s).add(TARGET);
-  camera.lookAt(TARGET);
-}
-let anim = null;
-function goToView(name, instant) {
-  const [theta, phi] = VIEWS[name];
-  const dist = fitDistance(camera.aspect);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (instant || reduce) { anim = null; placeCamera(theta, phi, dist); controls.update(); requestRender(); return; }
-  const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
-  let dTheta = theta - cur.theta;
-  dTheta = ((dTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-  anim = { t0: performance.now(), dur: 800, from: cur, dTheta, phi, dist };
-  requestRender();
+return { M, state, applyLook, bg: () => bgRGB };
 }
 
-function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false);
-  const first = camera.userData.sized !== true;
-  camera.aspect = w / h; camera.updateProjectionMatrix();
-  controls.minDistance = fitDistance(camera.aspect) * 0.45;
-  controls.maxDistance = fitDistance(camera.aspect) * 1.7;
-  if (first) { camera.userData.sized = true; goToView(state.view, true); }
-  requestRender();
-}
-
-let pending = false;
-function requestRender() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
-function frame(now) {
-  pending = false;
-  if (anim) {
-    const k = Math.min(1, (now - anim.t0) / anim.dur);
-    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, anim.from.radius + (anim.dist - anim.from.radius) * e);
-    if (k >= 1) anim = null; else requestRender();
-  }
-  if (controls.update()) requestRender();
-  renderer.render(scene, camera);
-}
-
-/* ---------- UI ---------- */
-function setPressed(key, value) {
-  root.querySelectorAll(`.seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
-}
-root.querySelectorAll('.seg').forEach(seg => {
-  seg.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const key = seg.dataset.key, value = b.dataset.value;
-    state[key] = value; setPressed(key, value);
-    if (key === 'view') goToView(value); else applyLook();
-  });
-});
-
-/* ---------- start ---------- */
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
-bakeContactShadow();
-applyLook();
-new ResizeObserver(resize).observe(canvas);
-resize();
-root.querySelector('.loading').hidden = true;
-
-/* still renders, used to produce flat pictures */
-window.cam01 = {
-  parts, M, scene,
-  // plain frame from any orbit position, for checking the live look
-  frame(w, h, theta, phi, dist, tx, ty, tz) {
-    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect, pos = camera.position.clone();
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    const t = new THREE.Vector3(tx, ty, tz);
-    camera.position.setFromSpherical(new THREE.Spherical(dist, phi, theta)).add(t); camera.lookAt(t);
-    renderer.render(scene, camera);
-    const url = canvas.toDataURL('image/png');
-    renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); camera.aspect = aspect; camera.updateProjectionMatrix();
-    camera.position.copy(pos); camera.lookAt(TARGET); controls.update(); requestRender();
-    return url;
-  },
-  set(opts) { Object.assign(state, opts); for (const k of Object.keys(opts)) setPressed(k, opts[k]); applyLook(); if (opts.view) goToView(opts.view, true); },
-  still(w, h, view, zoom = 1, fx = true) {
-    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
-    const pos = camera.position.clone();
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const [theta, phi] = VIEWS[view || state.view];
-    placeCamera(theta, phi, fitDistance(camera.aspect) / zoom);
-    renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera);
-    const A = canvasOf(w, h), a = A.getContext('2d', { willReadFrequently: true });
-    a.drawImage(canvas, 0, 0);
-    const src = a.getImageData(0, 0, w, h), p0 = src.data;
-
-    if (fx) {
-      // depth pass
-      const dist = camera.position.distanceTo(TARGET), zn = dist - 14, zf = dist + 16;
-      const depthMat = new THREE.ShaderMaterial({
-        uniforms: { zn: { value: zn }, zf: { value: zf } }, side: DS,
-        vertexShader: 'varying float vz; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'varying float vz; uniform float zn; uniform float zf; void main(){ float d = clamp((vz - zn) / (zf - zn), 0.0, 1.0); gl_FragColor = vec4(d, d, d, 1.0); }',
-      });
-      const rt = new THREE.WebGLRenderTarget(w, h);
-      scene.overrideMaterial = depthMat;
-      renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, camera);
-      const dbuf = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, dbuf);
-      renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; rt.dispose();
-
-      const blur = r => { const c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.filter = 'blur(' + r.toFixed(2) + 'px)'; x.drawImage(A, 0, 0); return x.getImageData(0, 0, w, h).data; };
-      const p1 = blur(w / 900), p2 = blur(w / 330);
-      const focus = (dist - 3.0 - zn) / (zf - zn);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4, d = dbuf[((h - 1 - y) * w + x) * 4] / 255;
-        const t = Math.max(0, Math.min(1, (Math.abs(d - focus) - 0.08) / 0.3));
-        if (t <= 0) continue;
-        const [qa, qb, k] = t < 0.5 ? [p0, p1, t * 2] : [p1, p2, (t - 0.5) * 2];
-        const aa = qa[i + 3] / 255, ab = qb[i + 3] / 255, ao = aa + (ab - aa) * k;
-        for (let c = 0; c < 3; c++) {
-          const pm = qa[i + c] * aa + (qb[i + c] * ab - qa[i + c] * aa) * k;
-          p0[i + c] = ao > 0.001 ? pm / ao : 0;
-        }
-        p0[i + 3] = ao * 255;
-      }
-    }
-
-    // transparent and flat versions, each with a little film grain
-    const grain = () => (Math.random() + Math.random() + Math.random() - 1.5) * (fx ? 4.2 : 0);
-    const T = canvasOf(w, h), tx = T.getContext('2d'), ti = tx.createImageData(w, h), td = ti.data;
-    const F = canvasOf(w, h), fxc = F.getContext('2d'), fi = fxc.createImageData(w, h), fd = fi.data;
-    const BG = bgRGB;
-    for (let i = 0; i < p0.length; i += 4) {
-      const al = p0[i + 3] / 255, g1 = grain();
-      for (let c = 0; c < 3; c++) {
-        td[i + c] = al > 0.03 ? p0[i + c] + g1 : p0[i + c];
-        fd[i + c] = p0[i + c] * al + BG[c] * (1 - al) + g1;
-      }
-      td[i + 3] = p0[i + 3]; fd[i + 3] = 255;
-    }
-    tx.putImageData(ti, 0, 0); fxc.putImageData(fi, 0, 0);
-
-    renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
-    camera.aspect = aspect; camera.updateProjectionMatrix();
-    camera.position.copy(pos); camera.lookAt(TARGET); controls.update();
-    requestRender();
-    return { transparent: T.toDataURL('image/png'), flat: F.toDataURL('image/png') };
-  },
-};
-</script>
-<script type="text/plain" id="src-02">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-
-const FONT = '"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
-try {
-  await Promise.race([
-    document.fonts.load('500 24px "Hanken Grotesk"'),
-    new Promise(r => setTimeout(r, 1500)),
-  ]);
-} catch (e) { /* fall back to system sans */ }
-
-/* ---------- renderer ---------- */
-const root = document.getElementById('cam-02');
-const canvas = root.querySelector('.stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setClearColor(0x000000, 0);
-renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.1;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(18, 1, 1, 800);
-const TARGET = new THREE.Vector3(0, 3.0, 0.5);
-
-/* ---------- studio environment (softboxes in a gray room) ---------- */
-function buildStudio(floorValue = 0.95) {
-  const s = new THREE.Scene();
-  const grad = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 90);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#d0d0d0'); g.addColorStop(1, '#3c3c3c');
-    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const plane = (w, h, pos, v, soft) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(v), side: THREE.DoubleSide, map: soft ? grad : null }));
-    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
-  };
-  // the room: a pale sweep under and behind the camera, dark everywhere else
-  plane(64, 64, [0, -12, 0], floorValue);     // floor
-  plane(64, 64, [0, 0, -31], 0.72);     // back of the sweep
-  plane(64, 64, [0, 31, 0], 0.05);      // ceiling
-  plane(64, 64, [0, 0, 31], 0.42);      // behind the viewer
-  plane(64, 64, [-31, 0, 0], 0.07);     // left
-  plane(64, 64, [31, 0, 0], 0.2);       // right
-  // softboxes with soft edges
-  plane(28, 20, [-7, 22, -10], 2.5, true);   // overhead, set back and left
-  plane(12, 32, [-25, 9, 14], 6.2, true);    // key strip, camera left
-  plane(20, 24, [25, 7, 10], 1.7, true);     // fill, camera right
-  plane(40, 16, [0, 12, 29], 1.5, true);     // front fill above the viewer
-  plane(5, 26, [16, 10, -27], 5.5, true);    // rim strips behind
-  plane(5, 26, [-16, 10, -27], 3.8, true);
-  const pm = new THREE.PMREMGenerator(renderer);
-  const tex = pm.fromScene(s, 0).texture;
-  pm.dispose();
-  return tex;
-}
+/* ================= Model 02: zone-focus compact ================= */
+function build02(K) {
+const { scene, buildStudio, pebbleN, leatherShade, smudge, blastN, smudgePlate, cam, parts, part, requestRender } = K;
 scene.environment = buildStudio();
 // The steel controls sit on the top plate, so what they mirror from below is the plate, not the white sweep.
 const envOnPlate = buildStudio(0.4);
-scene.environmentIntensity = 0.74;
-
-/* key light cluster: several shadow lights fake one soft area light */
-const KEY_N = 6;
-for (let i = 0; i < KEY_N; i++) {
-  const a = (i / KEY_N) * Math.PI * 2;
-  const l = new THREE.SpotLight(0xfff9f2, 1300 / KEY_N, 0, 0.42, 1, 2);
-  l.position.set(-21 + Math.cos(a) * 3.0, 17 + Math.sin(a) * 1.6, 21 + Math.sin(a) * 3.0);
-  l.target.position.set(0, 3, 0);
-  l.castShadow = true;
-  l.shadow.mapSize.set(2048, 2048);
-  l.shadow.camera.near = 8; l.shadow.camera.far = 70;
-  l.shadow.bias = -0.0005;
-  l.shadow.normalBias = 0.05;
-  scene.add(l, l.target);
-}
-
-/* ---------- textures ---------- */
-function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-
-function pebbleHeight(size, count, rMin, rMax, seed) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const c = canvasOf(size, size), x = c.getContext('2d');
-  x.fillStyle = '#808080'; x.fillRect(0, 0, size, size);
-  for (let i = 0; i < count; i++) {
-    const px = rnd() * size, py = rnd() * size, r = rMin + rnd() * (rMax - rMin);
-    const up = rnd() > 0.35;
-    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
-      const cx = px + ox, cy = py + oy;
-      if (cx < -r || cx > size + r || cy < -r || cy > size + r) continue;
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
-      g.addColorStop(0, up ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)');
-      g.addColorStop(1, up ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
-    }
-  }
-  return c;
-}
-function normalFromHeight(src, strength) {
-  const w = src.width, h = src.height;
-  const d = src.getContext('2d').getImageData(0, 0, w, h).data;
-  const out = canvasOf(w, h), o = out.getContext('2d'), img = o.createImageData(w, h);
-  const H = (x, y) => d[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = (H(x + 1, y) - H(x - 1, y)) * strength;
-    const dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-    const inv = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
-    img.data[i] = (-dx * inv * 0.5 + 0.5) * 255;
-    img.data[i + 1] = (dy * inv * 0.5 + 0.5) * 255;
-    img.data[i + 2] = (inv * 0.5 + 0.5) * 255;
-    img.data[i + 3] = 255;
-  }
-  o.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(out);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = MAX_ANISO;
-  return t;
-}
-/* leatherette: irregular raised cells separated by fine grooves, tileable */
-function leatherHeight(size, n, seed) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const cell = size / n, pts = [], lift = [];
-  for (let gy = 0; gy < n; gy++) for (let gx = 0; gx < n; gx++) { pts.push([(gx + 0.15 + rnd() * 0.7) * cell, (gy + 0.15 + rnd() * 0.7) * cell]); lift.push(rnd()); }
-  const c = canvasOf(size, size), x = c.getContext('2d'), img = x.createImageData(size, size);
-  for (let y = 0; y < size; y++) for (let px = 0; px < size; px++) {
-    const cx = Math.floor(px / cell), cy = Math.floor(y / cell);
-    let d1 = 1e9, d2 = 1e9, id = 0;
-    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-      const gx = cx + ox, gy = cy + oy, wx = (gx + n) % n, wy = (gy + n) % n, p = pts[wy * n + wx];
-      const dx = p[0] + (gx - wx) * cell - px, dy = p[1] + (gy - wy) * cell - y, d = Math.hypot(dx, dy);
-      if (d < d1) { d2 = d1; d1 = d; id = wy * n + wx; } else if (d < d2) d2 = d;
-    }
-    let e = Math.min(1, (d2 - d1) / (cell * 0.42)); e = e * e * (3 - 2 * e);
-    const dome = 1 - Math.min(1, d1 / cell) * 0.35;
-    const v = Math.max(0, Math.min(1, e * dome * (0.78 + lift[id] * 0.22) + (rnd() - 0.5) * 0.05));
-    const i = (y * size + px) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v * 255; img.data[i + 3] = 255;
-  }
-  x.putImageData(img, 0, 0);
-  return c;
-}
-function noiseHeight(size, seed) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const raw = new Float32Array(size * size).map(() => rnd());
-  const c = canvasOf(size, size), x = c.getContext('2d'), img = x.createImageData(size, size);
-  for (let y = 0; y < size; y++) for (let px = 0; px < size; px++) {
-    let a = 0;
-    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) a += raw[((y + oy + size) % size) * size + ((px + ox + size) % size)];
-    const i = (y * size + px) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = (a / 9) * 255; img.data[i + 3] = 255;
-  }
-  x.putImageData(img, 0, 0);
-  return c;
-}
-function shadeFromHeight(src, floor) {
-  const w = src.width, d = src.getContext('2d').getImageData(0, 0, w, w), o = canvasOf(w, w), ox = o.getContext('2d');
-  for (let i = 0; i < d.data.length; i += 4) { const v = (floor + (1 - floor) * (d.data[i] / 255)) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; }
-  ox.putImageData(d, 0, 0);
-  const t = new THREE.CanvasTexture(o);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO;
-  return t;
-}
-const leatherH = leatherHeight(512, 38, 11);
-const pebbleN = normalFromHeight(leatherH, 2.6);
-pebbleN.repeat.set(1 / 26, 1 / 26); // one tile per 26 mm, cells about 0.7 mm
-const leatherShade = shadeFromHeight(leatherH, 0.8);
-leatherShade.repeat.set(1 / 26, 1 / 26);
-function smudgeMap(size, seed) {
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const c = canvasOf(size, size), x = c.getContext('2d');
-  x.fillStyle = 'rgb(228,228,228)'; x.fillRect(0, 0, size, size);
-  for (let i = 0; i < 70; i++) {
-    const px = rnd() * size, py = rnd() * size, r = 14 + rnd() * 46, up = rnd() > 0.5;
-    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
-      const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r);
-      g.addColorStop(0, up ? 'rgba(255,255,255,0.22)' : 'rgba(150,150,150,0.24)'); g.addColorStop(1, 'rgba(200,200,200,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(px + ox, py + oy, r, 0, Math.PI * 2); x.fill();
-    }
-  }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-const smudge = smudgeMap(256, 23);
-const blastN = normalFromHeight(noiseHeight(256, 5), 4.5);
-blastN.repeat.set(1 / 6, 1 / 6); // fine bead-blast grain
-const smudgePlate = smudgeMap(256, 41);
-smudgePlate.repeat.set(1 / 48, 1 / 48);
-
-function labelTexture(c) {
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = MAX_ANISO;
-  return t;
-}
-const INK_LIGHT = '#d6d3cc';
 
 /* ---------- materials ---------- */
-const DS = THREE.DoubleSide;
 const M = {
   plate: new THREE.MeshPhysicalMaterial({ color: 0xe4e2dd, roughness: 0.52, roughnessMap: smudgePlate, metalness: 0.8, normalMap: blastN, normalScale: new THREE.Vector2(0.2, 0.2) }),
   band: new THREE.MeshPhysicalMaterial({ color: 0xd3d0ca, roughness: 0.78, metalness: 0, map: leatherShade, normalMap: pebbleN, normalScale: new THREE.Vector2(0.7, 0.7), sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }),
@@ -1825,155 +1859,7 @@ const M = {
   }),
   blade: new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.5, metalness: 0.7, side: DS }),
 };
-const TEAL = 0x1b948d;
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'steelKnurl', 'steelDark', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
-
-/* ---------- geometry helpers (all dimensions in millimetres) ---------- */
-const crease = (g, deg = 32) => toCreasedNormals(g, THREE.MathUtils.degToRad(deg));
-
-function rrShape(w, d, r) {
-  const s = new THREE.Shape(), hw = w / 2, hd = d / 2;
-  s.moveTo(-hw + r, -hd);
-  s.lineTo(hw - r, -hd); s.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0, false);
-  s.lineTo(hw, hd - r); s.absarc(hw - r, hd - r, r, 0, Math.PI / 2, false);
-  s.lineTo(-hw + r, hd); s.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI, false);
-  s.lineTo(-hw, -hd + r); s.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5, false);
-  return cleanShape(s, 12);
-}
-function cleanShape(shape, div) {
-  const out = [];
-  for (const p of shape.getPoints(div)) if (!out.length || out[out.length - 1].distanceTo(p) > 1e-4) out.push(p);
-  if (out[0].distanceTo(out[out.length - 1]) < 1e-4) out.pop();
-  return new THREE.Shape(out);
-}
-/* upright slab: rounded-rect footprint (w x d), height h along Y, soft top and bottom edges */
-function slab(w, d, r, h, bev, seg = 12) {
-  const g = new THREE.ExtrudeGeometry(rrShape(w, d, r), {
-    depth: h - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
-    bevelOffset: -bev, bevelSegments: 5, curveSegments: seg,
-  });
-  g.rotateX(-Math.PI / 2); g.translate(0, bev, 0);
-  return crease(g);
-}
-/* flat plate facing +Z: rounded rect (w x h), thickness t */
-function plateZ(w, h, r, t, bev) {
-  const g = new THREE.ExtrudeGeometry(rrShape(w, h, r), {
-    depth: t - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
-    bevelOffset: -bev, bevelSegments: 3, curveSegments: 10,
-  });
-  g.translate(0, 0, bev);
-  return crease(g);
-}
-/* frame facing +Z with a real opening: outer and inner rounded rects, thickness t */
-function frameZ(wo, ho, ro, wi, hi, ri, t, bev) {
-  const s = rrShape(wo, ho, ro);
-  s.holes.push(new THREE.Path(rrShape(wi, hi, ri).getPoints()));
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: t - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
-    bevelOffset: -bev, bevelSegments: 3, curveSegments: 1,
-  });
-  g.translate(0, 0, bev);
-  return crease(g);
-}
-/* panel of half-round ribs running vertically, facing +Z */
-function ribbed(w, h, pitch, amp) {
-  const n = Math.round(w / pitch), g = new THREE.PlaneGeometry(w, h, n * 10, 1), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = (((p.getX(i) + w / 2) / pitch) % 1) * 2 - 1;
-    p.setZ(i, amp * Math.sqrt(Math.max(0, 1 - t * t)));
-  }
-  g.computeVertexNormals();
-  return g;
-}
-/* turned part around the lens axis (+Z). pts = [radius, z] going counter-clockwise */
-function latheZ(pts, seg = 96) {
-  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), seg);
-  g.rotateX(Math.PI / 2);
-  return crease(g, 35);
-}
-/* turned part around the vertical axis (+Y). pts = [radius, y] */
-function latheY(pts, seg = 72) {
-  const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), seg);
-  return crease(g, 35);
-}
-/* knurled ring extruded along +Z */
-function knurlZ(R, depth, teeth, amp, bev = 0.25, hole = 0) {
-  const s = new THREE.Shape(), N = teeth * 8;
-  for (let i = 0; i <= N; i++) {
-    const t = (i / N) * Math.PI * 2;
-    const k = 0.5 + 0.5 * Math.cos(teeth * t);
-    const r = R - amp * (1 - Math.pow(k, 0.7));
-    i === 0 ? s.moveTo(r * Math.cos(t), r * Math.sin(t)) : s.lineTo(r * Math.cos(t), r * Math.sin(t));
-  }
-  if (hole) { const h = new THREE.Path(); h.absarc(0, 0, hole, 0, Math.PI * 2, true); s.holes.push(h); }
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: depth - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev,
-    bevelOffset: -bev, bevelSegments: 2, curveSegments: hole ? 48 : 1,
-  });
-  g.translate(0, 0, bev);
-  return crease(g, 50);
-}
-function sphereCap(aperture, sag) {
-  const Rs = (aperture * aperture + sag * sag) / (2 * sag);
-  const g = new THREE.SphereGeometry(Rs, 64, 20, 0, Math.PI * 2, 0, Math.asin(aperture / Rs));
-  g.rotateX(Math.PI / 2); g.translate(0, 0, -Rs + sag); // rim at z = 0, pole at z = sag
-  return g;
-}
-
-/* ---------- label helpers ---------- */
-function ringLabel(radius, z0, length, items, opts = {}) {
-  const pxmm = 18, W = 4096, Hh = Math.round(length * pxmm * 2);
-  const circ = 2 * Math.PI * radius;
-  const c = canvasOf(W, Hh), x = c.getContext('2d');
-  const sx = W / (circ * pxmm * 2); // horizontal squeeze so glyphs keep their proportions
-  x.fillStyle = opts.color || INK_LIGHT; x.textAlign = 'center'; x.textBaseline = 'middle';
-  for (const it of items) {
-    const px = (0.5 + it.deg / 360) * W;
-    x.save(); x.translate(px, Hh / 2); x.scale(sx, 1);
-    if (it.tick) { x.fillRect(-it.tick * pxmm, -Hh * 0.36, it.tick * pxmm * 2, Hh * 0.72); }
-    else { x.font = `500 ${Math.round((it.size || 1.7) * pxmm * 2)}px ${FONT}`; x.fillText(it.text, 0, 2); }
-    x.restore();
-  }
-  const g = new THREE.CylinderGeometry(radius + 0.03, radius + 0.03, length, 128, 1, true);
-  g.rotateX(Math.PI / 2); g.translate(0, 0, z0 + length / 2);
-  const m = new THREE.MeshStandardMaterial({ map: labelTexture(c), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  return new THREE.Mesh(g, m);
-}
-function arcText(x, text, cx, cy, radius, centerDeg, pxSize, tracking, inside) {
-  x.font = `500 ${pxSize}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const widths = [...text].map(ch => x.measureText(ch).width + tracking);
-  const total = widths.reduce((a, b) => a + b, 0);
-  let a = -total / 2 / radius;
-  [...text].forEach((ch, i) => {
-    const mid = a + widths[i] / 2 / radius;
-    const ang = (centerDeg * Math.PI) / 180 + (inside ? -mid : mid);
-    x.save();
-    x.translate(cx + radius * Math.sin(ang), cy - radius * Math.cos(ang));
-    x.rotate(ang + (inside ? Math.PI : 0));
-    x.fillText(ch, 0, 0);
-    x.restore();
-    a += widths[i] / radius;
-  });
-}
-function decal(c, w, h) {
-  const m = new THREE.MeshStandardMaterial({ map: labelTexture(c), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
-}
-
-/* ---------- the camera, part by part ---------- */
-const cam = new THREE.Group();
-cam.scale.setScalar(0.1); // model in mm, world in cm
-scene.add(cam);
-const parts = []; // registry kept for the exploded view: name, object, explode direction, spec line
-function part(name, object, pos, info = {}) {
-  object.position.set(pos[0], pos[1], pos[2]);
-  object.traverse(o => { if (o.isMesh) { o.castShadow = info.cast !== false; o.receiveShadow = true; } });
-  object.name = name;
-  (info.parent || cam).add(object);
-  parts.push({ name, object, explode: info.explode || [0, 0, 0], spec: info.spec || '' });
-  return object;
-}
-const mesh = (g, m) => new THREE.Mesh(g, m);
 
 const W = 117, D = 33, R = 9.5;
 const Y_BOTTOM = 5, Y_MID0 = 5.4, MID_H = 46, Y_TOP0 = 51.8, TOP_H = 16;
@@ -2432,54 +2318,6 @@ for (const sx of [-1, 1]) {
   }
 }
 
-/* ---------- baked contact shadow on the floor ---------- */
-const floor = new THREE.Group();
-scene.add(floor);
-function bakeContactShadow() {
-  const SIZE = 30, RES = 512, HEIGHT = 3.2; // cm
-  const rtA = new THREE.WebGLRenderTarget(RES, RES);
-  const rtB = new THREE.WebGLRenderTarget(RES, RES);
-  const oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
-  oc.rotation.x = Math.PI / 2; oc.updateMatrixWorld();
-  const occ = new THREE.ShaderMaterial({
-    uniforms: { h: { value: HEIGHT } }, side: DS,
-    vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
-  });
-  const prevTarget = renderer.getRenderTarget();
-  floor.visible = false;
-  scene.overrideMaterial = occ;
-  renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, oc);
-  scene.overrideMaterial = null;
-  floor.visible = true;
-
-  const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const blur = new THREE.ShaderMaterial({
-    uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
-      void main(){ float a = 0.0; float wsum = 0.0;
-        for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 60.0); a += texture2D(t, vUv + dir * float(i)).a * w; wsum += w; }
-        gl_FragColor = vec4(0.0, 0.0, 0.0, a / wsum); }`,
-  });
-  quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blur));
-  const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(quadScene, quadCam); };
-  const px = 1 / RES;
-  const rtC = new THREE.WebGLRenderTarget(RES, RES);
-  pass(rtA, rtB, px * 0.55, 0); pass(rtB, rtC, 0, px * 0.55);            // tight
-  pass(rtA, rtB, px * 2.2, 0); pass(rtB, rtA, 0, px * 2.2);
-  pass(rtA, rtB, px * 0.9, 0); pass(rtB, rtA, 0, px * 0.9);              // wide
-  renderer.setRenderTarget(prevTarget);
-
-  const g = new THREE.PlaneGeometry(SIZE, SIZE); g.rotateX(Math.PI / 2);
-  const layer = (tex, opacity, y) => {
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.BackSide }));
-    m.position.y = y; m.renderOrder = -1; floor.add(m);
-  };
-  layer(rtA.texture, 0.5, 0.002);
-  layer(rtC.texture, 0.34, 0.003);
-}
-
 /* ---------- options ---------- */
 const state = { body: 'light', accent: 'shutter', view: 'hero', logo: 'frame' };
 const BODIES = {
@@ -2497,193 +2335,37 @@ function applyLook() {
   M.mark.color.setHex(b.plate);
   requestRender();
 }
+// test only (?explodeTest=1): two axes, lens +z, back -z, top +y, bottom -y. The lugs ride with the top plate, the latch stays on the shell.
+const explodeTest = { 'Strap lug, left': { ride: 'Top plate' }, 'Strap lug, right': { ride: 'Top plate' }, 'Door latch': { dir: [0, 0, 0] } };
+for (const p of parts) if (p.object.parent === lens) explodeTest[p.name] = { gap: 6 };   // the lens comes apart in tighter steps than the body
+return { M, state, applyLook, explodeTest };
+}
 
-/* ---------- camera, controls, views ---------- */
-const controls = new OrbitControls(camera, canvas);
-controls.target.copy(TARGET);
-controls.enablePan = false;
-controls.enableDamping = true;
-controls.dampingFactor = 0.08;
-controls.rotateSpeed = 0.7;
-controls.maxPolarAngle = Math.PI - 0.01;
-controls.addEventListener('change', requestRender);
-controls.addEventListener('start', () => { anim = null; setPressed('view', null); });
-
-const VIEWS = {
-  hero: [-0.6, 1.27], front: [0, 1.53], top: [Math.PI, 0.02], back: [Math.PI, 1.46], side: [-Math.PI / 2, 1.5], bottom: [0, Math.PI - 0.02],
+/* ===================================================================================================
+   LOADER: boots only the model the page asks for. #01 (default) or #02; #03 and #04 come later.
+   =================================================================================================== */
+const MODELS = {
+  '01': { target: [0, 2.75, 0.2], fit: [45, 63], overhead: [[30, 24, [-5, 22, -6], 4.2], [46, 18, [0, 10, -29], 1.5]], build: build01 },
+  '02': { target: [0, 3.0, 0.5], fit: [47, 66], overhead: [[28, 20, [-7, 22, -10], 2.5]], build: build02 },
 };
-const fitDistance = aspect => Math.max(47, 66 / aspect);
-function placeCamera(theta, phi, dist) {
-  const s = new THREE.Spherical(dist, phi, theta);
-  camera.position.setFromSpherical(s).add(TARGET);
-  camera.lookAt(TARGET);
+const booting = {};
+function boot(id) {
+  if (!booting[id]) booting[id] = fontsReady.then(() => { window['cam' + id] = createStage(document.getElementById('cam-' + id), MODELS[id]); });
+  return booting[id];
 }
-let anim = null;
-function goToView(name, instant) {
-  const [theta, phi] = VIEWS[name];
-  const dist = fitDistance(camera.aspect);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (instant || reduce) { anim = null; placeCamera(theta, phi, dist); controls.update(); requestRender(); return; }
-  const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
-  let dTheta = theta - cur.theta;
-  dTheta = ((dTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-  anim = { t0: performance.now(), dur: 800, from: cur, dTheta, phi, dist };
-  requestRender();
+const modelButtons = document.querySelectorAll('.models button');
+function show(id) {
+  for (const m of Object.keys(MODELS)) { const s = document.getElementById('cam-' + m); if (s) s.hidden = m !== id; }
+  modelButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
+  return boot(id);
 }
-
-function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false);
-  const first = camera.userData.sized !== true;
-  camera.aspect = w / h; camera.updateProjectionMatrix();
-  controls.minDistance = fitDistance(camera.aspect) * 0.45;
-  controls.maxDistance = fitDistance(camera.aspect) * 1.7;
-  if (first) { camera.userData.sized = true; goToView(state.view, true); }
-  requestRender();
-}
-
-let pending = false;
-function requestRender() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
-function frame(now) {
-  pending = false;
-  if (anim) {
-    const k = Math.min(1, (now - anim.t0) / anim.dur);
-    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, anim.from.radius + (anim.dist - anim.from.radius) * e);
-    if (k >= 1) anim = null; else requestRender();
-  }
-  if (controls.update()) requestRender();
-  renderer.render(scene, camera);
-}
-
-/* ---------- UI ---------- */
-function setPressed(key, value) {
-  root.querySelectorAll(`.seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
-}
-root.querySelectorAll('.seg').forEach(seg => {
-  seg.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const key = seg.dataset.key, value = b.dataset.value;
-    state[key] = value; setPressed(key, value);
-    if (key === 'view') goToView(value); else applyLook();
-  });
-});
-
-/* ---------- start ---------- */
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
-bakeContactShadow();
-applyLook();
-new ResizeObserver(resize).observe(canvas);
-resize();
-root.querySelector('.loading').hidden = true;
-
-/* still renders, used to produce flat pictures */
-window.cam02 = {
-  parts, M, scene,
-  // plain frame from any orbit position, for checking the live look
-  frame(w, h, theta, phi, dist, tx, ty, tz) {
-    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect, pos = camera.position.clone();
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    const t = new THREE.Vector3(tx, ty, tz);
-    camera.position.setFromSpherical(new THREE.Spherical(dist, phi, theta)).add(t); camera.lookAt(t);
-    renderer.render(scene, camera);
-    const url = canvas.toDataURL('image/png');
-    renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); camera.aspect = aspect; camera.updateProjectionMatrix();
-    camera.position.copy(pos); camera.lookAt(TARGET); controls.update(); requestRender();
-    return url;
-  },
-  set(opts) { Object.assign(state, opts); for (const k of Object.keys(opts)) setPressed(k, opts[k]); applyLook(); if (opts.view) goToView(opts.view, true); },
-  still(w, h, view, zoom = 1, fx = true) {
-    const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
-    const pos = camera.position.clone();
-    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const [theta, phi] = VIEWS[view || state.view];
-    placeCamera(theta, phi, fitDistance(camera.aspect) / zoom);
-    renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera);
-    const A = canvasOf(w, h), a = A.getContext('2d', { willReadFrequently: true });
-    a.drawImage(canvas, 0, 0);
-    const src = a.getImageData(0, 0, w, h), p0 = src.data;
-
-    if (fx) {
-      // depth pass
-      const dist = camera.position.distanceTo(TARGET), zn = dist - 14, zf = dist + 16;
-      const depthMat = new THREE.ShaderMaterial({
-        uniforms: { zn: { value: zn }, zf: { value: zf } }, side: DS,
-        vertexShader: 'varying float vz; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vz = -mv.z; gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'varying float vz; uniform float zn; uniform float zf; void main(){ float d = clamp((vz - zn) / (zf - zn), 0.0, 1.0); gl_FragColor = vec4(d, d, d, 1.0); }',
-      });
-      const rt = new THREE.WebGLRenderTarget(w, h);
-      scene.overrideMaterial = depthMat;
-      renderer.setRenderTarget(rt); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, camera);
-      const dbuf = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, dbuf);
-      renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 0); scene.overrideMaterial = null; rt.dispose();
-
-      const blur = r => { const c = canvasOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.filter = 'blur(' + r.toFixed(2) + 'px)'; x.drawImage(A, 0, 0); return x.getImageData(0, 0, w, h).data; };
-      const p1 = blur(w / 900), p2 = blur(w / 330);
-      const focus = (dist - 3.0 - zn) / (zf - zn);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4, d = dbuf[((h - 1 - y) * w + x) * 4] / 255;
-        const t = Math.max(0, Math.min(1, (Math.abs(d - focus) - 0.08) / 0.3));
-        if (t <= 0) continue;
-        const [qa, qb, k] = t < 0.5 ? [p0, p1, t * 2] : [p1, p2, (t - 0.5) * 2];
-        const aa = qa[i + 3] / 255, ab = qb[i + 3] / 255, ao = aa + (ab - aa) * k;
-        for (let c = 0; c < 3; c++) {
-          const pm = qa[i + c] * aa + (qb[i + c] * ab - qa[i + c] * aa) * k;
-          p0[i + c] = ao > 0.001 ? pm / ao : 0;
-        }
-        p0[i + 3] = ao * 255;
-      }
-    }
-
-    // transparent and flat versions, each with a little film grain
-    const grain = () => (Math.random() + Math.random() + Math.random() - 1.5) * (fx ? 4.2 : 0);
-    const T = canvasOf(w, h), tx = T.getContext('2d'), ti = tx.createImageData(w, h), td = ti.data;
-    const F = canvasOf(w, h), fxc = F.getContext('2d'), fi = fxc.createImageData(w, h), fd = fi.data;
-    const BG = [236, 234, 229];
-    for (let i = 0; i < p0.length; i += 4) {
-      const al = p0[i + 3] / 255, g1 = grain();
-      for (let c = 0; c < 3; c++) {
-        td[i + c] = al > 0.03 ? p0[i + c] + g1 : p0[i + c];
-        fd[i + c] = p0[i + c] * al + BG[c] * (1 - al) + g1;
-      }
-      td[i + 3] = p0[i + 3]; fd[i + 3] = 255;
-    }
-    tx.putImageData(ti, 0, 0); fxc.putImageData(fi, 0, 0);
-
-    renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false);
-    camera.aspect = aspect; camera.updateProjectionMatrix();
-    camera.position.copy(pos); camera.lookAt(TARGET); controls.update();
-    requestRender();
-    return { transparent: T.toDataURL('image/png'), flat: F.toDataURL('image/png') };
-  },
-};
-</script>
-<script>
-(function () {
-  const loaded = { '01': true, '02': false };
-  const buttons = document.querySelectorAll('.models button');
-  function show(model) {
-    if (!loaded[model]) {
-      const s = document.createElement('script');
-      s.type = 'module';
-      s.textContent = document.getElementById('src-' + model).textContent;
-      document.body.appendChild(s);
-      loaded[model] = true;
-    }
-    for (const m of ['01', '02']) document.getElementById('cam-' + m).hidden = m !== model;
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === model)));
-  }
-  buttons.forEach(b => b.addEventListener('click', () => {
-    show(b.dataset.model);
-    try { history.replaceState(null, '', '#' + b.dataset.model); } catch (e) {}
-  }));
-  const start = (location.hash || '').replace('#', '');
-  if (start === '02') show('02');
-})();
+modelButtons.forEach(b => b.addEventListener('click', () => {
+  if (!MODELS[b.dataset.model]) return;
+  show(b.dataset.model);
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + b.dataset.model); } catch (e) {}
+}));
+const asked = (location.hash || '').replace('#', '');
+await show(MODELS[asked] ? asked : '01');
 </script>
 </body>
 </html>
