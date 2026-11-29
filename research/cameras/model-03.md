@@ -17,7 +17,7 @@ The control it adds over Model 02 is the **shutter speed ring**. Model 02 has an
 
 Approved by Caitlin, Nov 25, 2026: $299; 40 mm f/1.7; coupled rangefinder; fully manual exposure with a battery meter in the finder; leaf shutter B and 1/8–1/500; Paper or Stone body with Ink covering.
 
-Decided Nov 29, 2026 (Caitlin delegated the open questions to the recommendation and accepted the hardware fixes): slowest speed stays 1/8 plus B; film speed stays ISO 25–1600; 49 mm filter shared with Model 04; no Quick Load; meter cell in the lens bezel; meter wake switch on the advance lever stand-off; finder at x +33.5 and rangefinder window at x −6.5, both y 65, base 40 mm; shutter described as Latent-made; $299 labelled concept pricing; Paper and Stone painted or powder coated, engraved after coating and Ink-filled. Values stay **assumed** where no source backs them.
+Decided Nov 29, 2026 (Caitlin delegated the open questions to the recommendation and accepted the hardware fixes): slowest speed stays 1/8 plus B; film speed ISO 25–800 (changed from 1600 the same day, see the film speed row); 49 mm filter shared with Model 04; no Quick Load; meter cell in the lens bezel; meter wake switch on the advance lever stand-off; finder at x +33.5 and rangefinder window at x −6.5, both y 65, base 40 mm; shutter described as Latent-made; $299 labelled concept pricing; Paper and Stone painted or powder coated, engraved after coating and Ink-filled. Values stay **assumed** where no source backs them.
 
 ## Spec table
 
@@ -43,7 +43,7 @@ Decided Nov 29, 2026 (Caitlin delegated the open questions to the recommendation
 | Meter switch | Meter wakes when the advance lever is pulled to its 30° stand-off; auto-off after about 30 s | assumed; decided Nov 29 | Hardware calc: the op-amp alone drains an SR44 in about 260 days if always on; with the switch, about 2,100 h of meter-on time (`research/hardware/model-03.md`). 30 s timing assumed. |
 | Meter range | EV 4–17 at ISO 100 | assumed; calc | The camera can only make EV log₂(1.7² × 8) = 4.5 to log₂(16² × 500) = 17.0 (calc), so the meter needs nothing outside that. Canonet: EV 3.5–17 (verified). |
 | Meter display | Needle on the right edge of the finder, against an engraved f-number scale | assumed | The 35 RC shows f-stops (verified). A Canonet-like needle is typical. |
-| Film speed | ISO 25–1600, set on a window in the lens barrel | range assumed, decided Nov 29; references 25–800 (Canonet, 35 RC, 35 SP verified) | Canon Camera Museum; 35 RC manual. Kept because it pairs with the 1/8 floor so the camera is usable at night. Calc note: ISO 1600 in sun needs EV 19 in ISO 100 terms, but the camera tops out at EV 17 (f/16 at 1/500), about 2 stops over; negative film's overexposure latitude covers that (typical). |
+| Film speed | ISO 25–800, set on a window in the lens barrel | range matches the references, 25–800 (Canonet, 35 RC, 35 SP verified); decided Nov 29 | Canon Camera Museum; 35 RC manual. Capped at 800 (Caitlin accepted the exploded-view plan's recommendation, Nov 29, replacing 1600). Calc: ISO 1600 in sun needs EV 19 in ISO 100 terms but the camera tops out at EV 17 (f/16 at 1/500), about 2 stops short; at 800 the gap is about 1 stop. |
 | Battery | One SR44 silver-oxide (1.55 V) in a coin-slot cap on the bottom, meter only, with a battery-check lamp | assumed | The Canonet used a 1.3 V PX625 mercury cell, now discontinued (Wikipedia). Designing for SR44 avoids that problem. The check lamp is verified on the Canonet. |
 | Advance | Top lever, single stroke 130°, 30° stand-off | assumed, inside the verified range (Canonet 127°; 35 SP 120° with 30° lead; 35 RC 150°) | model-02.md section 7 |
 | Counter | Counts up, self-resetting when the back opens, window by the lever hub | verified (Canonet, 35 SP) | Canon Camera Museum; 35 SP sales manual |
@@ -122,7 +122,7 @@ You set ISO once on the lens. Pulling the lever to its stand-off wakes the needl
 **Closed Nov 29** (Caitlin delegated these to the recommendation; hardware fixes accepted)
 - Step-up story: rangefinder focus plus manual exposure together are 03's step up. Closed.
 - Slowest speed: 1/8 plus B. Closed.
-- Film speed: ISO 25–1600. Closed (calc note kept in the spec table).
+- Film speed: ISO 25–800. Closed Nov 29 (first set at 1600, then capped at 800; calc note in the spec table).
 - Filter: 49 mm, shared with Model 04. Closed.
 - Quick Load: left out, a deliberate deviation from the Canonet. Closed; needs a Project Record entry.
 - Body width and base: pass at 124 mm with the finder at x +33.5 and the rangefinder window at x −6.5 (hardware estimate). Closed.
