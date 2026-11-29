@@ -445,6 +445,8 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
 | Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
 | Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
+| Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 19) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
+| Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 19.2) |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -652,3 +654,34 @@ Library split (Nov 25, Caitlin's decision): the component library is now two pag
 Phone companions for the remaining desktop screens (Nov 25, Caitlin's request): every desktop screen on Hi-Fi Wireframes now has a 390 version on **Mobile Hi-Fi Wireframes**. Two 390 checkout frames that had been left on the desktop page moved to the mobile page first. New frames: Checkout (390) · 2 Checkout opens (333:395), Checkout (390) · 4 Confirmation (333:456), Gear (390) · 1 Strap page (333:531), Gear (390) · 2 Gear listing (333:598). The checkout frames are assembled from library components (mobile header stand-in, Pay button, Drawer row, Field, Checkbox row, Summary row, Order summary); the Gear frames reuse the desktop frames' layers under the mobile Header and Footer. Layout choices made by Claude, open for review: on the confirmation the order summary stacks under the message and stays open; on the strap page the photo comes first and Add to cart is full width; on the Gear listing there are two cards per row and the price drops under the name so names are not cut off. No new components were made. The mobile storyboard shows all six checkout and Gear phone screens.
 
 AI use: Claude made every site change in `site/`, measured the scroll behaviour with scripted phone tests, built the Figma components and re-imported the frames. Copy alternatives it offered ("press. it's yours.", "wind on. take your time.") were not taken.
+
+---
+
+## 19. Models 03 and 04 defined (Nov 25)
+
+1. **Request:** "ask the camera expert what the best range is." Then, on the audience: "gen z is targeted for 01. The rest are for analog and film loves that have taste and aesthetic values for how the camera they buy looks and functions."
+   **Choice:** Model 03 is a fixed-lens 35 mm rangefinder at $299 (40 mm f/1.7, coupled rangefinder, manual exposure with a needle meter, leaf shutter). Model 04 is the $499 flagship, a fully manual mechanical 35 mm SLR (50 mm f/1.8 on an interchangeable bayonet, cloth focal-plane shutter, match-needle meter). Each model up the line adds one control. Rejected: an autofocus compact as 03 (about $349), because these buyers pay for control and its exploded view would be mostly a circuit board; swapping the two (SLR as 03), because a $299 SLR is even less plausible and the flagship should have the strongest exploded view; medium format for 04, because it adds a second film type.
+   **Caveat, logged on purpose:** no new 35 mm SLR is in production, so a new $499 SLR is a fiction for the brand. All 03 and 04 specs and prices are design assumptions unless marked Verified in the files.
+   **Outcome:** `research/cameras/model-03.md` and `research/cameras/model-04.md` (specs, reference cameras, control layout, exploded-view parts lists, open questions). Hardware check in `research/hardware/model-03.md` and `model-04.md`.
+2. **Request (Nov 29):** "on your 03 questions, I will do whatever you recommend."
+   **Choice (Claude's recommendation, applied as decided):** Model 03 keeps 1/8 plus B as its slowest speeds and ISO 25 to 1600, because a slow-speed escapement adds parts and the faster film, f/1.7 lens and B carry low light. 49 mm filter, shared with Model 04. No Quick Load: a conventional hinged back, a deliberate deviation from the Canonet, for fewer parts. Rangefinder focus plus manual exposure together are 03's step up. Hardware fixes accepted for both models: meter cell in 03's lens bezel (reads through filters, out of the rangefinder light path); meter wakes on the advance lever stand-off on both (a deliberate deviation from the always-on K1000, for battery life); silicon cells, since CdS is out under EU RoHS; Paper and Stone in paint or powder coat, engraved after coating and filled with Ink, because anodising can't make cream; 04 flange 46.0 mm (OM-1 value) and "50 mm deep to the mount face"; SR44 with LR44 accepted; shutters and both prices labelled concept, because no supplier sells these shutters today.
+   **Outcome:** `research/cameras/model-03.md` and `model-04.md` updated, with closed and still-open lists. Still open: custom needle movement size, a sample plate for engraving, and one bench measurement of a real 50/1.8's rear protrusion before the Model 04 build.
+
+---
+
+## 20. Plan for the Model 03 and 04 exploded views (Nov 29)
+
+1. **Request:** "Let's design 03 and 04's exploded view, with realistic specs, construction, and design. It's important that these are done correctly and look the best of all the cameras as they will be the feature of the website. They should both also have the 3D action of 01 and 02. Before you design anything, refer to agents for clarity and accuracy and tell me what your plan is."
+   **Finding:** 01 and 02 have no working exploded view. Their "3D action" is the product-page scroll story (`site/js/product.js`). The master only holds an unused explode list for 02, so the explode engine is new work. It is not being added to 01 or 02 (Dec 8 freeze).
+   **Choice (Caitlin, Nov 29: "i agree with you recommendations"):**
+   - **Explode on two axes:** the lens and back move on z, the top plate and finder stack on y, the bottom on −y, in real teardown order. Rejected: the specs' front-to-back-only explode, because it drags the top plate through the lens and leaves 04's prism behind its mirror. All four agents raised this.
+   - **Labels:** part names go in a list beside the camera, and the selected group brightens in 3D. Rejected: leader lines and numbered labels over the 3D (Caitlin: "i don't like the leader lines"), which are her existing no-overlay and no-numbered-label rules.
+   - **Strap lugs and a few visible screws:** bottom plate and 04 mount ring; the rest show only when exploded.
+   - **04 Stone trim:** paint, for an exact token match. Rejected: bead-blasted clear anodise, because the colour may miss Stone.
+   - **03 ISO:** 25 to 800. Rejected: 1600, because in sun the camera runs out of speed and aperture by about 2 stops.
+   - **Finder view:** skipped (rangefinder patch, split image), to save time.
+   - **Parts added on agent advice:** 03's iris as a separate part from its leaf shutter (Canonet G-III repair manual parts list), and 04's shutter drums. The 04 mirror-box/drum clash is fixed with 7 mm drums at x ±24.5 and the box rear face at z −11 (hardware estimate).
+   - **Inspiration: the Hello World Microduck Build Lab.** Taken from it: Assembled, Exploded and Blueprint states; a drag slider for the explode in Explore 3D; a parts panel; specs that link to their sources.
+   **Outcome:** plan doc "Models 03 and 04: exploded view plan" (https://claude.ai/artifact/Tij2rSDCKLE9sgz22ZvVvz). Build schedule Nov 30 to Dec 7, with still gates Dec 1, 3, 6 and 7. Built on the product-page branch, because it changes the master.
+   **AI use:** film-camera-expert, hardware-engineer, 3d-designer and brand-ux-designer each reviewed the specs (read-only). Claude wrote the plan.
+
