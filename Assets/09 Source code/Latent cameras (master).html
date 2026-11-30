@@ -545,6 +545,60 @@ function sphereCap(aperture, sag) {
   return g;
 }
 
+/* ---------- accessory shoe (models 02 and 03) ----------
+   One part list for both cameras, so the shoe is the same part on each: a channel folded from one piece of bright
+   chrome sheet (base, two walls, two lips, the outside bends rounded, the cut ends chamfered) with an upturned stop at
+   the front; a separate spring-steel plate in its floor with two bowed leaves that press a flash foot up against the
+   lips; four countersunk cross-head screws through the plate; and the centre contact in its insulator.
+   o: hw half width over the rails, rail wall thickness, len length, open half width between the lips, env what the
+   metal mirrors. Height 3.5. Sheet gauge 0.7, lip 0.9, the spring plate and the screws are estimates. */
+function accessoryShoe(o) {
+  const { hw, rail, len, env } = o, hl = len / 2, H = 3.5, T = 0.7, LIP = 0.9, IN = hw - rail, LO = o.open ?? 6.4, FLOOR = T + 0.3;
+  const metal = (color, roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 1, envMap: env, envMapIntensity: 1, side: DS, ...more });
+  const chrome = metal(0xe2e2e0, 0.16), spring = metal(0x7b8188, 0.3, { anisotropy: 0.5 }), screw = metal(0xc9c9c7, 0.24);
+  const pit = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.7, metalness: 0.1 });
+  const ni = g => g.index ? g.toNonIndexed() : g;
+  const arc = (s, cx, cy, r, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = (a0 + (a1 - a0) * i / 6) * Math.PI / 180; s.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } };
+  const shoe = new THREE.Group();
+  {
+    // the channel, as its cross-section: outside bends 0.6 at the base and 0.5 at the lips
+    const s = new THREE.Shape(); s.moveTo(-hw, 0.6);
+    arc(s, -hw + 0.6, 0.6, 0.6, 180, 270); arc(s, hw - 0.6, 0.6, 0.6, 270, 360); arc(s, hw - 0.5, H - 0.5, 0.5, 0, 90);
+    for (const p of [[LO, H], [LO, H - LIP], [IN, H - LIP], [IN, T], [-IN, T], [-IN, H - LIP], [-LO, H - LIP], [-LO, H]]) s.lineTo(p[0], p[1]);
+    arc(s, -hw + 0.5, H - 0.5, 0.5, 90, 180);
+    const bev = 0.14, g = new THREE.ExtrudeGeometry(cleanShape(s, 1), { depth: len - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 1, curveSegments: 1 });
+    g.translate(0, 0, -hl + bev);
+    shoe.add(mesh(crease(g, 28), chrome));
+    // the stop: the floor's front edge turned up between the walls
+    shoe.add(mesh(plateZ(2 * IN - 0.1, 1.5, 0.3, 0.8, 0.14).translate(0, T + 0.7, hl - 1.0), chrome));
+  }
+  {
+    // spring plate: a flat middle held by the screws, a tie across the back, and a leaf down each side, bowed 0.7 up
+    const z0 = -hl + 0.3, z1 = hl - 1.5, wl = IN - 0.25 - 6.2, flat = (x0, x1, a, b) => new THREE.BoxGeometry(x1 - x0, 0.28, b - a).translate((x0 + x1) / 2, T + 0.16, (a + b) / 2);
+    const leaf = sx => {
+      const g = new THREE.BoxGeometry(wl, 0.28, z1 - z0 - 1.3, 1, 1, 14), p = g.attributes.position, L = z1 - z0 - 1.3;
+      for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.7 * Math.sin(Math.PI * (p.getZ(i) / L + 0.5)) ** 1.5);
+      g.computeVertexNormals();
+      return crease(g.translate(sx * (6.2 + wl / 2), T + 0.16, z0 + 1.3 + L / 2), 40);
+    };
+    shoe.add(mesh(mergeGeometries([flat(-5.7, 5.7, z0, z1), flat(-IN + 0.25, IN - 0.25, z0, z0 + 1.3), leaf(-1), leaf(1)].map(ni)), spring));
+  }
+  {
+    // screws: countersunk heads, flush, each with its cross recess at its own angle; the dark ring is the countersink
+    const heads = [], dark = [];
+    [[-3.6, 3.6], [3.6, 3.6], [-3.6, -6], [3.6, -6]].forEach((p, i) => {
+      heads.push(latheY([[1.12, 0], [1.0, 0.07], [0, 0.1]], 24).translate(p[0], FLOOR, p[1]));
+      dark.push(new THREE.RingGeometry(1.12, 1.3, 24).rotateX(-Math.PI / 2).translate(p[0], FLOOR + 0.012, p[1]));
+      for (const q of [0, Math.PI / 2]) dark.push(new THREE.BoxGeometry(1.36, 0.04, 0.26).rotateY(0.35 + i * 1.3 + q).translate(p[0], FLOOR + 0.1, p[1]));
+    });
+    const cz = -1.2;   // centre contact: a domed stud in a black insulator
+    heads.push(latheY([[1.5, 0], [1.5, 0.2], [1.2, 0.34], [0, 0.4]], 32).translate(0, FLOOR + 0.1, cz));
+    shoe.add(mesh(mergeGeometries(heads.map(ni)), screw), mesh(mergeGeometries(dark.map(ni)), pit));
+    shoe.add(mesh(latheY([[2.7, 0], [2.7, 0.1], [0, 0.1]], 32).translate(0, FLOOR + 0.004, cz), black));
+  }
+  return shoe;
+}
+
 /* ---------- label helpers ---------- */
 function ringLabel(radius, z0, length, items, opts = {}) {
   const pxmm = 18, W = 4096, Hh = Math.round(length * pxmm * 2);
@@ -2370,22 +2424,8 @@ const FRONT_Y = Y_TOP0 + TOP_H / 2;
   }
   part('Frame counter', fc, [-25, Y_TOP, 9.4], { explode: [0, 1, 0], cast: false, spec: 'Resets when the back opens' });
 
-  // accessory shoe
-  const shoe = new THREE.Group();
-  const base = mesh(new THREE.BoxGeometry(16.6, 0.7, 17.4), M.steelFlat); base.position.y = 0.35; shoe.add(base);
-  const railShape = new THREE.Shape();
-  railShape.moveTo(-9.5, 0); railShape.lineTo(-9.5, 3.5); railShape.lineTo(-6.4, 3.5); railShape.lineTo(-6.4, 2.6); railShape.lineTo(-8.4, 2.6); railShape.lineTo(-8.4, 0); railShape.closePath();
-  let rail = new THREE.ExtrudeGeometry(railShape, { depth: 17.5, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelOffset: -0.2, bevelSegments: 2 });
-  rail.translate(0, 0, -8.75); rail = crease(rail);
-  const r1 = mesh(rail, M.steelFlat); shoe.add(r1);
-  const r2 = mesh(rail, M.steelFlat); r2.scale.x = -1; shoe.add(r2);
-  const stop = mesh(new THREE.BoxGeometry(16.4, 1.4, 0.9), M.steelFlat); stop.position.set(0, 1.42, 8.1); shoe.add(stop);
-  const spring = mesh(new THREE.BoxGeometry(11.6, 0.3, 14.5), M.steelDark); spring.position.set(0, 0.86, -1.2); shoe.add(spring);
-  for (const [px, pz] of [[-3.6, 3.6], [3.6, 3.6], [-3.6, -6], [3.6, -6]]) {
-    const sc = mesh(latheY([[1.0, 0], [1.0, 0.25], [0.8, 0.4], [0, 0.4]], 20), M.steel); sc.position.set(px, 1.02, pz); shoe.add(sc);
-  }
-  const ins = mesh(latheY([[2.7, 0], [2.7, 0.12], [0, 0.12]], 32), M.blackSoft); ins.position.set(0, 1.02, -1.2); shoe.add(ins);
-  const contact = mesh(latheY([[1.5, 0], [1.5, 0.22], [1.2, 0.32], [0, 0.32]], 32), M.steel); contact.position.set(0, 1.1, -1.2); shoe.add(contact);
+  // accessory shoe: the shared part (see accessoryShoe), in this camera's own footprint: 19 mm over the rails, 17.5 long
+  const shoe = accessoryShoe({ hw: 9.5, rail: 1.1, len: 17.5, env: envOnPlate });
   part('Accessory shoe', shoe, [0, Y_TOP, -2], { explode: [0, 1, 0], spec: 'Hot shoe with flash contact' });
 
   // rewind knob with fold-down crank
@@ -2603,6 +2643,12 @@ const envGlass = buildStudio(0.95, null, [
   [64, 64, [0, -11.6, 0], 0.16, false], [64, 64, [0, 0, -30.6], 0.05, false], [64, 64, [0, 0, 30.6], 0.05, false], [64, 64, [-30.6, 0, 0], 0.04, false], [64, 64, [30.6, 0, 0], 0.04, false],
   ...RIG, [9, 9, [7, 22, 20], 3.2, true],
 ]);
+// machined metal sees them in a room taken down too (a mid floor, dark walls) with two extra thin strips, so a turned
+// surface carries bright streaks next to dark ones and not one even tone. Only this model's lens metals use it.
+const envMetal = buildStudio(0.95, null, [
+  [64, 64, [0, -11.6, 0], 0.5, false], [64, 64, [0, 0, -30.6], 0.22, false], [64, 64, [0, 0, 30.6], 0.1, false], [64, 64, [-30.6, 0, 0], 0.05, false], [64, 64, [30.6, 0, 0], 0.07, false],
+  ...RIG, [3, 30, [26, 12, 14], 4.5, true], [30, 2.2, [-4, 26, 6], 5, true],
+]);
 scene.environmentIntensity = 0.7;
 renderer.toneMappingExposure = 1.04;
 {
@@ -2613,11 +2659,24 @@ renderer.toneMappingExposure = 1.04;
 }
 
 /* ---------- materials ---------- */
+const PAINT_ROUGH = 0.4;   // the plates' enamel
 const PAPER_FILL = '#e9e6de', INK_FILL = '#1c1c1a';   // neutral/paper (taken down so it holds shape in light), neutral/ink
 // finer leatherette than model 02: cells about 0.42 mm
 const grainH = leatherHeight(512, 50, 29);
 const grainN = normalFromHeight(grainH, 2.3); grainN.repeat.set(1 / 21, 1 / 21);
 const grainShade = shadeFromHeight(grainH, 0.84); grainShade.repeat.set(1 / 21, 1 / 21);
+// enamel: the faint orange peel of sprayed and stoved paint, much finer and shallower than a bead-blast grain
+const enamelN = normalFromHeight(noiseHeight(256, 17), 3); enamelN.repeat.set(1 / 9, 1 / 9);
+// turned metal: the tool's fine grooves, as a normal map that varies along one axis only (see turnedUV: one tile is 4 mm
+// along the lens axis or across a face, and the grooves run round the axis)
+const turnN = (() => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const n = 512, h = new Float32Array(n), c = canvasOf(4, n), x = c.getContext('2d'), img = x.createImageData(4, n);
+  for (const [period, amp] of [[3, 0.3], [7, 0.3], [19, 0.25], [61, 0.15]]) { const ph = Array.from({ length: Math.ceil(n / period) + 1 }, rnd); for (let i = 0; i < n; i++) { const t = i / period, a = ph[Math.floor(t) % (ph.length - 1)], b = ph[(Math.floor(t) + 1) % (ph.length - 1)], f = t % 1; h[i] += amp * (a + (b - a) * f * f * (3 - 2 * f)); } }
+  for (let y = 0; y < n; y++) for (let px = 0; px < 4; px++) { const i = (y * 4 + px) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = h[y] * 255; img.data[i + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  return normalFromHeight(c, 3.2);
+})();
 // coated glass that is not a transmission pass: a clear layer that adds its coloured reflection to whatever is behind it,
 // so several elements, the blades and the baffles all show through one another
 const coated = (nm, alpha = 0.08, o = {}) => new THREE.MeshPhysicalMaterial({
@@ -2626,28 +2685,35 @@ const coated = (nm, alpha = 0.08, o = {}) => new THREE.MeshPhysicalMaterial({
   iridescence: o.film ?? 1, iridescenceIOR: 1.38, iridescenceThicknessRange: [nm - 30, nm], envMap: envGlass, envMapIntensity: o.env ?? 2.2, specularIntensity: 1, side: o.side ?? DS,
 });
 const M = {
-  plate: new THREE.MeshPhysicalMaterial({ color: 0xe9e6de, roughness: 0.48, roughnessMap: smudgePlate, metalness: 0, clearcoat: 0.1, clearcoatRoughness: 0.5, normalMap: blastN, normalScale: new THREE.Vector2(0.07, 0.07) }),   // fine satin paint
-  plateInner: new THREE.MeshStandardMaterial({ color: 0x8b8983, roughness: 0.58, metalness: 0.85 }),   // bare machined metal inside the plates
+  // satin enamel over brass: a smooth stoved paint with a soft clear sheen on top, so edges carry a crisp highlight
+  plate: new THREE.MeshPhysicalMaterial({ color: 0xe9e6de, roughness: PAINT_ROUGH, roughnessMap: smudgePlate, metalness: 0, clearcoat: 0.42, clearcoatRoughness: 0.24, normalMap: enamelN, normalScale: new THREE.Vector2(0.05, 0.05) }),
+  plateInner: new THREE.MeshPhysicalMaterial({ color: 0xa88e55, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the plates are bare brass inside
   band: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1a, roughness: 0.66, metalness: 0, map: grainShade, normalMap: grainN, normalScale: new THREE.Vector2(1.1, 1.1), sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }),
-  alu: new THREE.MeshPhysicalMaterial({ color: 0xa9a9a7, roughness: 0.55, roughnessMap: smudge, metalness: 1 }),
+  alu: new THREE.MeshPhysicalMaterial({ color: 0xb1b1af, roughness: 0.5, roughnessMap: smudge, metalness: 1, normalMap: blastN, normalScale: new THREE.Vector2(0.28, 0.28), envMap: envMetal, envMapIntensity: 0.95 }),   // the front shell: pressed aluminium, fine blasted
+  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.36, metalness: 1, envMap: envMetal, envMapIntensity: 0.95, side: DS }),   // take-up spool: bright plated
   core: new THREE.MeshStandardMaterial({ color: 0x2c2c2d, roughness: 0.74, metalness: 0.4 }),
   zinc: new THREE.MeshStandardMaterial({ color: 0x77777a, roughness: 0.62, metalness: 0.6 }),
   black: new THREE.MeshPhysicalMaterial({ color: 0x131313, roughness: 0.4, metalness: 0.55, side: DS }),
   gun: new THREE.MeshStandardMaterial({ color: 0x4a4a4c, roughness: 0.34, metalness: 0.9 }),   // dark satin steel: hinge
   blackSoft: new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.7, metalness: 0.1, side: DS }),
-  baffle: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.62, metalness: 0.2, side: DS }),
+  baffle: new THREE.MeshStandardMaterial({ color: 0x09090a, roughness: 0.96, metalness: 0, side: DS }),   // matte black: it must not shine
+  // black-finished brass of the shutter and iris housings: a soft sheen that follows the turning
+  housing: new THREE.MeshPhysicalMaterial({ color: 0x18181b, roughness: 0.34, metalness: 0.75, anisotropy: 0.6, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.25, 0.25), envMap: envMetal, envMapIntensity: 1.3, side: DS }),
   pit: new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 0.85, side: DS }),
   steel: new THREE.MeshPhysicalMaterial({ color: 0xa3a3a1, roughness: 0.5, roughnessMap: smudge, metalness: 1, anisotropy: 0.5, anisotropyRotation: Math.PI / 2, side: DS }),
   steelPlain: new THREE.MeshPhysicalMaterial({ color: 0xc2c2c0, roughness: 0.42, metalness: 1, side: DS }),
   steelFlat: new THREE.MeshPhysicalMaterial({ color: 0xb2b2b0, roughness: 0.47, metalness: 1, anisotropy: 0.3, side: DS }),
   steelKnurl: new THREE.MeshPhysicalMaterial({ color: 0xa8a8a6, roughness: 0.36, metalness: 1, side: DS }),
-  chrome: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, roughness: 0.42, metalness: 1, anisotropy: 0.45, anisotropyRotation: Math.PI / 2, envMapIntensity: 0.8, side: DS }),   // satin chrome on the barrel
+  latch: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, roughness: 0.42, metalness: 1, anisotropy: 0.45, anisotropyRotation: Math.PI / 2, envMapIntensity: 0.8, side: DS }),   // satin chrome, door latch
+  // satin chrome on the barrel, turned: the highlight is a streak along the axis on a ring's side and a pair of wedges on its face
+  chrome: new THREE.MeshPhysicalMaterial({ color: 0xc6c6c4, roughness: 0.3, metalness: 1, anisotropy: 0.72, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.3, 0.3), envMap: envMetal, envMapIntensity: 1.05, side: DS }),
   button: new THREE.MeshPhysicalMaterial({ color: TEAL, roughness: 0.3, metalness: 1, anisotropy: 0.55, anisotropyRotation: Math.PI / 2, side: DS }),   // the only teal part
-  barrel: new THREE.MeshPhysicalMaterial({ color: 0x1d1d20, roughness: 0.42, roughnessMap: smudge, metalness: 0.25, anisotropy: 0.45, anisotropyRotation: Math.PI / 2, envMapIntensity: 1.5, side: DS }),   // satin black anodising
+  barrel: new THREE.MeshPhysicalMaterial({ color: 0x1d1d20, roughness: 0.42, roughnessMap: smudge, metalness: 0.25, anisotropy: 0.55, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.16, 0.16), envMapIntensity: 1.5, side: DS }),   // satin black anodising over turned aluminium
   barrelKnurl: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1f, roughness: 0.4, metalness: 0.3, envMapIntensity: 1.6, side: DS }),
-  brass: new THREE.MeshPhysicalMaterial({ color: 0xb59a5a, roughness: 0.38, metalness: 1, side: DS }),
-  blade: new THREE.MeshStandardMaterial({ color: 0x33353b, roughness: 0.6, metalness: 0.5, side: DS }),        // blued steel shutter blades, dark: shut, they read as a black disc through the glass
-  bladeIris: new THREE.MeshStandardMaterial({ color: 0x6a6660, roughness: 0.48, metalness: 0.55, side: DS }),
+  // turned brass: fine grooves round the axis and a highlight drawn out along it
+  brass: new THREE.MeshPhysicalMaterial({ color: 0xc9a55c, roughness: 0.27, metalness: 1, anisotropy: 0.78, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.38, 0.38), envMap: envMetal, envMapIntensity: 1.15, side: DS }),
+  blade: new THREE.MeshPhysicalMaterial({ color: 0x2c3340, roughness: 0.4, metalness: 0.9, envMap: envMetal, envMapIntensity: 0.9, side: DS }),        // blued steel shutter blades, dark: shut, they read as a black disc through the glass
+  bladeIris: new THREE.MeshPhysicalMaterial({ color: 0x5c5f66, roughness: 0.42, metalness: 0.85, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // grey steel
   mirror: new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.04, metalness: 1, side: DS }),
   splitter: new THREE.MeshPhysicalMaterial({ color: 0xd9c79a, roughness: 0.05, metalness: 0.85, transparent: true, opacity: 0.55, side: DS }),
   needle: new THREE.MeshStandardMaterial({ color: 0x1c1c1a, roughness: 0.6, side: DS }),   // Ink: teal is the only accent on this camera
@@ -2659,6 +2725,7 @@ const M = {
   glassRear: coated(150, 0.1, { env: 1.6 }),
   glassRear2: coated(310, 0.06, { env: 1.3 }),
   finderGlass: coated(120, 0.34, { env: 1.3, ior: 1.6, color: 0x050607, film: 0.25 }),
+  paneGlass: coated(120, 0.34, { env: 1.3, ior: 1.6, color: 0x050607, film: 0.25 }),   // the top plate's cover glasses: see PANE_REST
   clearGlass: coated(110, 0.03, { env: 0.9, ior: 1.5, side: THREE.FrontSide }),
   window: new THREE.MeshPhysicalMaterial({
     color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0,
@@ -2687,6 +2754,12 @@ function engraveMaps(w, h, draw, o) {
   const hc = canvasOf(w, h), hx = hc.getContext('2d');
   hx.fillStyle = '#fff'; hx.fillRect(0, 0, w, h); hx.filter = `blur(${o.bevel ?? 1.1}px)`;
   { const t = canvasOf(w, h), tx = t.getContext('2d'); tx.drawImage(mask, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#000'; tx.fillRect(0, 0, w, h); hx.drawImage(t, 0, 0); }
+  if (o.grain) {   // a fine even texture in the surface itself (the enamel's orange peel), from a fixed seed
+    hx.filter = 'none';
+    const im = hx.getImageData(0, 0, w, h), dd = im.data; let s = 97;
+    for (let i = 0; i < dd.length; i += 4) { s = (s * 16807) % 2147483647; const v = dd[i] * (1 - o.grain) + o.grain * 255 * (s / 2147483647); dd[i] = dd[i + 1] = dd[i + 2] = v; }
+    hx.putImageData(im, 0, 0);
+  }
   const maps = {
     color: tex(comp(o.paint, o.fill, 'color'), true),
     orm: tex(comp(`rgb(0,${v(o.rough)},${v(o.metal || 0)})`, `rgb(0,${v(o.fillRough ?? 0.8)},0)`, 'orm'), false),
@@ -2735,7 +2808,7 @@ function scaleMaps(R, len, items, o) {
 }
 const BLACK_ANO = { paint: '#1d1d20', fill: PAPER_FILL, rough: 0.42, metal: 0.25, fillRough: 0.7 };          // white-filled engraving on black
 const ON_CHROME = { paint: '#b4b4b2', fill: INK_FILL, rough: 0.42, metal: 1, fillRough: 0.75 };            // Ink-filled engraving on satin chrome
-const ON_PAINT = { paint: '#ffffff', fill: '#201f1d', rough: 0.48, metal: 0, fillRough: 0.82, channel: 1 };   // Ink-filled engraving through the paint of a plate
+const ON_PAINT = { paint: '#ffffff', fill: '#201f1d', rough: PAINT_ROUGH, metal: 0, fillRough: 0.85, channel: 1, bevel: 0.8, depth: 3.4, grain: 0.012 };   // Ink-filled engraving through the enamel of a plate: a crisp cut, and the enamel's fine texture round it
 
 /* ---------- geometry helpers for this model ---------- */
 // any geometries, made mergeable: no index, and only position, normal and uv
@@ -2754,11 +2827,11 @@ const circ = (cx, cy, r, n = 28) => arcP(cx, cy, r, 0, 360 - 360 / n, n - 1);
 const rectP = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const rrP = (w, h, r, cx = 0, cy = 0) => rrShape(w, h, r).getPoints().map(p => [p.x + cx, p.y + cy]);
 // plan outline [x, z] extruded up from y0 to y1, with real holes; bev rounds the top and bottom edges (and countersinks the holes)
-function exY(pts, y0, y1, holes = [], bev = 0) {
+function exY(pts, y0, y1, holes = [], bev = 0, seg = 4) {
   const sh = new THREE.Shape(dedupe(pts).map(p => new THREE.Vector2(p[0], -p[1])));
   for (const h of holes) sh.holes.push(new THREE.Path(dedupe(h).map(p => new THREE.Vector2(p[0], -p[1]))));
   const g = new THREE.ExtrudeGeometry(sh, bev
-    ? { depth: y1 - y0 - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 4 }
+    ? { depth: y1 - y0 - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: seg }
     : { depth: y1 - y0, bevelEnabled: false });
   g.rotateX(-Math.PI / 2); g.translate(0, y0 + bev, 0);
   return crease(g);
@@ -2802,11 +2875,49 @@ function seatZ(ra, za, rb, zb, x, y, seg = 24) {
 }
 const group = (name, parent = cam) => { const g = new THREE.Group(); g.name = name; parent.add(g); return g; };
 const noShadow = o => { o.castShadow = false; o.receiveShadow = false; return o; };
+// Texture coordinates for a part turned about the lens axis (+z): u runs once round the axis, v along it and across a
+// face (z + r, one tile to 4 mm). So on every surface of the part the tangent runs round the axis, which is the way the
+// tool went: the turned-metal materials draw their highlight out across it and lay their grooves along it.
+function turnedUV(g) {
+  g = plain(g);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i += 3) {
+    const u = [0, 1, 2].map(j => Math.atan2(p.getY(i + j), p.getX(i + j)) / (2 * Math.PI));
+    const hi = Math.max(...u);
+    for (let j = 0; j < 3; j++) {
+      if (hi - u[j] > 0.5) u[j] += 1;   // a triangle across the seam
+      uv.setXY(i + j, u[j], (p.getZ(i + j) + Math.hypot(p.getX(i + j), p.getY(i + j))) / 4);
+    }
+  }
+  return g;
+}
+// A real thread round the lens axis: V form, crest radius R, depth h, pitch p, with `starts` starts (a focusing
+// helicoid is a coarse multi-start thread: lead = starts x pitch), from z0 to z1. Each row of the mesh follows one
+// crest or one root round the helix, so the form is exact. open(deg, z) leaves a window in it (the coupling slots).
+function threadZ(R, h, p, starts, z0, z1, open = () => false, seg = 96) {
+  const lead = p * starts, rows = Math.ceil((z1 - z0 + lead) / (p / 2)) + 1, pos = [];
+  const zAt = (i, j) => z0 - lead + j * p / 2 + lead * i / seg;
+  const V = (i, j) => { const a = i / seg * 2 * Math.PI, z = zAt(i, j), zc = Math.min(z1, Math.max(z0, z)), r = j % 2 === 1 && z === zc ? R : R - h; return [r * Math.cos(a), r * Math.sin(a), zc]; };
+  for (let i = 0; i < seg; i++) for (let j = 0; j < rows - 1; j++) {
+    const za = zAt(i + 0.5, j), zb = zAt(i + 0.5, j + 1);
+    if (zb <= z0 || za >= z1 || open((i + 0.5) / seg * 360, (za + zb) / 2)) continue;
+    const A = V(i, j), B = V(i + 1, j), C = V(i + 1, j + 1), D = V(i, j + 1);
+    pos.push(...A, ...B, ...C, ...A, ...C, ...D);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  g.computeVertexNormals();
+  return crease(g, 30);
+}
 
 /* ---------- the envelope: 124 x 76 x 34, lens axis x 0, y 30 ---------- */
 const W = 124, D = 34, R = 10, HW = W / 2, HD = D / 2;   // corner radius 10 in plan: assumed
 const Y_BOT = 4, Y_TOP0 = 54, Y_TOP = 76, LENS_Y = 30;   // bottom plate 0-4, body 4-54, top plate 54-76
-const WALL = 1.5;                                        // plates; body shell 1.3 under 0.4 leatherette: assumed
+const Y_LOW = Y_TOP - 0.6;                               // the lower deck of the top plate (STEP below Y_TOP)
+// The top and bottom plates are pressed from 0.8 mm brass sheet and enamelled (PLATE). Their outside edges are bent to a
+// 0.5 mm radius (EDGE); the slab that carries that radius is DECK deep, and its lower half is buried in the walls.
+// The top plate has one pressed step: the deck at the lever end, left of STEP_X, is STEP lower (Y_LOW). All estimates.
+const PLATE = 0.8, DECK = 1.2, EDGE = 0.5, STEP_X = -14.5, STEP = 0.6;
 const LEA = 0.4, SHELL = 1.7;                            // insets of the leatherette's and the shell's inner faces
 const GAP = 0.2;                                         // the leatherette and the door stop this far short of the plates: the seams
 const HINGE_X = -57.5, DOOR_Z = -5, SEAM = 0.4;                      // the door runs from its hinge line (on the round -x back corner, hardware check) round the +x back corner
@@ -2917,7 +3028,7 @@ const FILM_Z = -13, CH_BACK = -12.6;                     // film plane; the chas
   const full = rrP(2 * ox, 2 * zf, cr);
   // floor: bored for the tripod bush (r 5.0, with a pocket for its 12 mm anchoring flange), the battery, the rewind
   // release pin and the three bottom screws (tap holes r 0.65)
-  const floorHoles = bush => [circ(0, 0, bush, 36), circ(24, 6, 6.1), circ(-26, -6, 2.0, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.65, 12))];
+  const floorHoles = bush => [circ(0, 0, bush, 36), circ(24, 6, 6.1), circ(SPROCKET[0], SPROCKET[1], 2.0, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.65, 12))];
   const wire = () => circ(0, 12, 0.75, 12);   // 1.5 mm passage for the bezel meter cell's lead, up the front wall over the lens (hardware check; its z is assumed)
   const g = merge(
     exY(full, 2.3, 4.0, floorHoles(5.1)), exY(full, 4.0, 5.0, floorHoles(6.1)), exY(full, 5.0, 7, floorHoles(5.1)),
@@ -2941,19 +3052,15 @@ const FILM_Z = -13, CH_BACK = -12.6;                     // film plane; the chas
   S('Tripod socket', bush, [0, 0, 0], { spec: '1/4 inch thread; steel insert, 10 mm across with a 12 mm flange cast into the chassis floor' });
   // sprocket: eight teeth, one turn per frame (8 perforations = 38 mm)
   const teeth = []; for (let i = 0; i < 8; i++) { const a = -90 + i * 45; teeth.push(...arcP(0, 0, 5.3, a - 10, a - 9, 1), ...arcP(0, 0, 6.65, a - 3.5, a + 3.5, 1), ...arcP(0, 0, 5.3, a + 9, a + 10, 1)); }
-  const sp = mesh(merge(cylY(1.6, 7.5, 52.5), cylY(4.4, 13.4, 46.6), exY(teeth, 14.6, 17.2), exY(teeth, 42.8, 45.4)), M.steelFlat);
+  const sp = mesh(merge(cylY(1.6, 7.5, 52.5), cylY(2.7, 7.5, 9.2, 0, 0, 20), cylY(4.4, 13.4, 46.6), exY(teeth, 14.6, 17.2), exY(teeth, 42.8, 45.4)), M.steelFlat);
   sprocketObj = sp;
   S('Sprocket', sp, [SPROCKET[0], 0, SPROCKET[1]], { spec: 'Eight teeth, one turn per frame' });
-  // take-up spool: 12 mm core with a slot for the leader
-  const tu = new THREE.Group();
-  tu.add(mesh(merge(cylY(6, 9, 49, 0, 0, 40), cylY(10, 8, 9, 0, 0, 40), cylY(10, 49, 49.8, 0, 0, 40), cylY(2.5, 49.8, 52, 0, 0, 20)), M.blackSoft));   // the top flange sits under the chamber's neck
-  tu.add(mesh(box(-0.5, 0.5, 14, 46, 5.4, 6.06), M.pit));
-  takeupObj = tu;
-  S('Take-up spool', tu, [TAKEUP[0], 0, TAKEUP[1]], { spec: '12 mm core; a full 36-exposure roll is about 20.7 mm across' });
+  // (the take-up spool is built with the film: it comes out of the back with it)
 }
 
 /* ---------- body shell (stays on the chassis) ---------- */
 const FRONT_SCREWS = [[-40, 11], [40, 11], [-40, 49], [40, 49]];
+const LUG_Y = 50.5, LUG_CUT = 3.5;   // strap lugs: height on the ends, and the radius of the covering's cutout round each (flange 3.3)
 {
   const g = seamless(merge(
     panelZ(-FLAT, FLAT, Y_BOT, Y_TOP0, HD - SHELL, HD - LEA, [[-17, 17, 14, 46, [circ(0, LENS_Y, 15, 48)]], ...FRONT_SCREWS.map(p => [p[0] - 3, p[0] + 3, p[1] - 3, p[1] + 3, [circ(p[0], p[1], 2, 24)]])], [-FLAT, FLAT]),
@@ -2981,22 +3088,19 @@ const FRONT_SCREWS = [[-40, 11], [40, 11], [-40, 49], [40, 49]];
   });
   const sc = new THREE.Group(); sc.add(mesh(merge(heads), M.steelPlain), mesh(merge(slots), M.pit));
   frontScrews = S('Front plate screws', sc, [0, 0, 0], { cast: false, spec: 'Four countersunk screws under the leatherette, into the chassis' });
-  // the leatherette on the two ends stays; the front panel is its own part
-  const ends = merge(
-    exY(band(i => [[HW - i, DOOR_Z + SEAM], [HW - i, 7]], 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
-    exY(band(i => [[-HW + i, 7], ...cBLa(i)], 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
-  );
+  // (the leatherette on the two ends is part of the front covering now: one piece, round both ends)
   const ec = new THREE.Group();
   // the door's hinge: one continuous barrel along the seam, proud of the corner (it covers the 0.4 mm slit), with a domed pin head at each end. Style assumed.
   const ha = rad(HINGE_A + SEAM_A / 2), hx = -52 + (R + 0.25) * Math.cos(ha), hz = -7 + (R + 0.25) * Math.sin(ha);
   const knuckles = [cylY(0.9, Y_BOT + 2.4, Y_TOP0 - 2.4, hx, hz, 20), cylY(0.62, Y_BOT + 1.8, Y_BOT + 2.4, hx, hz, 16), cylY(0.62, Y_TOP0 - 2.4, Y_TOP0 - 1.8, hx, hz, 16)];
-  ec.add(mesh(wrapUV(ends), M.band), mesh(exY([...arcP(-52, -7, R - 0.25, HINGE_A - 0.5, HINGE_A + SEAM_A + 0.5, 2), ...arcP(-52, -7, R - SHELL, HINGE_A + SEAM_A + 0.5, HINGE_A - 0.5, 2)], Y_BOT + GAP, Y_TOP0 - GAP), M.pit), mesh(merge(knuckles), M.gun));
-  S('End covering', ec, [0, 0, 0], { spec: 'Ink leatherette' });
-  // strap lugs, on the body ends just under the top plate (as on a Leica M), so the top plate lifts clear of them
+  ec.add(mesh(exY([...arcP(-52, -7, R - 0.25, HINGE_A - 0.5, HINGE_A + SEAM_A + 0.5, 2), ...arcP(-52, -7, R - SHELL, HINGE_A + SEAM_A + 0.5, HINGE_A - 0.5, 2)], Y_BOT + GAP, Y_TOP0 - GAP), M.pit), mesh(merge(knuckles), M.gun));
+  S('Door hinge', ec, [0, 0, 0], { spec: 'One barrel along the left back corner, pinned at both ends. Style assumed' });
+  // strap lugs, on the body ends just under the top plate (as on a Leica M), so the top plate lifts clear of them.
+  // Each is fixed to the shell itself; the covering is cut round it (LUG_CUT)
   for (const sx of [-1, 1]) {
     let lg = new THREE.LatheGeometry([[0.001, 0], [3.3, 0], [3.3, 0.7], [1.7, 0.9], [1.7, 2.6], [3.0, 2.8], [3.0, 3.8], [2.5, 4.2], [0.001, 4.2]].map(p => new THREE.Vector2(p[0], p[1])), 40);
     lg.rotateZ(-sx * Math.PI / 2); lg = crease(lg, 35);
-    S(sx < 0 ? 'Strap lug, right' : 'Strap lug, left', mesh(lg, M.steel), [sx * (HW - 0.02), 50.5, 0], { spec: 'Stainless steel; anchored in the chassis where the chambers neck in' });
+    S(sx < 0 ? 'Strap lug, right' : 'Strap lug, left', mesh(lg, M.steel), [sx * (HW - LEA), LUG_Y, 0], { spec: 'Stainless steel; anchored in the chassis where the chambers neck in' });
   }
 }
 
@@ -3070,7 +3174,7 @@ function bladeSet(holder, n, o) {
   strips.name = 'Seams'; noShadow(strips); core.add(strips);
   // latch on the +x end, just forward of the door's edge: a satin plate with a ribbed slide. Style assumed.
   const lt = new THREE.Group();
-  lt.add(mesh(plateZ(5.4, 13, 1.4, 0.7, 0.2).rotateY(Math.PI / 2).translate(HW - 0.05, LENS_Y, -1.3), M.chrome));
+  lt.add(mesh(plateZ(5.4, 13, 1.4, 0.7, 0.2).rotateY(Math.PI / 2).translate(HW - 0.05, LENS_Y, -1.3), M.latch));
   lt.add(mesh(merge(
     plateZ(3.4, 5.2, 0.8, 0.75, 0.2).rotateY(Math.PI / 2).translate(HW + 0.6, LENS_Y + 1.2, -1.3),
     ribbed(4.6, 2.8, 0.66, 0.3).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(HW + 1.36, LENS_Y + 1.2, -1.3),
@@ -3078,12 +3182,37 @@ function bladeSet(holder, n, o) {
   S('Door latch', lt, [0, 0, 0], { spec: 'Slide down to open the back. Style assumed' });
 }
 
-/* ---------- front leatherette (comes off toward the lens) ---------- */
-const frontLeather = part('Front leatherette', mesh(wrapUV(seamless(merge(
-  panelZ(-FLAT, FLAT, Y_BOT + GAP, Y_TOP0 - GAP, HD - LEA, HD, [[-25, 25, Y_BOT + GAP, Y_TOP0 - GAP, [circ(0, LENS_Y, 22.8, 72)]]], [-FLAT, FLAT]),
-  exY(band(cFR, 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
-  exY(band(cFL, 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
-))), M.band), [0, 0, 0], { spec: 'Ink leatherette, 0.4 mm' });
+/* ---------- front covering: one piece of leatherette, across the front and round both ends ----------
+   It runs from the door's free edge on the +x end, round the front, to the hinge on the -x back corner, and is cut
+   out round the lens mount and the two strap lugs. It peels: as it comes away toward the lens its two ends swing open
+   about the front corners (PEEL degrees), so the end that hooks round the hinge corner clears the body, as a real
+   skin lifted from one edge would. */
+const PEEL = 14, PEEL_TRAVEL = 12;
+const frontLeather = new THREE.Group();
+const peelFlaps = [];
+{
+  const y0 = Y_BOT + GAP, y1 = Y_TOP0 - GAP, JOIN = 6;   // the round ends carry 1 mm of flat past the corner, so they meet the flat end panels without a shading seam
+  const dropJoin = g => { g = plain(g); const p = g.attributes.position; return keepFaces(g, i => !inPlane(p, i, p.getZ, [JOIN, -JOIN])); };
+  // the flat of an end: built facing the lens and turned to face the end, with the lug's cutout in a cell of its own
+  const endPanel = (sx, za, zb, open) => {
+    const a0 = sx > 0 ? -zb : za, a1 = sx > 0 ? -za : zb;
+    return panelZ(a0, a1, y0, y1, HW - LEA, HW, [[-4.2, 4.2, LUG_Y - 4.7, y1, [circ(0, LUG_Y, LUG_CUT, 28)]]], open.map(z => sx > 0 ? -z : z)).rotateY(sx * Math.PI / 2);
+  };
+  frontLeather.add(mesh(wrapUV(panelZ(-FLAT, FLAT, y0, y1, HD - LEA, HD, [[-25, 25, y0, y1, [circ(0, LENS_Y, 22.8, 72)]]], [-FLAT, FLAT])), M.band));
+  const flap = (sx, g) => {
+    const f = new THREE.Group(), px = sx * FLAT, pz = HD - LEA / 2;   // it turns about the corner's start, in the middle of the skin
+    f.position.set(px, 0, pz); f.add(mesh(wrapUV(seamless(g)).translate(-px, 0, -pz), M.band));
+    frontLeather.add(f); peelFlaps.push([f, sx]);
+  };
+  flap(1, merge(dropJoin(exY(band(i => [[HW - i, JOIN], ...cFR(i)], 0, LEA), y0, y1)), endPanel(1, DOOR_Z + SEAM, JOIN, [JOIN])));
+  flap(-1, merge(dropJoin(exY(band(i => [...cFL(i), [-HW + i, JOIN]], 0, LEA), y0, y1)), endPanel(-1, -JOIN, JOIN, [-JOIN, JOIN]), dropJoin(exY(band(i => [[-HW + i, -JOIN], ...cBLa(i)], 0, LEA), y0, y1))));
+}
+part('Front leatherette', frontLeather, [0, 0, 0], { spec: 'Ink leatherette, 0.4 mm: one piece across the front and round both ends, cut out for the lens mount and the strap lugs' });
+// the flaps follow the covering's travel. Set here, before anything in a frame is drawn (shadow maps included).
+scene.onBeforeRender = () => {
+  const a = rad(PEEL) * smooth(frontLeather.position.z / PEEL_TRAVEL * 2.4);
+  for (const [f, sx] of peelFlaps) if (f.rotation.y !== -sx * a) { f.rotation.y = -sx * a; f.updateMatrixWorld(true); }
+};
 
 /* ---------- back door and pressure plate ---------- */
 const doorG = group('Back door assembly');
@@ -3096,17 +3225,22 @@ door.add(mesh(seamless(merge(
   exY(band(i => [...cBR(i), [HW - i, DOOR_Z]], LEA, SHELL), Y_BOT + GAP, Y_TOP0 - GAP),
   box(-15, 15, 20, 40, -HD + SHELL, -14.2),             // pad that carries the pressure plate (its springs are left out)
 )), M.core));
-door.add(mesh(wrapUV(seamless(merge(
+// the door's covering is a panel of its own: across the back, round the +x corner to the door's free edge, and up to the hinge
+const backLeather = part('Back leatherette', mesh(wrapUV(seamless(merge(
   panelZ(-FLAT, FLAT, Y_BOT + GAP, Y_TOP0 - GAP, -HD, -HD + LEA, [[42, FLAT, 20, 40, [FW]]], [-FLAT, FLAT]),
   exY(band(i => cBLb(i), 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
   exY(band(i => [...cBR(i), [HW - i, DOOR_Z]], 0, LEA), Y_BOT + GAP, Y_TOP0 - GAP),
-)), -53, true), M.band));
+)), -53, true), M.band), [0, 0, 0], { parent: door, spec: 'Ink leatherette, 0.4 mm: the back door\'s own panel, cut out for the film-reminder window' });
 door.add(mesh(exZ(rrP(4.16, 15.76, 2.08, CASSETTE[0], LENS_Y), -HD + 0.15, -HD + 1.2), M.window));
-part('Back door', door, [0, 0, 0], { parent: doorG, spec: 'Hinged back (hinge on the left back corner), 1.3 mm shell under Ink leatherette, film-reminder window' });
+part('Back door', door, [0, 0, 0], { parent: doorG, spec: 'Hinged back (hinge on the left back corner), 1.3 mm shell, film-reminder window' });
 const pressurePlate = part('Pressure plate', mesh(moved(plateZ(38, 39, 2, 1.0, 0.2), 0, LENS_Y, FILM_Z - 1.16), M.blackSoft), [0, 0, 0], { parent: doorG, spec: 'Holds the film flat on the rails' });
 
-/* ---------- film and cassette ---------- */
+/* ---------- film, cassette and take-up spool ----------
+   One group: they come out of the back together, the way a film goes in. The strip leaves the cassette's lip, lies
+   flat across the gate and past the sprocket, bends into the take-up chamber and is wound on the spool, its end in
+   the core's slot. */
 const filmG = group('Film and cassette');
+const FRAMES_REST = 12, TAKEUP_TURN = 130 / 360 * 3.9 / 1.8;   // frames wound at rest; turns of the take-up spool per frame: the 130 degree stroke through its 3.9 : 1.8 gear pair, 0.78 of a turn
 let filmTex;
 {
   const f = new THREE.Group();
@@ -3134,8 +3268,28 @@ let filmTex;
   }
   // the strip: flat across the gate, then the leader curls onto the take-up core. A ribbon with real perforations
   // (cut out of the texture), 8 to the 38 mm frame, so winding one frame moves the picture exactly one tile.
-  const line = [[36, FILM_Z - 0.075], [-36, FILM_Z - 0.075]];
-  for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; line.push([u * u * -36 + 2 * u * t * -44.5 + t * t * -47.9, u * u * (FILM_Z - 0.075) + 2 * u * t * (FILM_Z - 0.075) + t * t * -8.7]); }
+  // The roll: WRAPS turns on the 12 mm core. The turns are drawn 0.3 mm apart so that they can be told apart (real
+  // film is 0.14 mm thick): estimate. The film is wound against its curl, emulsion out: it runs up the chamber's
+  // inner wall to the front of the roll, so the spool turns against the sprocket and a plain gear pair can drive it.
+  const zf = FILM_Z - 0.075, WRAPS = 2.6, LAYER = 0.3, R_CORE = 6.12, R_ROLL = R_CORE + WRAPS * LAYER;
+  const P1 = [-36.6, zf], pa = Math.atan2(P1[1] - TAKEUP[1], P1[0] - TAKEUP[0]), A0 = pa + Math.acos(R_ROLL / Math.hypot(P1[0] - TAKEUP[0], P1[1] - TAKEUP[1])), A_END = A0 + WRAPS * 2 * Math.PI;
+  const onRoll = (r, a) => [TAKEUP[0] + r * Math.cos(a), TAKEUP[1] + r * Math.sin(a)];
+  const T1 = onRoll(R_ROLL, A0), B0 = [-33, zf], B2 = [P1[0] + (T1[0] - P1[0]) * 0.4, P1[1] + (T1[1] - P1[1]) * 0.4];
+  const line = [[36, zf], B0];
+  for (let i = 1; i <= 8; i++) { const t = i / 8, u = 1 - t; line.push([u * u * B0[0] + 2 * u * t * P1[0] + t * t * B2[0], u * u * B0[1] + 2 * u * t * P1[1] + t * t * B2[1]]); }   // an easy bend out of the film plane
+  for (let i = 0, n = Math.round(WRAPS * 40); i <= n; i++) line.push(onRoll(R_ROLL - WRAPS * LAYER * i / n, A0 + WRAPS * 2 * Math.PI * i / n));
+  line.push(onRoll(R_CORE - 3.2, A_END));   // the end of the leader, pushed into the slot
+  {
+    // take-up spool: a bright 12 mm core slotted for the leader (the slot runs the core's whole length, so it shows
+    // below and above the film), two flanges and a drive hub. The inner group is set so that the slot holds the
+    // leader's end with the rest count of frames wound.
+    const tu = new THREE.Group(), core = new THREE.Group(); tu.add(core);
+    const slotted = [...arcP(0, 0, 6, 94.8, 445.2, 44), [0.5, 2.2], [-0.5, 2.2]];
+    core.add(mesh(merge(exY(slotted, 9, 49), exY(circ(0, 0, 10, 48), 8, 9, [], 0.3, 2), exY(circ(0, 0, 10, 48), 49, 49.9, [], 0.3, 2), cylY(2.5, 49.9, 52, 0, 0, 20), cylY(3.2, 7.4, 8, 0, 0, 20)), M.spool));
+    core.rotation.y = Math.PI / 2 - A_END + FRAMES_REST * TAKEUP_TURN * 2 * Math.PI;
+    takeupObj = tu;
+    part('Take-up spool', tu, [TAKEUP[0], 0, TAKEUP[1]], { parent: filmG, spec: '12 mm slotted core; a full 36-exposure roll is about 20.7 mm across. It leaves with the film in the exploded view' });
+  }
   {
     const pos = [], uv = [], y0 = 12.5, y1 = 47.5; let s = 0;
     for (let i = 0; i < line.length - 1; i++) {
@@ -3181,7 +3335,7 @@ const sheetText = (x, text, mx, my, size, track = 0) => {
 
 /* ---------- bottom plate ---------- */
 const bottomG = group('Bottom plate assembly');
-const BATTERY = [24, 6], RELEASE = [-26, -6];
+const BATTERY = [24, 6], RELEASE = [SPROCKET[0], SPROCKET[1]];   // the rewind release is on the sprocket's axis: pressed, its pin lifts the sprocket's clutch off the drive
 {
   const holes = () => [circ(0, 0, 5.2, 36), circ(BATTERY[0], BATTERY[1], 6.9, 36), circ(RELEASE[0], RELEASE[1], 2.2, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 1.6, 16))];
   // the underside, as the bottom view shows it: +x to the right, the front (+z) up
@@ -3193,15 +3347,16 @@ const BATTERY = [24, 6], RELEASE = [-26, -6];
   M.plateBottom = engraved(M.plate, maps, true);
   const bp = new THREE.Group();
   bp.add(mesh(sheetUV(wrapUV(merge(
-    // a tray: 2.25 floor with real openings (tripod bush, battery, rewind release, three screws) and a 1.5 rim
-    upright(exY(fullP(0), 0, 2.25, holes(), 0.75), y => y > 1.49),
-    upright(exY(fullP(0), 1.2, Y_BOT - 0.15, [fullP(WALL)], 0.3), y => y < 2.0),   // rim, chamfered along the seam
-    // screw seats: each r 1.6 hole is a counterbore 1.0 deep with a r 0.9 through-hole in its floor (hardware check)
-    BOTTOM_SCREWS.map(p => exY(circ(p[0], p[1], 1.6, 16), 1.0, 2.25, [circ(p[0], p[1], 0.9, 16)])),
+    // a pressed tray: the floor, with real openings (tripod bush, battery, rewind release, three screws), bent up
+    // through a 0.5 radius into a 0.8 lip that meets the body
+    upright(exY(fullP(0), 0, DECK, holes(), EDGE, 6), y => y > DECK - EDGE - 0.01),
+    upright(exY(fullP(0), DECK - EDGE - 0.2, Y_BOT - 0.15, [fullP(PLATE)], 0.2), y => y < DECK),   // the lip, chamfered along the seam
+    // screw seats: each r 1.6 hole is a counterbore with a r 0.9 through-hole in its floor (hardware check)
+    BOTTOM_SCREWS.map(p => exY(circ(p[0], p[1], 1.6, 16), 0.6, DECK, [circ(p[0], p[1], 0.9, 16)])),
   ), -FLAT), 124, 36, [{ test: (n, c) => n[1] < -0.9 && c[1] < 0.05, at: (x, y, z) => [x + 62, 17 - z] }]), M.plateBottom));
-  // inside, the tray is bare metal
-  bp.add(mesh(merge(exY(fullP(WALL + 0.02), 2.25, 2.33, [...holes().slice(0, 3), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.9, 16))]), exY(fullP(WALL), 2.3, Y_BOT - 0.15, [fullP(WALL + 0.08)])), M.plateInner));
-  part('Bottom plate', bp, [0, 0, 0], { parent: bottomG, spec: 'Painted or powder-coated plate, hollow, 1.5 mm rim; engraved after coating and filled with Ink' });
+  // inside, the tray is bare brass
+  bp.add(mesh(merge(exY(fullP(PLATE + 0.02), DECK, DECK + 0.08, [...holes().slice(0, 3), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.9, 16))]), exY(fullP(PLATE), DECK + 0.05, Y_BOT - 0.15, [fullP(PLATE + 0.08)])), M.plateInner));
+  part('Bottom plate', bp, [0, 0, 0], { parent: bottomG, spec: 'Pressed brass, 0.8 mm, a tray with a 0.5 mm edge radius and a lip; satin enamel; engraved through the enamel and filled with Ink' });
 }
 const bottomKids = [];
 {
@@ -3210,10 +3365,10 @@ const bottomKids = [];
   cap.add(mesh(box(-4.3, 4.3, 0.045, 0.5, -0.6, 0.6), M.pit));      // coin slot
   bottomKids.push([part('Battery cap', cap, [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Coin-slot cap' }), 19]);
   bottomKids.push([part('Battery', mesh(cylY(5.8, 1.1, 6.5, 0, 0, 40), M.steelPlain), [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'One SR44, 11.6 x 5.4 mm, for the meter only' }), 12.5]);
-  bottomKids.push([part('Rewind release', mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 5.5], [0, 5.5]], 32), M.steelPlain), [RELEASE[0], 0, RELEASE[1]], { parent: bottomG, spec: 'Press before rewinding' }), 14]);
+  bottomKids.push([part('Rewind release', mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 5.5], [0.9, 5.7], [0.9, 7.3], [0, 7.3]], 32), M.steelPlain), [RELEASE[0], 0, RELEASE[1]], { parent: bottomG, spec: 'Press before rewinding: its pin lifts the sprocket\'s clutch, so the film can run back' }), 14]);
   const heads = [], slots = [];
   BOTTOM_SCREWS.forEach((p, i) => {
-    heads.push(cylY(1.5, 0.15, 1.0, p[0], p[1], 20), cylY(0.8, 1.0, 4.2, p[0], p[1], 12));
+    heads.push(cylY(1.5, 0.15, 0.6, p[0], p[1], 20), cylY(0.8, 0.6, 4.2, p[0], p[1], 12));
     slots.push(new THREE.BoxGeometry(2.3, 0.3, 0.4).rotateY(0.4 + i * 0.9).translate(p[0], 0.28, p[1]));
   });
   const sc = new THREE.Group(); sc.add(mesh(merge(heads), M.steelPlain), mesh(merge(slots), M.pit));
@@ -3223,18 +3378,55 @@ const bottomKids = [];
 /* ---------- top plate ---------- */
 const topG = group('Top plate assembly');
 const FINDER_X = 33.5, RF_X = -6.5, WIN_Y = 65;         // rangefinder base 40 mm (hardware bounded test)
-const SHUTTER = [-50, 6], LEVER = [-44, -8], COUNTER = [-33, -6], SHOE = [0, -2], CRANK = [46, -0.5];
-const DIAL = [COUNTER[0], COUNTER[1] + 8], DIAL_Y = Y_TOP - 2.75;   // the counter dial turns under the deck; its numerals pass under the window. Layout assumed.
+const LOGO_X = -31.5;                                   // centre of the mark and name on the front of the top plate
+// The frame counter's window stands clear of the release and the lever hub, in the open deck between the hub and the
+// shoe, on the sprocket's line (x -26), where a drive from the sprocket's shaft could reach it (the drive itself is not
+// modelled). The dial's axis is CAM_C ahead of the sprocket's, and its numerals pass under the window DIAL_R further on.
+// Layout: estimate.
+const CAM_C = 6, DIAL_R = 6;
+const SHUTTER = [-47, 7], LEVER = [-44, -8], COUNTER = [SPROCKET[0], SPROCKET[1] + CAM_C + DIAL_R], SHOE = [0, -2], CRANK = [46, -0.5];
+const DIAL = [COUNTER[0], COUNTER[1] - DIAL_R], DIAL_Y = Y_LOW - 2.45;   // the counter dial turns under the deck; its numerals pass under the window. Layout assumed.
 const BATT_CHECK = [15, WIN_Y];   // battery-check button on the back of the top plate (the finder needle shows the result; no lamp: an LED needs more than one SR44 gives). Position assumed
 let counterDial;
+const DIAL_DIR = 1;   // which way round the numerals run
 {
   const tp = new THREE.Group();
   const T0 = Y_TOP0 + 0.15;   // the walls stop just short of the body: the seam
-  const deckHoles = () => [circ(SHUTTER[0], SHUTTER[1], 2.2, 16), circ(LEVER[0], LEVER[1], 2.6, 16), circ(COUNTER[0], COUNTER[1], 2.4, 20), circ(CRANK[0], CRANK[1], 3.2, 20)];
+  // openings: in the lower deck the release stem, the lever shaft and the counter window; in the upper deck the rewind
+  // shaft, and under the shoe its four screws and the lead to its contact
+  const loHoles = () => [circ(SHUTTER[0], SHUTTER[1], 2.2, 16), circ(LEVER[0], LEVER[1], 2.6, 16), circ(COUNTER[0], COUNTER[1], 2.4, 20)];
+  const hiHoles = () => [circ(CRANK[0], CRANK[1], 3.2, 20), circ(SHOE[0], SHOE[1] - 1.2, 1.3, 14), ...[[-3.6, 3.6], [3.6, 3.6], [-3.6, -6], [3.6, -6]].map(p => circ(SHOE[0] + p[0], SHOE[1] + p[1], 0.7, 10))];
+  // the two decks in plan: the upper one ends at the step; the lower one runs lap mm on under it
+  const hiP = (i, lap = 0) => [[STEP_X + lap, -HD + i], ...cBR(i), ...cFR(i), [STEP_X + lap, HD - i]];
+  const loP = (i, lap = 0) => [[STEP_X + lap, HD - i], ...cFL(i), ...cBL(i), [STEP_X + lap, -HD + i]];
+  const noEnd = g => { g = plain(g); const p = g.attributes.position; return keepFaces(g, i => !inPlane(p, i, p.getX, [STEP_X])); };
+  // the four walls between two insets, from y0 up to `cut` below each deck. The lever end is the lower one.
+  const walls = (a, b, y0, cut, front, back) => [
+    exZ(rectP(STEP_X, FLAT, y0, Y_TOP - cut), HD - b, HD - a, front), noEnd(exZ(rectP(-FLAT, STEP_X, y0, Y_LOW - cut), HD - b, HD - a)),
+    exZ(rectP(STEP_X, FLAT, y0, Y_TOP - cut), -HD + a, -HD + b, back), noEnd(exZ(rectP(-FLAT, STEP_X, y0, Y_LOW - cut), -HD + a, -HD + b)),
+    exY(band(i => [...cBR(i), ...cFR(i)], a, b), y0, Y_TOP - cut), exY(band(i => [...cFL(i), ...cBL(i)], a, b), y0, Y_LOW - cut),
+  ];
   const frontWin = () => [rrP(8, 8, 0.8, RF_X, WIN_Y), rrP(17, 11, 1.2, FINDER_X, WIN_Y)], backWin = () => [rrP(9, 7, 1.4, FINDER_X, WIN_Y)];
   // the engraving sheet: the deck as the photographer sees it (-x to the right, front up), then the front and the back wall
   const maps = engraveMaps(124 * SHEET, 80 * SHEET, x => {
-    sheetText(x, 'LATENT', -30 + 62, 34 + (Y_TOP - WIN_Y), 2.9, 0.22);                 // wordmark, front face, x -42 to -18
+    {
+      // The mark and the name, on the front face left of the rangefinder window, on the windows' centre line: the
+      // empty landscape 3:2 frame (corner arms a quarter of its short side, as everywhere in the brand) and LATENT
+      // beside it. Frame 8.4 x 5.6, stroke 0.3, 3 mm of air, name 2.5 high: sizes estimated.
+      const FH = 5.6, FW = FH * 1.5, ARM = FH / 4, SW = 0.3, AIR = 3.0, NAME = 2.5, TRACK = 0.22, cy = 34 + (Y_TOP - WIN_Y);
+      x.font = `500 ${NAME * SHEET}px ${FONT}`; try { x.letterSpacing = (TRACK * NAME * SHEET) + 'px'; } catch (e) {}
+      const nameW = x.measureText('LATENT').width / SHEET - TRACK * NAME, x0 = LOGO_X + 62 - (FW + AIR + nameW) / 2, k = SHEET, h = SW / 2;
+      x.lineWidth = SW * k; x.lineCap = 'butt'; x.lineJoin = 'miter';
+      const L = x0 + h, Rr = x0 + FW - h, T = cy - FH / 2 + h, B = cy + FH / 2 - h;
+      x.beginPath();
+      x.moveTo(L * k, (T - h + ARM) * k); x.lineTo(L * k, T * k); x.lineTo((L - h + ARM) * k, T * k);
+      x.moveTo((Rr + h - ARM) * k, T * k); x.lineTo(Rr * k, T * k); x.lineTo(Rr * k, (T - h + ARM) * k);
+      x.moveTo(Rr * k, (B + h - ARM) * k); x.lineTo(Rr * k, B * k); x.lineTo((Rr + h - ARM) * k, B * k);
+      x.moveTo((L - h + ARM) * k, B * k); x.lineTo(L * k, B * k); x.lineTo(L * k, (B + h - ARM) * k);
+      x.stroke();
+      x.textAlign = 'left'; x.textBaseline = 'middle';
+      x.fillText('LATENT', (x0 + FW + AIR) * k, (cy + NAME * 0.04) * k);
+    }
     // film-plane mark on the deck, on the film plane (z -13)
     const fx = (62 - 21) * SHEET, fy = (17 - FILM_Z) * SHEET;
     x.lineWidth = 0.3 * SHEET; x.beginPath(); x.arc(fx, fy, 1.25 * SHEET, 0, Math.PI * 2); x.stroke();
@@ -3245,27 +3437,25 @@ let counterDial;
   }, ON_PAINT);
   M.plateTop = engraved(M.plate, maps, true);
   tp.add(mesh(sheetUV(wrapUV(seamless(merge(
-    // deck, with openings for the release stem, lever shaft, counter window and rewind shaft; its lower bevel is buried in the walls
-    upright(exY(fullP(0), Y_TOP - 2.25, Y_TOP, deckHoles(), 0.75), y => y < Y_TOP - WALL + 0.01),
-    // walls, 1.5 thick: front with the rangefinder and finder windows, back with the eyepiece opening, and the two round ends
-    exZ(rectP(-FLAT, FLAT, T0 + 0.5, Y_TOP - WALL), HD - WALL, HD, frontWin()),
-    exZ(rectP(-FLAT, FLAT, T0 + 0.5, Y_TOP - WALL), -HD, -HD + WALL, backWin()),
-    exY(band(i => [...cBR(i), ...cFR(i)], 0, WALL), T0 + 0.5, Y_TOP - WALL),
-    exY(band(i => [...cFL(i), ...cBL(i)], 0, WALL), T0 + 0.5, Y_TOP - WALL),
-    // the foot of the walls: a ring with a 0.3 mm chamfer on its lower edge, which catches the light along the seam
-    upright(exY(fullP(0), T0, T0 + 0.9, [fullP(WALL)], 0.3), y => y > T0 + 0.45),
+    // the two decks, each bent down through a 0.5 radius into the walls (their lower bevels are buried in them); the
+    // upper deck's edge at STEP_X is the pressed step, and the lower deck runs on 1 mm under it
+    upright(exY(hiP(0), Y_TOP - DECK, Y_TOP, hiHoles(), EDGE, 6), y => y < Y_TOP - DECK + EDGE + 0.01),
+    upright(exY(loP(0, 1), Y_LOW - DECK, Y_LOW, loHoles(), EDGE, 6), y => y < Y_LOW - DECK + EDGE + 0.01),
+    // walls, 0.8 thick: front with the rangefinder and finder windows, back with the eyepiece opening, and the two round ends
+    walls(0, PLATE, T0 + 0.5, DECK - EDGE, frontWin(), backWin()),
+    // the foot of the walls: a ring with a 0.2 mm chamfer on its lower edge, which catches the light along the seam
+    upright(exY(fullP(0), T0, T0 + 0.9, [fullP(PLATE)], 0.2), y => y > T0 + 0.45),
   )), -FLAT), 124, 80, [
-    { test: (n, c) => n[1] > 0.9 && c[1] > Y_TOP - 0.05, at: (x, y, z) => [62 - x, 17 - z] },
+    { test: (n, c) => n[1] > 0.9 && c[1] > Y_LOW - 0.05, at: (x, y, z) => [62 - x, 17 - z] },
     { test: (n, c) => n[2] > 0.9 && c[2] > HD - 0.05, at: (x, y) => [x + 62, 34 + Y_TOP - y] },
     { test: (n, c) => n[2] < -0.9 && c[2] < -HD + 0.05, at: (x, y) => [62 - x, 56 + Y_TOP - y] },
   ]), M.plateTop));
-  // inside, the shell is bare metal: a hollow part reads as walls, not as a white glow
+  // inside, the shell is bare brass, with the same openings and the step the other way up
   tp.add(mesh(seamless(merge(
-    exY(fullP(WALL + 0.02), Y_TOP - 2.33, Y_TOP - 2.25, deckHoles()),
-    exZ(rectP(-FLAT, FLAT, T0, Y_TOP - 2.3), HD - WALL - 0.08, HD - WALL, frontWin()),
-    exZ(rectP(-FLAT, FLAT, T0, Y_TOP - 2.3), -HD + WALL, -HD + WALL + 0.08, backWin()),
-    exY(band(i => [...cBR(i), ...cFR(i)], WALL, WALL + 0.08), T0, Y_TOP - 2.3),
-    exY(band(i => [...cFL(i), ...cBL(i)], WALL, WALL + 0.08), T0, Y_TOP - 2.3),
+    exY(hiP(PLATE + 0.02, 1), Y_TOP - DECK - 0.08, Y_TOP - DECK, hiHoles()),
+    exY(loP(PLATE + 0.02, 1), Y_LOW - DECK - 0.08, Y_LOW - DECK, loHoles()),
+    box(STEP_X + 1, STEP_X + 1.08, Y_LOW - DECK - 0.08, Y_TOP - DECK, -HD + PLATE, HD - PLATE),
+    walls(PLATE, PLATE + 0.08, T0, DECK + 0.04, frontWin(), backWin()),
   )), M.plateInner));
   // window frames and cover glasses
   const rfF = frameZ(10, 10, 1.2, 8, 8, 0.8, 0.9, 0.25).translate(RF_X, WIN_Y, HD - 0.05);
@@ -3273,41 +3463,51 @@ let counterDial;
   const eyeF = frameZ(14, 12, 3.0, 9, 7, 1.4, 1.7, 0.5).rotateY(Math.PI).translate(FINDER_X, WIN_Y, -HD + 0.05);
   tp.add(mesh(merge(rfF, vfF), M.black), mesh(eyeF, M.blackSoft));
   const panes = mesh(merge(
-    exZ(rrP(7.96, 7.96, 0.78, RF_X, WIN_Y), HD - 1.0, HD - 0.5), exZ(rrP(16.96, 10.96, 1.18, FINDER_X, WIN_Y), HD - 1.0, HD - 0.5),
-    exZ(rrP(8.96, 6.96, 1.38, FINDER_X, WIN_Y), -HD + 0.5, -HD + 1.0),
-  ), M.finderGlass);
+    exZ(rrP(7.96, 7.96, 0.78, RF_X, WIN_Y), HD - 0.75, HD - 0.25), exZ(rrP(16.96, 10.96, 1.18, FINDER_X, WIN_Y), HD - 0.75, HD - 0.25),
+    exZ(rrP(8.96, 6.96, 1.38, FINDER_X, WIN_Y), -HD + 0.25, -HD + 0.75),
+  ), M.paneGlass);
   tp.add(panes);
+  // Assembled, a finder window is dark glass: the optics behind it are in the dark, and all that shows is a faint warm
+  // patch from the beamsplitter. So the cover glasses carry most of the picture while the plate is on the camera, and
+  // clear to plain glass as the plate lifts away from the rangefinder unit, where there is nothing dark behind them.
+  const PANE_REST = 0.8, PANE_OFF = 0.62;
+  panes.onBeforeRender = () => { M.paneGlass.opacity = PANE_REST + (PANE_OFF - PANE_REST) * smooth((topG.position.y - rfG.position.y) / 14); };
   // battery check: a button on the back beside the eyepiece
   tp.add(mesh(latheZ([[1.5, 0], [2.3, 0], [2.3, 0.45], [1.9, 0.7], [1.5, 0.7], [1.5, 0]], 32).rotateY(Math.PI).translate(BATT_CHECK[0], BATT_CHECK[1], -HD + 0.02), M.steelPlain));
   tp.add(mesh(latheZ([[0, 0], [1.42, 0], [1.42, 0.8], [1.1, 1.1], [0, 1.1]], 28).rotateY(Math.PI).translate(BATT_CHECK[0], BATT_CHECK[1], -HD + 0.02), M.blackSoft));
   // frame counter dial: numerals engraved round a disc that turns one step (9 degrees) a frame
   {
-    const Sz = 768, k = Sz / 19.2, draw = (x, ink) => {
+    const Sz = 768, k = Sz / 17.4, draw = (x, ink) => {
       for (let i = 0; i < 40; i++) {
-        x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(i * 9)); x.translate(0, -8 * k); x.rotate(Math.PI);
+        x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(i * DIAL_DIR * 9)); x.translate(0, -DIAL_R * k);   // the window is on the lens side of the dial's centre, so a numeral's foot is toward the rim
         const t = i === 0 ? 'S' : i === 1 ? '1' : i % 2 === 0 && i <= 36 ? String(i) : null;
-        if (t) { x.font = `600 ${1.5 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.05 * k); }
+        if (t) { x.font = `600 ${1.3 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.05 * k); }
         else { x.beginPath(); x.arc(0, 0, 0.2 * k, 0, Math.PI * 2); x.fill(); }
         x.restore();
       }
     };
     const maps = engraveMaps(Sz, Sz, draw, { paint: PAPER_FILL, fill: INK_FILL, rough: 0.55, metal: 0, fillRough: 0.8, depth: 1.6 });
-    counterDial = mesh(new THREE.CircleGeometry(9.6, 48).rotateX(-Math.PI / 2), engraved(new THREE.MeshStandardMaterial({ color: 0xffffff }), maps));
+    // (the dial rides with the plate on its post, as before; what drives it is not modelled: the camera's internal
+    // architecture is being redesigned, and comes as its own brief)
+    counterDial = mesh(new THREE.CircleGeometry(8.7, 48).rotateX(-Math.PI / 2), engraved(new THREE.MeshStandardMaterial({ color: 0xffffff }), maps));
     counterDial.position.set(DIAL[0], DIAL_Y, DIAL[1]);
     tp.add(counterDial, mesh(cylY(1.0, Y_TOP0 + 1, DIAL_Y, DIAL[0], DIAL[1], 12), M.zinc));
   }
-  part('Top plate', tp, [0, 0, 0], { parent: topG, spec: 'Painted or powder-coated plate, hollow, 1.5 mm walls; rangefinder and finder windows 40 mm apart; engraved after coating and filled with Ink' });
+  part('Top plate', tp, [0, 0, 0], { parent: topG, spec: 'Pressed brass, 0.8 mm, with a 0.5 mm edge radius and a 0.6 mm step down at the lever end; satin enamel; rangefinder and finder windows 40 mm apart; mark, name and scales engraved through the enamel and filled with Ink' });
   noShadow(panes); noShadow(counterDial); tp.children[1].castShadow = false;
 }
+
 const topKids = [];
 let advance, release;
 {
   // shutter release: the one teal part. The button is the group's last child (the product page presses it).
   const sh = new THREE.Group();
-  sh.add(mesh(merge(latheY([[6.0, 0], [6.0, 1.5], [5.5, 2.1], [4.6, 2.1], [4.6, 0.6], [0, 0.6]]), cylY(1.6, -2.2, 0.3, 0, 0, 20)), M.steelPlain));
-  const btn = mesh(latheY([[4.3, -1.4], [4.3, 3.3], [3.9, 3.7], [3.4, 3.7], [1.5, 3.25], [1.15, 3.25], [1.15, 1.6], [0, 1.6]]), M.button);
+  // (ergonomics audit 3a: 15 mm from the end; a smooth fixed collar 13 across and 2 high; the button 10 across, its top
+  // 5.5 above the deck, with a shallow dish 7 across for the fingertip)
+  sh.add(mesh(latheY([[6.5, 0], [6.5, 1.6], [6.1, 2.0], [5.2, 2.0], [5.2, 0.6], [0, 0.6]]), M.steelPlain));
+  const btn = mesh(latheY([[5.0, -1.4], [5.0, 4.5], [4.6, 4.9], [3.5, 4.9], [1.5, 4.45], [1.15, 4.45], [1.15, 2.8], [0, 2.8]]), M.button);
   btn.position.y = 0.6; sh.add(btn); release = btn;
-  topKids.push([part('Shutter release', sh, [SHUTTER[0], Y_TOP, SHUTTER[1]], { parent: topG, spec: 'Threaded for a cable release' }), 12]);
+  topKids.push([part('Shutter release', sh, [SHUTTER[0], Y_LOW, SHUTTER[1]], { parent: topG, spec: 'Threaded for a cable release' }), 12]);
 
   // advance lever: the group is the pivot. Hub 14 mm, arm 22 mm set back from the pivot so it clears the frame counter.
   const adv = new THREE.Group();
@@ -3324,29 +3524,20 @@ let advance, release;
   const tip = mesh(latheY([[2.1, 0], [2.1, 0.7], [1.8, 1.0], [0, 1.0]], 40), M.blackSoft); tip.position.set(Ln, 3.2, -OFF); adv.add(tip);
   // hub cap: smooth, with a turned step and a recessed centre (a knurled one reads as a wind knob)
   const hub = new THREE.Group();
-  hub.add(mesh(latheY([[7.0, 0], [7.0, 1.5], [6.7, 1.9], [6.3, 1.9], [6.0, 2.5], [2.2, 2.5], [2.2, 2.0], [0, 2.0]]), M.steel));
+  hub.add(mesh(latheY([[7.0, 0], [7.0, 0.8], [6.7, 1.1], [6.3, 1.1], [6.0, 1.5], [2.2, 1.5], [2.2, 1.1], [0, 1.1]]), M.steel));   // 1.5 high, top at 4.7: lower than the button (audit 3b)
   hub.position.y = 3.2; adv.add(hub);
   adv.rotation.y = rad(8);   // rest: folded along the back edge, tip toward the middle. Rest angle assumed.
-  topKids.push([part('Advance lever', adv, [LEVER[0], Y_TOP, LEVER[1]], { parent: topG, spec: 'Single stroke, 130 degrees, 30 degree stand-off that wakes the meter' }), 12]);
+  topKids.push([part('Advance lever', adv, [LEVER[0], Y_LOW, LEVER[1]], { parent: topG, spec: 'Single stroke, 130 degrees, 30 degree stand-off that wakes the meter' }), 12]);
   advance = adv;
 
   // frame counter window: a bezel and a domed glass over the dial
   const fc = new THREE.Group();
   fc.add(mesh(latheY([[2.4, -2.2], [3.5, 0], [3.5, 0.5], [3.2, 0.8], [2.7, 0.8], [2.6, 0.35], [2.4, 0.3], [2.4, -2.2]], 48), M.steelPlain));
   const dome = mesh(cap(2.6, 0.5, 0), M.clearGlass); dome.rotation.x = -Math.PI / 2; dome.position.y = 0.38; fc.add(dome);
-  topKids.push([part('Frame counter', fc, [COUNTER[0], Y_TOP, COUNTER[1]], { parent: topG, cast: false, spec: 'Counts up; resets when the back opens' }), 12]);
+  topKids.push([part('Frame counter', fc, [COUNTER[0], Y_LOW, COUNTER[1]], { parent: topG, cast: false, spec: 'Counts up; resets when the back opens' }), 12]);
 
-  // hot shoe, over the lens axis and above the rangefinder beam
-  const shoe = new THREE.Group();
-  const railShape = new THREE.Shape();
-  railShape.moveTo(-10.3, 0); railShape.lineTo(-10.3, 3.5); railShape.lineTo(-6.4, 3.5); railShape.lineTo(-6.4, 2.6); railShape.lineTo(-9.3, 2.6); railShape.lineTo(-9.3, 0); railShape.closePath();   // 18.6 between the rails: the ISO 518 foot
-  let rail = new THREE.ExtrudeGeometry(railShape, { depth: 17.5, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelOffset: -0.2, bevelSegments: 2 });
-  rail.translate(0, 0, -8.75); rail = crease(rail);
-  shoe.add(mesh(merge(box(-9.25, 9.25, 0, 0.7, -8.7, 8.7), rail, box(-9.2, 9.2, 0.72, 2.12, 7.65, 8.55)), M.steelFlat));
-  const r2 = mesh(rail, M.steelFlat); r2.scale.x = -1; shoe.add(r2);
-  const screws = [[-3.6, 3.6], [3.6, 3.6], [-3.6, -6], [3.6, -6]].map(p => latheY([[1.0, 0], [1.0, 0.25], [0.8, 0.4], [0, 0.4]], 20).translate(p[0], 1.02, p[1]));
-  shoe.add(mesh(merge(box(-5.8, 5.8, 0.71, 1.01, -8.45, 6.05), screws, latheY([[1.5, 0], [1.5, 0.22], [1.2, 0.32], [0, 0.32]], 32).translate(0, 1.1, -1.2)), M.steel));
-  shoe.add(mesh(latheY([[2.7, 0], [2.7, 0.12], [0, 0.12]], 32).translate(0, 1.02, -1.2), M.blackSoft));
+  // hot shoe, over the lens axis and above the rangefinder beam: the shared part, 18.6 mm between the rails (the ISO 518 foot)
+  const shoe = accessoryShoe({ hw: 10.3, rail: 1.0, len: 17.5, env: envOnPlate });
   topKids.push([part('Hot shoe', shoe, [SHOE[0], Y_TOP, SHOE[1]], { parent: topG, spec: 'X contact, synchronised at every speed' }), 12]);
 
   // rewind crank: knob 18 mm with a fold-out crank, coaxial with the cassette; the shaft runs down a 6 mm sleeve that
@@ -3423,6 +3614,7 @@ let focusTurn, frontMove, apertureRing, irisSet, shutterSet, cockArm;
 const focusUnit = [];  // one inner group per part forward of the collar: they all move with the focus
 // put a finished part's contents in a group of their own that the focus can slide (the exploded view moves the part itself)
 const unit = g => { const u = new THREE.Group(); u.add(...g.children); g.add(u); focusUnit.push(u); return g; };
+const GROW = 1.2;      // the aperture ring is 5.2 long, not 4.0 (grip 3.0: ergonomics audit 3c), so the helicoid's front, the focus ring and the front cell sit this much further forward. Lens 61.2 mm overall: to be confirmed by hardware
 const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 mm for a 40 mm f/1.7)
 {
   const mt = new THREE.Group();
@@ -3460,6 +3652,11 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
   rc.add(...rg);
   lensKids.push([Lp('Rear cell', unit(rc), { spec: 'Rear group of the 40 mm f/1.7 (6 elements in 4 groups), coated; screws into the back of the shutter housing' }), 9.1, 26.4, 8]);
   rg.forEach(noShadow);
+  // (out of the camera the rear group has the bright room behind it: it takes on body the same way the front cell does, below)
+  for (const m of rg) {
+    const mat = m.material = m.material.clone(), env = mat.envMapIntensity, alpha = mat.opacity;
+    m.onBeforeRender = () => { const k = smooth(lensG.position.z / 30); mat.envMapIntensity = env * (1 - 0.1 * k); mat.opacity = alpha * (1 + 4 * k); };
+  }
 
   // shutter housing: the escapement and speed cam, a drum round the rear cell's front. The speed ring's pin reaches its
   // cam ring (brass) through the tube's rear slot. Cocking arm on its rear rim.
@@ -3501,10 +3698,10 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
   // aperture ring: the scale at the back, coarse scallops in front. Its group turns with the aperture.
   // (no "2" on the scale: at 11 degrees a stop it sits 5 degrees from 1.7 and the two run together)
   const ar = new THREE.Group();
-  ar.add(mesh(latheZ([[HOLE, 27.6], [26.3, 27.6], [26.54, 27.8], [26.54, 29.8], [26.3, 29.8], [26.3, 31.6], [HOLE, 31.6], [HOLE, 27.6]]), M.barrel));
-  ar.add(mesh(gripZ(27.0, 29.8, 31.6, 22, 0.6, 'scallop', 0.3), M.barrelKnurl));
+  ar.add(mesh(latheZ([[HOLE, 27.6], [26.3, 27.6], [26.54, 27.8], [26.54, 29.8], [26.3, 29.8], [26.3, 31.6 + GROW], [HOLE, 31.6 + GROW], [HOLE, 27.6]]), M.barrel));
+  ar.add(mesh(gripZ(27.0, 29.8, 31.6 + GROW, 22, 0.6, 'scallop', 0.3), M.barrelKnurl));
   ar.add(bandZ(26.6, 27.8, 29.8, engraved(M.barrel, scaleMaps(26.6, 2.0, [1.7, 2.8, 4, 5.6, 8, 11, 16].map(N => ({ text: String(N), deg: stopsOf(N) * AP_DEG, size: 1.85 })), BLACK_ANO))));
-  lensKids.push([Lp('Aperture ring', unit(ar), { spec: 'f/1.7 to f/16, half-stop clicks. Coarse scallops' }), 27.6, 31.6, 5]);
+  lensKids.push([Lp('Aperture ring', unit(ar), { spec: 'f/1.7 to f/16, half-stop clicks. Coarse scallops, 3 mm wide' }), 27.6, 31.6 + GROW, 5]);
   apertureRing = ar;
 
   // helicoid tube (threads left out; turned grooves stand in for them) with the chrome depth-of-field ring at its front.
@@ -3512,23 +3709,22 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
   // degrees, the ring's seven steps) and the aperture ring reaches the iris through the front one (71 degrees, its
   // 6.47 stops). The coupling pins themselves are left out.
   const hc = new THREE.Group();
-  const tube = (z0, z1) => {
-    const hp = [[21.0, z0], [22.8, z0]];
-    for (let z = 19.6; z < 30.6; z += 1.1) for (const q of [[23.2, z], [23.2, z + 0.5], [22.8, z + 0.7], [22.8, z + 1.1]]) if (q[1] > z0 + 0.05 && q[1] < z1 - 0.05) hp.push(q);
-    hp.push([22.8, z1], [21.0, z1], [21.0, z0]);
-    return latheZ(hp);
-  };
-  const slotted = (z0, z1, deg) => exZ([...arcP(0, 0, 22.8, 90 + deg / 2, 450 - deg / 2, 72), ...arcP(0, 0, 21.0, 450 - deg / 2, 90 + deg / 2, 72)], z0, z1);
+  const TUBE_R = 22.74;   // the tube's wall under the thread's roots
+  const tube = (z0, z1) => latheZ([[21.0, z0], [TUBE_R, z0], [TUBE_R, z1], [21.0, z1], [21.0, z0]]);
+  const slotted = (z0, z1, deg) => exZ([...arcP(0, 0, TUBE_R, 90 + deg / 2, 450 - deg / 2, 72), ...arcP(0, 0, 21.0, 450 - deg / 2, 90 + deg / 2, 72)], z0, z1);
   const SLOTS = [[23.2, 24.8, 7 * AP_DEG], [27.8, 29.4, AP_STOPS * AP_DEG]];   // z0, z1, degrees: for the speed cam and for the iris ring
-  hc.add(mesh(merge(tube(19.0, SLOTS[0][0]), slotted(...SLOTS[0]), tube(SLOTS[0][1], SLOTS[1][0]), slotted(...SLOTS[1]), tube(SLOTS[1][1], 31.6)), M.brass));
-  hc.add(mesh(latheZ([[21.0, 31.65], [25.94, 31.65], [25.94, 33.5], [23.5, 33.5], [23.5, 32.5], [21.0, 32.5], [21.0, 31.65]]), M.chrome));
+  hc.add(mesh(merge(tube(19.0, SLOTS[0][0]), slotted(...SLOTS[0]), tube(SLOTS[0][1], SLOTS[1][0]), slotted(...SLOTS[1]), tube(SLOTS[1][1], 31.6 + GROW)), M.brass));
+  // the focusing thread, cut for real: V form, 0.75 pitch, 0.4 deep, crest 23.2, 11 starts (a lead of 8.25 mm, which is the
+  // 2.1 mm of travel in the ring's 90 degrees). It is cut away at the two slots. Pitch, depth and starts are estimates.
+  hc.add(mesh(threadZ(23.2, 0.4, 0.75, 11, 19.3, 31.3 + GROW, (deg, z) => SLOTS.some(s => z > s[0] - 0.2 && z < s[1] + 0.2 && Math.abs(deg - 90) < s[2] / 2), 96), M.brass));
+  hc.add(mesh(latheZ([[21.0, 31.65], [25.94, 31.65], [25.94, 33.5], [23.5, 33.5], [23.5, 32.5], [21.0, 32.5], [21.0, 31.65]]).translate(0, 0, GROW), M.chrome));
   // the sleeve that shows between the collar and the speed ring as the lens rides out: satin black
   hc.add(mesh(latheZ([[23.25, 18.5], [23.5, 18.5], [23.5, 21.3], [23.25, 21.3], [23.25, 18.5]]), M.barrel));
   // depth of field for a 0.03 mm circle: marks at +-1.28 degrees per stop number on the focus scale's 90 degrees
   const dof = [{ tick: 0.34, h: 1.8, deg: 0 }];
   for (const N of [4, 8, 16]) for (const sg of [-1, 1]) dof.push({ text: String(N), deg: sg * 1.283 * N, size: 1.3, dy: 0.12 }, { tick: 0.16, h: 0.42, deg: sg * 1.283 * N, dy: -0.69 });
-  hc.add(bandZ(26.0, 31.65, 33.5, engraved(M.chrome, scaleMaps(26.0, 1.85, dof, ON_CHROME))));
-  lensKids.push([Lp('Helicoid', unit(hc), { spec: '46 mm across; the whole lens rides 2.1 mm out on it, from infinity to 0.8 m. Slotted for the speed and aperture couplings. Chrome depth-of-field ring' }), 18.5, 33.5, 8]);
+  hc.add(bandZ(26.0, 31.65 + GROW, 33.5 + GROW, engraved(M.chrome, scaleMaps(26.0, 1.85, dof, ON_CHROME))));
+  lensKids.push([Lp('Helicoid', unit(hc), { spec: 'Turned brass, 46 mm across, with an 11-start focusing thread; the whole lens rides 2.1 mm out on it, from infinity to 0.8 m. Slotted for the speed and aperture couplings. Chrome depth-of-field ring' }), 18.5, 33.5 + GROW, 8]);
 
   // focus ring: distance scale (metres, and feet in Stone) behind finger scallops, with a thumb tab. The inner group
   // turns 90 degrees and rides forward 2.1 mm with the rest of the lens.
@@ -3549,7 +3745,7 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
     sc.push({ text: 'm', deg: 97.5, size: NUM, dy: ROW }, { text: 'ft', deg: 97.5, size: NUM, dy: -ROW, fill: STONE });
     focusTurn.add(bandZ(25.6, 33.8, 37.1, engraved(M.barrel, scaleMaps(25.6, 3.3, sc, BLACK_ANO))));
   }
-  lensKids.push([Lp('Focus ring', fr, { spec: 'Thumb tab, 0.8 m to infinity in 90 degrees; scale in metres and feet' }), 33.6, 39.0, 9]);
+  lensKids.push([Lp('Focus ring', fr, { spec: 'Thumb tab, 0.8 m to infinity in 90 degrees; scale in metres and feet' }), 33.6 + GROW, 39.0 + GROW, 9]);
 
   // front cell and name ring: 49 mm filter thread, meter cell in the bezel so it reads through a filter. The inner
   // group moves 2.1 mm with the focus.
@@ -3570,7 +3766,7 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
   // glass: front element (both surfaces) and the second group behind the first baffle steps
   const fg = [mesh(cap(16.0, 3.1, 38.0), M.glassFront), mesh(cap(14.6, 1.0, 37.4, true), M.glassBack), mesh(cap(12.4, 1.6, 34.5), M.glassInner), mesh(cap(10.6, 0.8, 33.3, true), M.glassInner2)];
   frontMove.add(...fg);
-  lensKids.push([Lp('Front cell', fcell, { spec: 'Front group and name ring, 49 mm filter thread, silicon meter cell in the bezel, coated glass' }), 38.1, 43.0, 8]);
+  lensKids.push([Lp('Front cell', fcell, { spec: 'Front group and name ring, 49 mm filter thread, silicon meter cell in the bezel, coated glass' }), 38.1 + GROW, 43.0 + GROW, 8]);
   fg.forEach(noShadow);
   // Out of the barrel the cell has the bright room behind it, not the dark of the lens, and its thin clear layers over
   // white read as a milky veil. So each surface takes on more body as the cell leaves the lens: the glass goes smoky
@@ -3580,6 +3776,15 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
     m.onBeforeRender = () => { const k = smooth(fcell.position.z / 30); mat.envMapIntensity = env * (1 - 0.1 * k); mat.opacity = alpha * (1 + 5 * k); };
   }
 }
+// The turned parts of the lens get their turning: texture coordinates that run round the axis (turnedUV), so the brass,
+// the chrome and the black rings draw their highlights the way the tool went; and the shutter's and the iris's housings
+// and the mount's inner face take the black-finished brass. Engraved bands keep their own coordinates (they have their
+// own materials), and so do the knurled grips.
+lensG.traverse(o => {
+  if (!o.isMesh) return;
+  if (o.material === M.black) o.material = M.housing;
+  if ([M.brass, M.chrome, M.barrel, M.housing].includes(o.material)) o.geometry = turnedUV(o.geometry);
+});
 // how far each lens part travels: stacked rear to front with its gap, starting from the fixed collar
 { let top = COLLAR_Z; for (const k of lensKids) { k[4] = top + k[3] - k[1]; top = k[2] + k[4]; } }
 
@@ -3607,21 +3812,20 @@ function applyMechanisms() {
   const out = w < 0.6 ? smooth(w / 0.6) : w < 0.7 ? 1 : 1 - smooth((w - 0.7) / 0.3), swing = out * 160;
   const moved = w <= 0 ? 0 : w < 0.6 ? clamp01((swing - 30) / 130) : 1, fr = frames + moved;
   advance.rotation.y = LEVER_REST + rad(swing);
-  counterDial.rotation.y = rad(fr * 9);
+  const press = smooth(fi / 0.22) * (1 - smooth((fi - 0.8) / 0.2)), open = smooth((fi - 0.25) / 0.2) * (1 - smooth((fi - 0.6) / 0.2));
   sprocketObj.rotation.y = fr * 2 * Math.PI;         // eight teeth, one turn a frame
-  takeupObj.rotation.y = fr * 2 * Math.PI * 0.8;     // about 38 mm on a part-filled spool: assumed
+  counterDial.rotation.y = Math.PI + DIAL_DIR * rad(fr * 9);
+  takeupObj.rotation.y = -fr * 2 * Math.PI * TAKEUP_TURN;
   filmTex.offset.x = -fr;                            // one tile is one frame, 38 mm
   cockArm.rotation.z = COCK_AT + rad(16) * (fi > 0.3 ? 0 : Math.max(moved, cocked ? 1 : 0));
   // focus
-  focusTurn.rotation.z = -Math.PI / 2 * fo; focusTurn.position.z = 2.1 * fo; frontMove.position.z = 2.1 * fo;
+  focusTurn.rotation.z = -Math.PI / 2 * fo; focusTurn.position.z = GROW + 2.1 * fo; frontMove.position.z = GROW + 2.1 * fo;
   for (const u of focusUnit) u.position.z = 2.1 * fo;   // unit focus: cells, shutter, iris and rings all ride out together
   mirrorObj.rotation.y = Math.PI / 4 + rad(1.43) * fo;   // 1.43 degrees of swing from infinity to 0.8 m on the 40 mm base (hardware check)
   // aperture
   const stops = ap * AP_STOPS;
   apertureRing.rotation.z = -rad(stops * AP_DEG);
   irisSet.set((STOP_R + 0.3) * Math.pow(2, -stops / 2));
-  // fire
-  const press = smooth(fi / 0.22) * (1 - smooth((fi - 0.8) / 0.2)), open = smooth((fi - 0.25) / 0.2) * (1 - smooth((fi - 0.6) / 0.2));
   if (fi !== lastFire) { release.position.y = RELEASE_Y - 1.3 * press; lastFire = fi; }   // the button is written only when fire changes: a press made from outside (the product page) is left alone
   for (const p of shutterSet.pivots) p.rotation.z = SHUT * (1 - open);
 }
@@ -3665,21 +3869,26 @@ function explode(X) {
   X.add(doorG, { dir: [0, 0, -1], dist: 62, t: [0, 0.5] });
   X.add(pressurePlate, { dir: [0, 0, 0] });                                  // stays at the door group's base
   X.add(door, { dir: [0, 0, -1], dist: 14, t: [0.55, 1], name: 'Back door' });
-  X.add(filmG, { dir: [0, 0, -1], dist: 32, t: [0.06, 0.5] });
+  X.add(backLeather, { dir: [0, 0, -1], dist: 7, t: [0.72, 1] });               // its covering peels off it: a thin skin, a short way
+  // the film is its own step, after the door has started and once the rewind fork has lifted out of the cassette: the
+  // cassette, the strip and the take-up spool with its turns of film slide out of their chambers (both are open to the
+  // back). The sprocket follows them out of its pocket and stops short, between the chassis and the film.
+  X.add(filmG, { dir: [0, 0, -1], dist: 34, t: [0.24, 0.62] });
+  X.add(sprocketObj, { dir: [0, 0, -1], dist: 19, t: [0.24, 0.62], name: 'Sprocket' });
   X.add(bottomG, { dir: [0, -1, 0], dist: 26, t: [0.1, 0.55] });
   for (const [o, d] of bottomKids) X.add(o, { dir: [0, -1, 0], dist: d, t: [0.55, 1] });
   X.add(topG, { dir: [0, 1, 0], dist: 62, t: [0.16, 0.62] });
   for (const [o, d] of topKids) X.add(o, { dir: [0, 1, 0], dist: d, t: [0.6, 1] });
   X.add(rfG, { dir: [0, 1, 0], dist: 27, t: [0.24, 0.66] });
   // the leatherette's opening is smaller than the barrel, so the lens leads it all the way: same window, longer travel
-  X.add(frontLeather, { dir: [0, 0, 1], dist: 18, t: [0.3, 0.7] });
+  X.add(frontLeather, { dir: [0, 0, 1], dist: PEEL_TRAVEL, t: [0.3, 0.7] });
   X.add(frontScrews, { dir: [0, 0, 1], dist: 8, t: [0.66, 1] });             // the four screws back out once the leatherette is clear
   X.add(lensG, { dir: [0, 0, 1], dist: 30, t: [0.3, 0.7] });
   for (const k of lensKids) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.6, 1] });
 }
 
 /* ---------- options ---------- */
-const state = { body: 'paper', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0, frames: 12, cocked: false };
+const state = { body: 'paper', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0, frames: FRAMES_REST, cocked: false };
 const BODIES = {
   paper: { plate: 0xefece5 },   // neutral/paper #F5F4F0, taken down a little so it holds its shading under the key light
   stone: { plate: 0x7a7872 },   // neutral/stone
