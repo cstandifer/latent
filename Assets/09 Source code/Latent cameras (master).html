@@ -591,11 +591,13 @@ const clamp01 = v => Math.min(1, Math.max(0, v));
 
 /* ---------- the stage: everything one model needs around it ----------
    cfg: { target: [x, y, z] in cm, fit: [min distance, width factor], overhead: softboxes, build: fn } */
-function createStage(root, cfg) {
+function createStage(root, cfg, carry = null) {
   /* ---------- renderer ---------- */
   const canvas = root.querySelector('.stage');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // a phone draws 3 device pixels to a CSS pixel; 1.5 is enough for this picture and less than half the work of 2
+  const PHONE = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -604,7 +606,10 @@ function createStage(root, cfg) {
   MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(18, 1, 1, 800);
+  // a stage that is built again (late web font, or coming back to a model in the gallery) keeps its camera object,
+  // so whoever holds it (the product page does) is still looking through the live one
+  const camera = (carry && carry.camera) || new THREE.PerspectiveCamera(18, 1, 1, 800);
+  camera.userData.sized = false;
   const BASE_TARGET = new THREE.Vector3(...cfg.target);
   const TARGET = BASE_TARGET.clone();   // moves only while the camera is exploded
 
@@ -689,9 +694,9 @@ function createStage(root, cfg) {
   }
 
   /* render on request, shared with the build (it is called only after the build finishes) */
-  let look = null;   // what the model build hands back: { M, state, applyLook, bg? }
-  let pending = false;
-  function requestRender() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  let look = null;   // what the model build hands back: { M, state, applyLook, bg?, explode?, onSet? }
+  let pending = false, disposed = false;
+  function requestRender() { if (!pending && !disposed) { pending = true; requestAnimationFrame(frame); } }
   function setPressed(key, value) {
     root.querySelectorAll(`.seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
   }
@@ -704,54 +709,57 @@ function createStage(root, cfg) {
   /* ---------- baked contact shadow on the floor ---------- */
   const floor = new THREE.Group();
   scene.add(floor);
+  let CS = null;   // targets, materials and layers of the contact shadow: made once, every re-bake draws into them again
   function bakeContactShadow() {
-    // re-callable: a re-bake (after the exploded view settles) replaces the previous layers
-    for (const m of [...floor.children]) { floor.remove(m); m.material.dispose(); }
-    for (const rt of floor.userData.targets || []) rt.dispose();
-    if (floor.userData.geo) floor.userData.geo.dispose();
     const SIZE = 30, RES = 512, HEIGHT = 3.2; // cm
-    const rtA = new THREE.WebGLRenderTarget(RES, RES);
-    const rtB = new THREE.WebGLRenderTarget(RES, RES);
-    const oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
-    oc.rotation.x = Math.PI / 2; oc.updateMatrixWorld();
-    const occ = new THREE.ShaderMaterial({
-      uniforms: { h: { value: HEIGHT } }, side: DS,
-      vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
-    });
-    const prevTarget = renderer.getRenderTarget();
-    floor.visible = false;
-    scene.overrideMaterial = occ;
-    renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, oc);
-    scene.overrideMaterial = null;
-    floor.visible = true;
-
-    const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const blur = new THREE.ShaderMaterial({
-      uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
+    if (!CS) {
+      CS = { rtA: new THREE.WebGLRenderTarget(RES, RES), rtB: new THREE.WebGLRenderTarget(RES, RES), rtC: new THREE.WebGLRenderTarget(RES, RES) };
+      CS.oc = new THREE.OrthographicCamera(-SIZE / 2, SIZE / 2, SIZE / 2, -SIZE / 2, 0, 20);
+      CS.oc.rotation.x = Math.PI / 2; CS.oc.updateMatrixWorld();
+      CS.occ = new THREE.ShaderMaterial({
+        uniforms: { h: { value: HEIGHT } }, side: DS,
+        vertexShader: 'varying float vy; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vy = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+        fragmentShader: 'varying float vy; uniform float h; void main(){ float a = clamp(1.0 - vy / h, 0.0, 1.0); gl_FragColor = vec4(0.0, 0.0, 0.0, a * a); }',
+      });
+      CS.quadScene = new THREE.Scene(); CS.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      CS.blur = new THREE.ShaderMaterial({
+        uniforms: { t: { value: null }, dir: { value: new THREE.Vector2() } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: `varying vec2 vUv; uniform sampler2D t; uniform vec2 dir;
         void main(){ float a = 0.0; float wsum = 0.0;
           for (int i = -12; i <= 12; i++) { float w = exp(-float(i * i) / 60.0); a += texture2D(t, vUv + dir * float(i)).a * w; wsum += w; }
           gl_FragColor = vec4(0.0, 0.0, 0.0, a / wsum); }`,
-    });
-    quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blur));
-    const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(quadScene, quadCam); };
+      });
+      CS.quad = new THREE.PlaneGeometry(2, 2);
+      CS.quadScene.add(new THREE.Mesh(CS.quad, CS.blur));
+      CS.geo = new THREE.PlaneGeometry(SIZE, SIZE); CS.geo.rotateX(Math.PI / 2);
+      const layer = (tex, opacity, y) => {
+        const m = new THREE.Mesh(CS.geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.BackSide }));
+        m.position.y = y; m.renderOrder = -1; m.userData.opacity = opacity; floor.add(m);
+      };
+      layer(CS.rtA.texture, 0.5, 0.002);
+      layer(CS.rtC.texture, 0.34, 0.003);
+    }
+    const { rtA, rtB, rtC, blur } = CS;
+    // The bake looks straight up from the floor with its own camera. Anyone who reads "the camera" from a mesh's
+    // onBeforeRender (the product page does) must not be handed this one, so those hooks sit out the bake; and the
+    // render target, the override material and the floor come back exactly as they were.
+    const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, floorShown = floor.visible, hooks = [];
+    scene.traverse(o => { if (Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) { hooks.push([o, o.onBeforeRender]); o.onBeforeRender = () => {}; } });
+    floor.visible = false;
+    scene.overrideMaterial = CS.occ;
+    renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(scene, CS.oc);
+    scene.overrideMaterial = prevOverride;
+    floor.visible = floorShown;
+    for (const [o, fn] of hooks) o.onBeforeRender = fn;
+
+    const pass = (src, dst, dx, dy) => { blur.uniforms.t.value = src.texture; blur.uniforms.dir.value.set(dx, dy); renderer.setRenderTarget(dst); renderer.clear(); renderer.render(CS.quadScene, CS.quadCam); };
     const px = 1 / RES;
-    const rtC = new THREE.WebGLRenderTarget(RES, RES);
     pass(rtA, rtB, px * 0.55, 0); pass(rtB, rtC, 0, px * 0.55);            // tight
     pass(rtA, rtB, px * 2.2, 0); pass(rtB, rtA, 0, px * 2.2);
     pass(rtA, rtB, px * 0.9, 0); pass(rtB, rtA, 0, px * 0.9);              // wide
+    blur.uniforms.t.value = null;
     renderer.setRenderTarget(prevTarget);
-
-    const g = new THREE.PlaneGeometry(SIZE, SIZE); g.rotateX(Math.PI / 2);
-    const layer = (tex, opacity, y) => {
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.BackSide }));
-      m.position.y = y; m.renderOrder = -1; m.userData.opacity = opacity; floor.add(m);
-    };
-    floor.userData.targets = [rtA, rtB, rtC]; floor.userData.geo = g;
-    layer(rtA.texture, 0.5, 0.002);
-    layer(rtC.texture, 0.34, 0.003);
   }
 
   /* ---------- camera, controls, views ---------- */
@@ -763,7 +771,8 @@ function createStage(root, cfg) {
   controls.rotateSpeed = 0.7;
   controls.maxPolarAngle = Math.PI - 0.01;
   controls.addEventListener('change', requestRender);
-  controls.addEventListener('start', () => { anim = null; setPressed('view', null); });
+  let free = false;   // true once the camera has been turned by hand: no view button is current
+  controls.addEventListener('start', () => { anim = null; free = true; setPressed('view', null); });
 
   const VIEWS = {
     hero: [-0.6, 1.27], front: [0, 1.53], top: [Math.PI, 0.02], back: [Math.PI, 1.46], side: [-Math.PI / 2, 1.5], bottom: [0, Math.PI - 0.02],
@@ -779,13 +788,15 @@ function createStage(root, cfg) {
   let anim = null;
   function goToView(name, instant) {
     const [theta, phi] = VIEWS[name];
-    const dist = fitNow(camera.aspect);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (instant || reduce) { anim = null; placeCamera(theta, phi, dist); controls.update(); requestRender(); return; }
+    free = false;
+    if (instant || reduce) { anim = null; placeCamera(theta, phi, fitNow(camera.aspect)); controls.update(); requestRender(); return; }
     const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(TARGET));
     let dTheta = theta - cur.theta;
     dTheta = ((dTheta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-    anim = { t0: performance.now(), dur: 800, from: cur, dTheta, phi, dist };
+    // The glide keeps its distance as a share of the framing, not in cm: if the camera comes apart while it runs, the
+    // framing widens under it (X.scale, the target moves too) and the glide widens with it, and ends exactly on the view.
+    anim = { t0: performance.now(), dur: 800, from: cur, theta, dTheta, phi, k0: cur.radius / X.scale };
     requestRender();
   }
 
@@ -806,14 +817,18 @@ function createStage(root, cfg) {
 
   function frame(now) {
     pending = false;
+    if (disposed) return;
     if (anim) {
       const k = Math.min(1, (now - anim.t0) / anim.dur);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, anim.from.radius + (anim.dist - anim.from.radius) * e);
-      if (k >= 1) anim = null; else requestRender();
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, fit = fitDistance(camera.aspect);
+      if (k >= 1) { placeCamera(anim.theta, anim.phi, fitNow(camera.aspect)); anim = null; }   // the end is the view itself, to the last bit
+      else { placeCamera(anim.from.theta + anim.dTheta * e, anim.from.phi + (anim.phi - anim.from.phi) * e, (anim.k0 + (fit - anim.k0) * e) * X.scale); requestRender(); }
     }
     if (controls.update()) requestRender();
     draw();
+    // the exploded view settles 160 ms after the last frame that showed a change, so a slow device that is still being
+    // scrubbed (each frame longer than the wait) is not made to redraw its shadows in the middle of the scrub
+    if (X.unsettled) { clearTimeout(X.timer); X.timer = setTimeout(settleExplode, 160); }
   }
 
 
@@ -821,7 +836,7 @@ function createStage(root, cfg) {
      Two passes with one material each stand in for every material in the scene: view normal + part number + depth, then
      the ink of decals and engravings. A screen pass draws a line wherever the part, the depth or the normal changes.
      Off by default; while it is off the normal renderer path is untouched. */
-  const BP = { on: false, size: new THREE.Vector2(), g: null, ink: null };
+  const BP = { on: false, size: new THREE.Vector2(), g: null, ink: null, cap: 0 };
   function blueprintSetup() {
     const vert = `varying vec3 vN; varying float vZ; varying vec2 vUv0; varying vec2 vUv1b; uniform float skip;
       void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vZ = -mv.z; vUv0 = uv; vUv1b = uv1;
@@ -882,7 +897,11 @@ function createStage(root, cfg) {
   }
   function drawBlueprint() {
     if (!BP.geo) blueprintSetup();
-    const s = renderer.getDrawingBufferSize(new THREE.Vector2()), k = Math.min(2, 4096 / Math.max(s.x, s.y)), w = Math.round(s.x * k), h = Math.round(s.y * k);
+    // Drawn at up to twice the canvas and scaled down, for clean lines. Live, the two targets are capped at 2048 px on a
+    // phone and at the canvas's own size or 2048 px, whichever is larger, elsewhere; a still may go to 4096 px (BP.cap).
+    // The first target holds a normal, a part number and a depth in cm in one texel: that needs half floats, 8 bits will not do.
+    const s = renderer.getDrawingBufferSize(new THREE.Vector2()), long = Math.max(s.x, s.y), cap = BP.cap || (PHONE ? 2048 : Math.max(2048, long));
+    const k = Math.min(2, cap / long), w = Math.round(s.x * k), h = Math.round(s.y * k);
     if (!BP.g || BP.size.x !== w || BP.size.y !== h) {
       if (BP.g) { BP.g.dispose(); BP.ink.dispose(); }
       BP.g = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -921,7 +940,7 @@ function createStage(root, cfg) {
      A group entry carries its children; children registered with { parent } spread inside their own window.
      Unregistered meshes that sit inside a registered part's box (engravings, decals) ride with that part. */
   const X = { entries: [], value: 0, prepared: false, scale: 1, shift: new THREE.Vector3(), r0: 1, r1: 1, c0: new THREE.Vector3(), c1: new THREE.Vector3(),
-    baked: 0, timer: 0, gap: 14, shadowMin: 0.35, frame: true };
+    baked: 0, timer: 0, unsettled: false, gap: 14, shadowMin: 0.35, frame: true };
   function explodeAdd(object, o = {}) {
     if (X.value !== 0) applyExplode(0);
     const e = { name: o.name || object.name, object, dir: new THREE.Vector3(...(o.dir || [0, 0, 0])), dist: o.dist ?? null, gap: o.gap ?? null,
@@ -1044,15 +1063,17 @@ function createStage(root, cfg) {
   }
   // instant: for scroll-driven pages. The shadows are redrawn once the value stops changing.
   function settleExplode() {
-    clearTimeout(X.timer); X.timer = 0;
+    clearTimeout(X.timer); X.timer = 0; X.unsettled = false;
+    if (disposed) return;
     renderer.shadowMap.needsUpdate = true;
     if (X.baked !== X.value) { bakeContactShadow(); shadowFade(X.value); X.baked = X.value; }
     requestRender();
   }
   function setExplode(v) {
+    if (clamp01(Number(v) || 0) === X.value && (X.prepared || X.value === 0)) { requestRender(); return; }   // already there: nothing to move, nothing to re-bake
     applyExplode(v);
-    clearTimeout(X.timer);
-    X.timer = setTimeout(settleExplode, 160);
+    clearTimeout(X.timer); X.timer = 0;
+    X.unsettled = true;   // frame() starts the wait once this value has been drawn
     requestRender();
   }
   function explodeTo(v, ms = 1200) {
@@ -1083,8 +1104,10 @@ function createStage(root, cfg) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   bakeContactShadow();
+  BP.on = look.state.look === 'blueprint';
   look.applyLook();
-  new ResizeObserver(resize).observe(canvas);
+  const sizer = new ResizeObserver(resize);
+  sizer.observe(canvas);
   resize();
   root.querySelector('.loading').hidden = true;
 
@@ -1097,21 +1120,27 @@ function createStage(root, cfg) {
       renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
       const t = new THREE.Vector3(tx, ty, tz);
       camera.position.setFromSpherical(new THREE.Spherical(dist, phi, theta)).add(t); camera.lookAt(t);
-      draw();
+      BP.cap = 4096; draw(); BP.cap = 0;
       const url = canvas.toDataURL('image/png');
       renderer.setPixelRatio(pr); renderer.setSize(size.x, size.y, false); camera.aspect = aspect; camera.updateProjectionMatrix();
       camera.position.copy(pos); camera.lookAt(TARGET); controls.update(); requestRender();
       return url;
     },
+    // set({}) only asks for a new frame. The look is applied again (and, on models 03 and 04, the shadow maps are drawn
+    // again) only when a value really changes; explode keeps the shadows frozen while it is scrubbed and redraws them
+    // 160 ms after it stops.
     set(opts) {
-      const { explode, ...rest } = opts;   // explode is 0..1 and is not a look option
+      const { explode, ...rest } = opts || {};   // explode is 0..1 and is not a look option
+      let changed = look.onSet ? look.onSet(rest) === true : false;   // a model stops its own running animation when a value it animates is set from outside
       if (explode !== undefined) setExplode(explode);
-      Object.assign(look.state, rest); for (const k of Object.keys(rest)) setPressed(k, rest[k]);
-      BP.on = look.state.look === 'blueprint';   // look: 'blueprint' is the line drawing; anything else is the studio render
-      look.applyLook(); if (rest.view) goToView(rest.view, true);
+      for (const k of Object.keys(rest)) { if (look.state[k] !== rest[k]) { look.state[k] = rest[k]; changed = true; } setPressed(k, String(rest[k])); }
+      const bp = look.state.look === 'blueprint';   // look: 'blueprint' is the line drawing; anything else is the studio render
+      if (bp !== BP.on) { BP.on = bp; changed = true; }
+      if (changed) look.applyLook(); else requestRender();
+      if (rest.view) goToView(rest.view, true);
     },
     still(w, h, view, zoom = 1, fx = true) {
-      if (X.timer) settleExplode();   // a still always shows settled shadows
+      if (X.unsettled) settleExplode();   // a still always shows settled shadows
       if (BP.on) fx = false;          // a line drawing takes no depth of field and no grain
       const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
       const pos = camera.position.clone();
@@ -1120,7 +1149,7 @@ function createStage(root, cfg) {
       const [theta, phi] = VIEWS[view || look.state.view];
       placeCamera(theta, phi, fitNow(camera.aspect) / zoom);
       renderer.shadowMap.needsUpdate = true;
-      draw();
+      BP.cap = 4096; draw(); BP.cap = 0;
       const A = canvasOf(w, h), a = A.getContext('2d', { willReadFrequently: true });
       a.drawImage(canvas, 0, 0);
       const src = a.getImageData(0, 0, w, h), p0 = src.data;
@@ -1180,8 +1209,31 @@ function createStage(root, cfg) {
     // exploded view: camNN.set({ explode: 0..1 }) moves parts at once; explodeTo animates
     explodeTo,
     explode: { add: explodeAdd, fromRegistry: explodeFromRegistry, get value() { return X.value; }, entries: X.entries, framing },
+    state: look.state,
+    // what this stage shows, for the stage that replaces it
+    snapshot() { return { state: { ...look.state }, explode: X.value, target: TARGET.clone(), scale: X.scale, offset: camera.position.clone().sub(TARGET), free, camera }; },
+    // lets go of everything: the observer, the controls, the timers, the targets and the GL context
+    dispose() {
+      if (disposed) return;
+      disposed = true; anim = null;
+      clearTimeout(X.timer); X.timer = 0;
+      sizer.disconnect(); controls.dispose();
+      if (CS) { for (const t of [CS.rtA, CS.rtB, CS.rtC]) t.dispose(); CS.occ.dispose(); CS.blur.dispose(); CS.quad.dispose(); CS.geo.dispose(); for (const m of floor.children) m.material.dispose(); }
+      if (BP.g) { BP.g.dispose(); BP.ink.dispose(); }
+      renderer.dispose(); renderer.forceContextLoss();
+    },
   };
   if (look.explode) look.explode(api.explode);   // a model that comes apart registers its own exploded view
+  // measured now, with every mechanism at rest, so the exploded framing never depends on what was set before the first explode
+  if (X.entries.length) prepareExplode();
+  if (carry) {   // built again: it shows what it showed
+    Object.assign(look.state, carry.state); BP.on = look.state.look === 'blueprint'; look.applyLook();
+    root.querySelectorAll('.seg').forEach(seg => { const k = seg.dataset.key; if (k in look.state) setPressed(k, k === 'view' && carry.free ? null : String(look.state[k])); });
+    if (carry.explode) { applyExplode(carry.explode); settleExplode(); }
+    TARGET.copy(carry.target); X.scale = carry.scale; controls.target.copy(TARGET); zoomLimits();   // the framing it had, to the last bit
+    camera.position.copy(TARGET).add(carry.offset); camera.lookAt(TARGET); controls.update(); free = carry.free;
+    requestRender();
+  }
   if (new URLSearchParams(location.search).get('explodeTest') === '1') explodeTestRail(root, look, api);
   return api;
 }
@@ -3543,15 +3595,17 @@ const STOP_R = 9.6;    // clear radius of the stop at f/1.7: assumed (about 19 m
              fully open 0.45..0.6) and close again; the button comes back. The finder is separate and never darkens. */
 const LEVER_REST = advance.rotation.y, RELEASE_Y = release.position.y, COCK_AT = rad(83), AP_REST = stopsOf(5.6) / AP_STOPS;
 const SHUT = shutterSet.angleFor(-1.7);        // closed: the blade edges pass 1.7 mm beyond the axis
-let frames = 12, cocked = false;               // frames wound so far; the counter shows it
+let lastFire = 0;
 const num = (v, d) => (v == null || isNaN(+v) ? d : clamp01(+v));
+// The pose is a function of the state alone (wind, focus, aperture, fire, frames, cocked): the same values always give
+// the same camera, whatever came before. state.frames is the number of frames wound so far (the counter shows it);
+// state.cocked says whether the shutter is cocked when the lever is at rest.
 function applyMechanisms() {
   const w = num(state.wind, 0), fo = num(state.focus, 0), ap = num(state.aperture, AP_REST), fi = num(state.fire, 0);
+  const frames = Number(state.frames) || 0, cocked = !!state.cocked;
   // wind
   const out = w < 0.6 ? smooth(w / 0.6) : w < 0.7 ? 1 : 1 - smooth((w - 0.7) / 0.3), swing = out * 160;
   const moved = w <= 0 ? 0 : w < 0.6 ? clamp01((swing - 30) / 130) : 1, fr = frames + moved;
-  if (moved >= 1) cocked = true;
-  if (fi > 0.3) cocked = false;
   advance.rotation.y = LEVER_REST + rad(swing);
   counterDial.rotation.y = rad(fr * 9);
   sprocketObj.rotation.y = fr * 2 * Math.PI;         // eight teeth, one turn a frame
@@ -3568,25 +3622,35 @@ function applyMechanisms() {
   irisSet.set((STOP_R + 0.3) * Math.pow(2, -stops / 2));
   // fire
   const press = smooth(fi / 0.22) * (1 - smooth((fi - 0.8) / 0.2)), open = smooth((fi - 0.25) / 0.2) * (1 - smooth((fi - 0.6) / 0.2));
-  release.position.y = RELEASE_Y - 1.3 * press;
+  if (fi !== lastFire) { release.position.y = RELEASE_Y - 1.3 * press; lastFire = fi; }   // the button is written only when fire changes: a press made from outside (the product page) is left alone
   for (const p of shutterSet.pivots) p.rotation.z = SHUT * (1 - open);
 }
 
-/* ---------- "Wind on": one stroke of the lever ---------- */
+/* ---------- "Wind on": one stroke of the lever ----------
+   If wind, fire, frames or cocked is set from outside while the stroke runs (a scroll scrub), the stroke stops there
+   and the value that was set stands. */
+let winding = 0;   // the running stroke's number, 0 when none runs
 {
   const windBtn = root.querySelector('[data-wind]');
-  let winding = false;
+  let strokes = 0;
   if (windBtn) windBtn.addEventListener('click', () => {
-    if (winding) return; winding = true;
-    const t0 = performance.now(), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (winding) return;
+    const id = winding = ++strokes, t0 = performance.now(), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = now => {
+      if (winding !== id) return;
       const k = reduce ? 1 : Math.min(1, (now - t0) / 1100);
       state.wind = k; applyLook();
       if (k < 1) requestAnimationFrame(step);
-      else { frames = (frames + 1) % 37; state.wind = 0; winding = false; applyLook(); }   // the frame stays wound; the lever is home
+      else { state.frames = ((Number(state.frames) || 0) + 1) % 37; state.wind = 0; state.cocked = true; winding = 0; applyLook(); }   // the frame stays wound; the lever is home
     };
     requestAnimationFrame(step);
   });
+}
+function onSet(rest) {
+  if (!winding || !['wind', 'fire', 'frames', 'cocked'].some(k => k in rest)) return false;
+  winding = 0;
+  if (!('wind' in rest)) state.wind = 0;
+  return true;
 }
 
 /* ---------- exploded view: two axes, in teardown order ----------
@@ -3615,7 +3679,7 @@ function explode(X) {
 }
 
 /* ---------- options ---------- */
-const state = { body: 'paper', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0 };
+const state = { body: 'paper', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0, frames: 12, cocked: false };
 const BODIES = {
   paper: { plate: 0xefece5 },   // neutral/paper #F5F4F0, taken down a little so it holds its shading under the key light
   stone: { plate: 0x7a7872 },   // neutral/stone
@@ -3624,10 +3688,13 @@ function applyLook() {
   const b = BODIES[state.body] || BODIES.paper;
   for (const m of [M.plate, M.plateTop, M.plateBottom]) { m.color.setHex(b.plate); m.envMap = scene.environment; m.envMapIntensity = 0.8; }
   applyMechanisms();
-  renderer.shadowMap.needsUpdate = true;
+  // the six shadow maps are drawn again only when something that casts a shadow has moved
+  const now = [state.wind, state.focus, state.aperture, state.fire, state.frames, state.cocked].join();
+  if (now !== shadowsFor) { shadowsFor = now; renderer.shadowMap.needsUpdate = true; }
   requestRender();
 }
-return { M, state, applyLook, explode };
+let shadowsFor = null;
+return { M, state, applyLook, explode, onSet };
 }
 
 
@@ -3938,6 +4005,9 @@ const coated = (nm, alpha = 0.08, o = {}) => new THREE.MeshPhysicalMaterial({
 });
 const M = {
   paint: new THREE.MeshPhysicalMaterial({ color: INK_PAINT, roughness: 0.4, roughnessMap: smudgePlate, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.32, normalMap: blastN, normalScale: new THREE.Vector2(0.05, 0.05), envMapIntensity: 1.25 }),   // Ink, satin
+  // the front standard: the same Ink, in a smoother satin than the covers, so it takes the softboxes as a clean gradient
+  // and stands apart from the matt grain of the leatherette on either side of it
+  standard: new THREE.MeshPhysicalMaterial({ color: 0x2a2a28, roughness: 0.3, roughnessMap: smudgePlate, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.22, normalMap: blastN, normalScale: new THREE.Vector2(0.03, 0.03), envMapIntensity: 1.5 }),
   stone: new THREE.MeshPhysicalMaterial({ color: STONE, roughness: 0.46, metalness: 0, clearcoat: 0.2, clearcoatRoughness: 0.4, normalMap: blastN, normalScale: new THREE.Vector2(0.05, 0.05), side: DS }),   // Stone, painted
   stoneKnurl: new THREE.MeshPhysicalMaterial({ color: STONE, roughness: 0.4, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35, side: DS }),
   plateInner: new THREE.MeshStandardMaterial({ color: 0x8b8983, roughness: 0.58, metalness: 0.85, side: DS }),   // bare machined metal inside the covers
@@ -4583,13 +4653,14 @@ const MOUNT_SCREWS = [45, 135, 225, 315].map(a => [24.15 * Math.cos(rad(a)), 24.
 const BOX_SCREWS = [[-13, -4], [13, -4], [-13, 11], [13, 11]];                                              // floor to chassis block
 const REL = [-(NOSE - NOSE_C / 2), 8.6, NOSE_Z - NOSE_C / 2], LOCK_PIN = [22.9 * Math.cos(rad(195)), 22.9 * Math.sin(rad(195))];   // lens release: low on the -x chamfer, clear of the mount bezel (r 27.8) and of the aperture ring (r 30.9) seen from the front. Position assumed.
 let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
+const STD_T = Y_TOP0 - 0.3, STD_B = Y_BOT + 0.5;   // the standard stops 0.45 mm under the top cover and 0.65 mm over the bottom plate: two seams that read as dark lines
 {
   const mb = new THREE.Group();
   const stdP = t => [
     planeAt([1, 0, 0], [NOSE, 0, 0], -t), planeAt([-1, 0, 0], [-NOSE, 0, 0], -t),
     planeAt([1, 0, 1], [NOSE - NOSE_C, 0, NOSE_Z], -t), planeAt([-1, 0, 1], [-(NOSE - NOSE_C), 0, NOSE_Z], -t),   // 2, 3 chamfers
     planeAt([0, 0, 1], [0, 0, NOSE_Z], -t),                                                                       // 4 front
-    planeAt([0, 1, 0], [0, Y_TOP0 - 0.05, 0]), planeAt([0, -1, 0], [0, Y_BOT + 0.2, 0]), planeAt([0, 0, -1], [0, 0, ZF - CH]),   // 5 top, 6 bottom, 7 back: open
+    planeAt([0, 1, 0], [0, STD_T, 0]), planeAt([0, -1, 0], [0, STD_B, 0]), planeAt([0, 0, -1], [0, 0, ZF - CH]),   // 5 top, 6 bottom, 7 back: open
   ];
   const skin = softFaces(stdP(0), 0.7, [5, 6, 7]), inner = convexFaces(stdP(WALL));
   const frontHoles = z => [circ(0, LENS_Y, 19.6, 72), ...MOUNT_SCREWS.map(p => circ(p[0], LENS_Y + p[1], 1.05, 12))].map(h => h.map(p => [p[0], p[1], z]));
@@ -4600,8 +4671,8 @@ let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
   mb.add(mesh(merge(
     softGeo(skin, f => f.k < 3 || f.k > 7),
     holedFace(skin.find(f => f.k === 3), [ring3(REL, relN, 3.25, 28)]), holedFace(skin.find(f => f.k === 4), frontHoles(NOSE_Z)),
-    cheek(1), cheek(-1), rim(Y_TOP0 - 0.07), rim(Y_BOT + 0.2),
-  ), M.paint));
+    cheek(1), cheek(-1), rim(STD_T - 0.02), rim(STD_B),
+  ), M.standard));
   // inside the standard: the back of the front plate, the bore, the release pocket, the bosses for the mount's screws
   const pocket = merge(new THREE.CylinderGeometry(3.25, 3.25, 1.2, 28, 1, true).rotateX(Math.PI / 2).translate(0, 0, -0.6), new THREE.CircleGeometry(3.25, 28).translate(0, 0, -1.2)).rotateY(-Math.PI / 4).translate(REL[0], REL[1], REL[2]);
   mb.add(mesh(merge(
@@ -4610,7 +4681,7 @@ let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
     MOUNT_SCREWS.map(p => latheZ([[1.05, 14.5], [2.5, 14.5], [2.5, 20.5], [1.05, 20.5], [1.05, 14.5]], 20).translate(p[0], LENS_Y + p[1], 0)),
   ), M.blackSoft));
   // seams above and below the standard, where it meets the cover and the bottom plate
-  const seams = mesh(merge(exY(band(i => nose(i, ZF - CH), 0.3, 0.95), Y_TOP0 - 0.2, Y_TOP0 + 0.15), exY(band(i => nose(i, ZF - CH), 0.3, 0.95), Y_BOT - 0.15, Y_BOT + 0.4)), M.pit);
+  const seams = mesh(merge(exY(band(i => nose(i, ZF - CH), 0.3, 0.95), STD_T - 0.1, Y_TOP0 + 0.15), exY(band(i => nose(i, ZF - CH), 0.3, 0.95), Y_BOT - 0.15, STD_B + 0.1)), M.pit);
   mb.add(noShadow(seams));
   // the box: walls 1.5, floor at y 16 (it stops short of the front, where the lens's diaphragm lever swings), open at the top
   // (the screen) and at the back (the shutter); lined matt black. The mirror seats against ledges at y 44 on three sides,
@@ -4639,10 +4710,11 @@ let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
   // the lever that works the lens's diaphragm, on the -x wall just inside the throat: it rests on the lens's lever and pushes it down
   actuator = mesh(box(-18.95, -16.9, 28.05, 31.05, 18.6, 20.45), M.steelPlain);
   part('Diaphragm actuator', actuator, [0, 0, 0], { parent: boxG, spec: 'Comes down at release and pushes the lens\'s lever: the lens stops down to the set aperture' });
-  // lens release: a 6 mm head in a 6.4 mm collar, in a pocket
+  // lens release: a 5.2 mm button with three turned rings on its face, standing 0.35 mm out of a 7.4 mm collar that
+  // sits on the chamfer over the pocket. Collar and ring face are styling (assumed); the position is unchanged.
   lensRelease = mesh(merge(
-    latheZ([[0, 0.9], [2.4, 0.9], [3.0, 0.5], [3.0, -1.2]], 32),
-    latheZ([[3.05, -1.2], [3.2, -1.2], [3.2, 0.05], [3.05, 0.2], [3.05, -1.2]], 32), cylZ(1.6, -3.2, -1.2, 0, 0, 16)), M.steelPlain);
+    latheZ([[0, 1.15], [0.5, 1.15], [0.62, 1.3], [0.98, 1.3], [1.1, 1.15], [1.32, 1.15], [1.44, 1.3], [1.8, 1.3], [1.92, 1.15], [2.1, 1.15], [2.22, 1.3], [2.48, 1.3], [2.6, 1.15], [2.6, -1.2]], 40),
+    latheZ([[2.72, -1.2], [3.2, -1.2], [3.2, 0.02], [3.7, 0.02], [3.7, 0.5], [3.3, 0.95], [2.95, 0.95], [2.72, 0.72], [2.72, -1.2]], 40), cylZ(1.6, -3.2, -1.2, 0, 0, 16)), M.steelPlain);
   lensRelease.rotation.y = -Math.PI / 4;
   part('Lens release', lensRelease, REL, { parent: boxG, spec: 'On the standard\'s chamfer: press, then turn the lens 60 degrees to take it off' });
 }
@@ -4832,7 +4904,7 @@ lensG.traverse(m => {
              the lens's lever, so the iris stops down to the set aperture; 0.30..0.52 the first curtain runs toward +x; 0.40..0.62 the second follows (the slit);
              0.68..0.90 the mirror comes down and the iris reopens; 0.85..1 the button comes back. */
 const LEVER_REST = advance.rotation.y, RELEASE_Y = release.position.y, AP_REST = stopsOf(5.6) / AP_STOPS;
-let frames = 12, cocked = true, lastFire = 0;
+let lastFire = 0;
 const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
 const num = (v, d) => (v == null || isNaN(+v) ? d : clamp01(+v));
 const mix = (a, b, k) => a + (b - a) * k;
@@ -4846,13 +4918,15 @@ function setCurtains(e1, e2) {
   rollA.scale.set(rA, 1, rA); rollB.scale.set(rB, 1, rB);
   drumA.rotation.y = -(e2 - CUR.cocked[1]) / (c + 0.25); drumB.rotation.y = -(e1 - CUR.cocked[0]) / (c + 0.25);
 }
+// The pose is a function of the state alone (wind, focus, aperture, fire, frames, cocked): the same values always give
+// the same camera, whatever came before. state.frames is the number of frames wound so far; state.cocked says where the
+// curtains rest when wind and fire are both 0 (true: cocked, at -x; false: fired, at +x).
 function applyMechanisms() {
   const w = num(state.wind, 0), fo = num(state.focus, 0), ap = num(state.aperture, AP_REST), fi = num(state.fire, 0);
+  const frames = Number(state.frames) || 0, cocked = !!state.cocked;
   // wind
   const out = w < 0.6 ? smooth(w / 0.6) : w < 0.7 ? 1 : 1 - smooth((w - 0.7) / 0.3), swing = out * 165;
   const moved = w <= 0 ? 0 : w < 0.6 ? clamp01((swing - 30) / 135) : 1, fr = frames + moved;
-  if (fi >= 0.62) cocked = false;
-  if (fi === 0 && moved >= 1) cocked = true;
   advance.rotation.y = LEVER_REST + rad(swing);
   counterDial.rotation.y = rad(fr * 9);
   sprocketObj.rotation.y = fr * 2 * Math.PI;
@@ -4880,20 +4954,31 @@ function applyMechanisms() {
   setCurtains(e1, e2);
 }
 
-/* ---------- "Wind on": fire the shutter if it is cocked, then one stroke of the lever ---------- */
+/* ---------- "Wind on": fire the shutter if it is cocked, then one stroke of the lever ----------
+   If wind, fire, frames or cocked is set from outside while this runs (a scroll scrub), it stops there and the value
+   that was set stands; the other of wind and fire goes back to 0. */
+let busy = 0;   // the running sequence's number, 0 when none runs
 {
   const windBtn = root.querySelector('[data-wind]');
-  let busy = false;
-  const run = (key, ms, done) => {
-    const t0 = performance.now(), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const step = now => { const k = reduce ? 1 : Math.min(1, (now - t0) / ms); state[key] = k; applyLook(); if (k < 1) requestAnimationFrame(step); else done(); };
-    requestAnimationFrame(step);
-  };
+  let runs = 0;
   if (windBtn) windBtn.addEventListener('click', () => {
-    if (busy) return; busy = true;
-    const wind = () => run('wind', 1100, () => { frames = (frames + 1) % 37; state.wind = 0; busy = false; applyLook(); });
-    if (cocked) run('fire', 900, () => { state.fire = 0; applyLook(); wind(); }); else wind();
+    if (busy) return;
+    const id = busy = ++runs;
+    const run = (key, ms, done) => {
+      const t0 = performance.now(), reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const step = now => { if (busy !== id) return; const k = reduce ? 1 : Math.min(1, (now - t0) / ms); state[key] = k; applyLook(); if (k < 1) requestAnimationFrame(step); else done(); };
+      requestAnimationFrame(step);
+    };
+    const wind = () => run('wind', 1100, () => { state.frames = ((Number(state.frames) || 0) + 1) % 37; state.wind = 0; state.cocked = true; busy = 0; applyLook(); });
+    if (state.cocked) run('fire', 900, () => { state.fire = 0; state.cocked = false; applyLook(); wind(); }); else wind();
   });
+}
+function onSet(rest) {
+  if (!busy || !['wind', 'fire', 'frames', 'cocked'].some(k => k in rest)) return false;
+  busy = 0;
+  if (!('wind' in rest)) state.wind = 0;
+  if (!('fire' in rest)) state.fire = 0;
+  return true;
 }
 
 /* ---------- exploded view: two axes, in teardown order ----------
@@ -4929,13 +5014,16 @@ function explode(X) {
 }
 
 /* ---------- options ---------- */
-const state = { body: 'ink', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0 };
+const state = { body: 'ink', view: 'hero', wind: 0, focus: 0, aperture: AP_REST, fire: 0, frames: 12, cocked: true };
+let shadowsFor = null;
 function applyLook() {
   applyMechanisms();
-  renderer.shadowMap.needsUpdate = true;
+  // the six shadow maps are drawn again only when something that casts a shadow has moved
+  const now = [state.wind, state.focus, state.aperture, state.fire, state.frames, state.cocked].join();
+  if (now !== shadowsFor) { shadowsFor = now; renderer.shadowMap.needsUpdate = true; }
   requestRender();
 }
-return { M, state, applyLook, explode };
+return { M, state, applyLook, explode, onSet };
 }
 
 
@@ -4948,37 +5036,75 @@ const MODELS = {
   '03': { target: [0, 3.5, 0.9], fit: [52, 73], overhead: [[28, 20, [-7, 22, -10], 2.5]], build: build03 },
   '04': { target: [0, 4.3, 1.2], fit: [58, 80], overhead: [[28, 20, [-7, 22, -10], 2.5]], build: build04 },
 };
-const booting = {};
+/* window.camNN is one object for the life of the page. When its stage is built again (the web font came in late, or the
+   gallery came back to this model) the new stage's API is moved onto the same object, the same camera object goes on
+   being used, and the stage shows what it showed: colours, view or hand-turned angle, explode, mechanisms, look.
+   The section then fires 'cam-rebuilt' (it bubbles; detail: { id, api }). Anything taken from the old stage's scene,
+   a part's object or a material, has to be looked up again after it. */
+const booting = {}, stages = {}, saved = {}, builtWith = {};
+// true when every weight the drawings use is in right now
+const fontIn = () => { try { return [...document.fonts].some(f => /Hanken Grotesk/.test(f.family) && f.status === 'loaded') && FONT_WEIGHTS.every(w => document.fonts.check(`${w} 24px "Hanken Grotesk"`, FONT_SAMPLE)); } catch (e) { return false; } };
+function start(id, carry) {
+  // the build is one synchronous run, so the font it starts with is the font every drawing in it gets
+  builtWith[id] = fontIn() ? 'web' : 'system';
+  const made = createStage(document.getElementById('cam-' + id), MODELS[id], carry);
+  const api = stages[id] || (stages[id] = {});
+  if (api.parts) { api.parts.splice(0, api.parts.length, ...made.parts); made.parts = api.parts; }   // the same list, refilled
+  for (const k of Object.keys(api)) delete api[k];
+  Object.defineProperties(api, Object.getOwnPropertyDescriptors(made));
+  window['cam' + id] = api;
+}
+// a fresh copy of every control and of the canvas, so nothing keeps a handler or a lost GL context from the old stage; the section itself stays
+function retire(id) {
+  const api = stages[id], root = document.getElementById('cam-' + id), carry = api.snapshot();
+  api.dispose();
+  root.replaceChildren(...[...root.childNodes].map(n => n.cloneNode(true)));
+  root.querySelector('.loading').hidden = false;
+  return carry;
+}
 function boot(id) {
-  if (!booting[id]) booting[id] = fontsReady.then(() => { window['cam' + id] = createStage(document.getElementById('cam-' + id), MODELS[id]); });
+  if (!booting[id]) booting[id] = fontsReady.then(() => start(id, saved[id] || null));
   return booting[id];
 }
-// the web font came in after the wait ran out: build again whatever was built with the system font, on a fresh copy of
-// its section (so no control keeps a handler from the old stage). Options go back to their defaults.
+// The web font came in after the wait ran out: whatever was built with the system font is built again. A stage that
+// started after the font was in already has it, and is left alone.
 fontsReady.then(() => fontsLate && fontsLate.then(ok => {
   document.documentElement.dataset.fonts = ok ? 'web' : 'system';
   if (!ok) return;
   for (const id of Object.keys(booting)) booting[id] = booting[id].then(() => {
-    const old = window['cam' + id], root = document.getElementById('cam-' + id), fresh = root.cloneNode(true);
-    fresh.querySelector('.loading').hidden = false;
-    old.renderer.dispose(); old.renderer.forceContextLoss();
-    root.replaceWith(fresh);
-    window['cam' + id] = createStage(fresh, MODELS[id]);
+    if (!window['cam' + id] || builtWith[id] === 'web') return;
+    start(id, retire(id));
+    document.getElementById('cam-' + id).dispatchEvent(new CustomEvent('cam-rebuilt', { bubbles: true, detail: { id, api: stages[id] } }));
   });
 }));
 const modelButtons = document.querySelectorAll('.models button');
+let shown = null;
 function show(id) {
-  for (const m of Object.keys(MODELS)) { const s = document.getElementById('cam-' + m); if (s) s.hidden = m !== id; }
+  for (const m of Object.keys(MODELS)) {
+    const s = document.getElementById('cam-' + m); if (s) s.hidden = m !== id;
+    // one stage at a time: the one that is left gives up its renderer, and is built again, as it was, when it is shown next
+    if (m !== id && window['cam' + m]) { saved[m] = retire(m); delete window['cam' + m]; delete booting[m]; }
+  }
   modelButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === id)));
-  return boot(id);
+  shown = id;
+  return boot(id).then(() => { if (saved[id]) { delete saved[id]; document.getElementById('cam-' + id).dispatchEvent(new CustomEvent('cam-rebuilt', { bubbles: true, detail: { id, api: stages[id] } })); } });
 }
 modelButtons.forEach(b => b.addEventListener('click', () => {
   if (!MODELS[b.dataset.model]) return;
   show(b.dataset.model);
   try { history.replaceState(null, '', location.pathname + location.search + '#' + b.dataset.model); } catch (e) {}
 }));
-const asked = (location.hash || '').replace('#', '');
-await show(MODELS[asked] ? asked : '01');
+// the address picks the model: #01 to #04. No hash is model 01. A hash that names no model is said so, and changes nothing
+// (on load, model 01 is shown).
+function route() {
+  const asked = (location.hash || '').replace('#', '');
+  if (MODELS[asked]) return asked === shown ? booting[asked] : show(asked);
+  if (asked) console.warn(`Latent cameras: there is no model "#${asked}" (${Object.keys(MODELS).map(m => '#' + m).join(', ')}).`);
+  document.documentElement.dataset.unknownModel = asked;
+  return shown ? booting[shown] : show('01');
+}
+window.addEventListener('hashchange', route);
+await route();
 </script>
 </body>
 </html>
