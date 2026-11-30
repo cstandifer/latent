@@ -502,3 +502,155 @@ Changes go to `3d-designer` after you decide; spec text in `research/cameras/` i
 16. USCamera, Copal Square-S Shutter Service Manual (listing only; manual not read): https://uscamera.com/?p=34335
 17. Nikon, Camera Chronicle part 13, "Nikon FM2" (no unit dimensions): https://imaging.nikon.com/history/chronicle/cousins13-e/index.htm
 18. Earlier checks in this folder: `model-02.md` (section 8, transport), `model-03.md`, `model-04.md`. Camera specs and control positions: `research/cameras/model-03.md`, `model-04.md`, `ergonomics-audit.md`, `modern-architecture.md`. Geometry: `Assets/09 Source code/Latent cameras (master).html`, `build03` and `build04`, read Nov 30, 2026 while under edit.
+
+---
+
+## 12. Build feedback, Nov 30
+
+Answers to the 3d-designer's build report on `build03` and `build04` (commits c6f7988 and 3f8aaf5). Read: the master file's constants and the two renders `04_10_fire_3_0.46_mirror_and_blades.png` and `04_12_shutter_unit_open_front_mirrorbox_hidden.png`. Nothing outside `research/hardware/` was edited. Not committed.
+
+Labels as before. Everything here is **[estimate]** (paper geometry) checked against **[preview]** values from the model. No physical measurement. No new source was read: the pivot layout of a named real unit is still **not found**, so 12.1 is a Latent layout derived from geometry, not a copy of a Copal part.
+
+**Three errors of mine in the brief, found by the build:**
+1. **Shutter arms (5.2, 9.5).** Pivots at mid-height with 20 mm arms cannot work: a stowed curtain's arm has to run from y 28 down to a pack below y 19.5 and cuts the gate's corner (a 4.6 x 3.7 triangle at each -x corner, calc). Superseded by 12.1.
+2. **04 take-up direction (5.5).** I wrote that the film wraps the back of the spool. In the model it wraps the front, emulsion out, as on 03 [preview: the strip meets the roll at about 13 degrees and winds on toward +z]. The designer's reading is right. See 12.2.
+3. **03 counter (4.2, 9.1).** I put the wheel's axis under the window. A window sits over the numerals at the dial's rim, so the axis must be offset by the numeral radius. See 12.7.
+
+### 12.1 Model 04 blade shutter: corrected arm geometry
+
+**Why the built one fails, and the rule that fixes it.** An arm may lie across the gate only while its own blades cover it. That needs two things: (a) stowed, the whole arm lies in its own pack's strip; (b) in travel, the arm stays on the covered side of its curtain's slit edge. Both follow if each curtain's pivots sit **in the corner beside its own pack**, not beside the gate, and the arms are long and swing a small angle. A second reason forces the same layout: the rear curtain has to be driven through the front curtain's chamber, and the only place a shaft can cross that chamber is above everything the front curtain's blades ever reach (y 46.0).
+
+**Bay width: no change.** The unit stays 56 x 47 x 3.5 at x +-28, y 8.5 to 55.5. Packs stay at y 9.3 to 19.5 and 44.5 to 54.7.
+
+| | First curtain (opening, front chamber) | Second curtain (closing, rear chamber) |
+|---|---|---|
+| Stows | bottom pack | top pack |
+| Driven pivot: a shaft dia 1.4 through the front plate, the arm fixed on it | **(-24.5, 16.5)** | **(-24.5, 47.5)**; crosses the front chamber 0.8 above the first curtain's highest edge |
+| Second pivot: a post dia 1.0 in its own chamber only | **(-24.5, 14.1)** on the front plate | **(-24.5, 49.9)** on the rear cover |
+| Arm length, both arms | **48.0** between pivot and tip pin, 1.4 wide, 0.3 thick | the same |
+| Arm angle, gate open (stowed) | **-4.18 degrees** | **+4.18 degrees** |
+| Arm angle, covering the gate | **+28.63 degrees** | **-28.63 degrees** |
+| Swing | **32.8 degrees** (was 77) | the same |
+| Tip pins, stowed | (23.37, 13.0) and (23.37, 10.6) | (23.37, 51.0) and (23.37, 53.4) |
+| Tip pins, covering | (17.63, 39.5) and (17.63, 37.1) | (17.63, 24.5) and (17.63, 26.9) |
+| Slit blade (blade 0) | the top blade; driven arm's pin 6.5 below its top edge | the bottom blade; driven arm's pin 6.5 above its bottom edge |
+| Blade bottom edges, stowed (blade 0 to 3) | 11.4, 10.7, 10.0, 9.3 (as built) | 44.5, 45.2, 45.9, 46.6 (as built) |
+| Blade bottom edges, covering | **37.9, 31.27, 24.63, 18.0** | **18.0, 24.63, 31.27, 37.9** |
+| Blade travel (blade 0 to 3) | 26.5, 20.57, 14.63, 8.7 | the same |
+| Where each blade is pinned along both arms | 48.0, 37.25, 26.5, 15.76 from the pivot (travel / 26.5 x 48) | the same |
+
+**Blades.** Four per curtain, each **45.0 x 8.1 x 0.1**, spanning **x -19.6 to +25.4 when the arms are horizontal** (was -23 to +22.4).
+- Covering, the curtain spans **y 18.0 to 46.0**: 1.5 over the 25 x 37 opening top and bottom (2.0 over the gate). As built it spans 19.5 to 44.5, flush with the opening, which is not light-tight [preview: `bladeY1`, `bladeY2`].
+- Fanned pitch 6.633, so neighbouring blades overlap **1.47**. Pack stagger 0.7, pack height 10.2 (unchanged).
+- Side cover **1.0** over the opening at the worst point (1.5 over the gate). I cut it from 1.5 to keep the four screw lanes clear.
+- The slit blade needs a small lug at its tip end for the second arm's pin: 1.6 beyond its edge, reaching y 9.8 (first) and 54.2 (second) when stowed, inside the frame (9.1 to 54.9). The other blades' pins fall inside their own outlines (calc).
+
+**Motion, for `setShutter`.** With u from 0 (stowed) to 1 (covering):
+- sin(angle) = -0.0729 + 0.5521 u for the first curtain; the second is the mirror image about y 32.
+- Blade i bottom edge = its stowed value plus (first) or minus (second) travel_i x u.
+- Blade i shifts in x by **-(travel_i / 26.5) x 48 x (1 - cos(angle))**: the slit blade moves 5.87 toward -x by the time it covers (x -25.47 to +19.53), the last blade 1.93.
+- Each drive lever turns with its arm, as now.
+
+**Clearances (calc).**
+- Stowed, an arm crosses x -19 at y 16.1 (first) and 47.9 (second): its edge is **2.7 outside the opening and 3.2 outside the gate**. Nothing of a stowed curtain is in the gate.
+- In travel, an arm crosses x -19 always below y 19.5 (first) or above 44.5 (second), and inside the gate's width it is at least **5.8 behind its own slit edge**. No arm is ever in the open slit.
+- No pivot is within the gate's height at all: bosses (r 1.1) reach y 17.6 and 46.4.
+- Blades against their own pivots: never closer than 1.9 (last blade, covering). First curtain against the second's shaft: 0.8.
+- Arm tips reach x 24.3 with their caps: inside the blade and 1.3 short of the +x screws.
+
+**What else has to change in the unit.**
+
+| Part | As built | Now | Why |
+|---|---|---|---|
+| Front plate | two arc slots | **no slots; two holes dia 1.6** at the driven pivots | the arms are fixed on their shafts. A pin through a slot would pass through the other curtain's blades |
+| Drive levers, spring barrels, ratchets | on the pivots at y 27.95 and 36.05 | on the shafts at **y 16.5 and 47.5**, x -24.5 (barrels dia 5 unchanged) | follow the pivots |
+| Drive-pin radius | 5.2 | **4.0** | the lever's tip must stop at x -19.9, clear of the link |
+| Pin positions | | first: (-20.51, 16.21) open, (-20.99, 18.42) covering. Second: (-20.51, 47.79) stowed, (-20.99, 45.58) covering | |
+| Charge link stroke | 7.1, with 0.6 over-travel and the second ledge 0.59 lower | **2.2, no over-travel, both ledges level** (tops at y 15.76 and 45.13 at rest) | each pin rises 2.21. Arm to lever is now 12 : 1, so 0.6 of over-travel would be 7 mm of blade. With equal ratios the two curtains rise together and keep their 1.5 overlap |
+| Charge link column | x -18.7 to -17.9 | **x -19.6 to -19.0**, ledges out to x -21.8 | as built it stands 0.6 inside the unit's opening and 0.1 inside the gate [preview] |
+| Charge crank | (-25, 13), arms 3.5 and 6.2 | **(-25, 13), tail 3.5 unchanged, link arm 1.9** | 4.0 at the slide gives 2.2 at the link. Slide, fork and floor slot do not change |
+| Mirror charge lever | lifted 7.1 by the link's lug | lifted 2.2: lengthen its output arm about 3 times | same lug |
+| First latch | hooks at y 28 | bar lengthened to hook the first lever at about y 18 | forms are indicative |
+| Second latch | at (-26.5, 33.4) | at about (-26.5, 44) | |
+| Screw (-26.9, 17.6) | | **(-26.9, 22.0)** | at 17.6 its head lands on the first lever's spring barrel |
+| Screw (-26.6, 53) | | **(-26.9, 53.0)** | 0.43 to the blades instead of 0.13 |
+| Screws (26.6, 11) and (26.6, 53) | | stay | 0.2 to the blades' ends: marginal pass |
+| Dowel (22, 10.2) | | **(26.6, 32.0)** | it stands 0.8 into the front chamber where the first pack and its arm tip now are. The dowel at (12, 53.6) stays |
+
+**What it costs.** No envelope, no bay width. A 12 : 1 arm-to-lever ratio (was 3.85), so the latches and the charge stroke need watch-level precision; arms 48 long and 0.3 thick whose stiffness is unproven; side cover down to 1.0. The control block's levers all move, so the shutter unit is a rebuild, not an edit.
+
+### 12.2 Model 04 take-up direction: keep the film, keep four gears
+
+**Keep the film as drawn and the designer's train: A 25T on the sprocket shaft -> 20T idler at (-43.5, -10.0) -> 20T idler at (-48.94, -15.88) -> C 20T on the take-up shaft, m 0.4.** C turns 1.25 a frame against the sprocket, into the slip clutch. Centre distances check: 9.01, 8.01, 8.00 against 9.0, 8.0, 8.0 needed; nearest non-meshing pairs are 3.2 and 2.7 apart at the tips (calc from [preview] positions). Re-wrapping the film to suit my three gears would be the wrong fix: front wrap matches 03 and the error was mine. The B 30T gear in 5.5, 5.4 and 9.7 is superseded.
+
+One note, no change required: pulled taut, the film bears on the rear corner of the rib between the sprocket pocket and the take-up chamber, about (-44.1, -20.6) [preview]. That corner is acting as a film guide. If there is time, round it to r 1.5 and relieve it 0.3 between y 20 and 44 so only the perforated margins touch (Typical practice for rails, Assumed).
+
+### 12.3 Model 04 release bar: accept, with one correction
+
+y 61, 2.2 wide, pivot (-64, 3.4), tip dropping 5.1: **accept.** It clears the cam gear by 0.5 and the lower plate by 0.4 at full drop (calc).
+
+**Correct:** the stem does not land on it. The stem is dia 2 at z 1.0 (z 0 to 2.0); the bar is z 2.3 to 4.5 [preview]. Add a **pad on the bar's -z edge under the stem, 2.4 x 2.5, covering z -0.2 to 2.3** at 12 from the pivot. Do not move the bar to z 1.0: its tip would meet the cam gear. (My lane in 5.5 had the same fault.)
+
+Unvalidated: the 41 : 12 lever multiplies the mirror latch's load 3.4 times at the button. The latch must trip at about 1 N for a 3.5 N release (Assumed).
+
+### 12.4 Model 04 base module pocket: accept on one condition
+
+Pocket y 1.3 to 7.8 under a 0.7 skin: **accept, provided the skin carries nothing.** The two shaft ends pass through clearance holes (as built, r 2.0 and 1.9) and take their bearing in the D-socket hubs of gears A and C, which run in the base plate. This supersedes "drop into bushings in the pocket floor" in section 3 for 04. The tower still stands on solid floor in front of z -4.5 and beyond x -60.5 [preview]. A 0.7 floor over about 32 x 18 is machinable but thin (Assumed); 1.0 would mean thinning the cam to 1.7 and is not worth the change now.
+
+### 12.5 Model 04 eyepiece: do not move it
+
+Leave the eyepiece where it is: it sits in the outside of the top cover, and moved 2 forward its frame (bottom y 55.2) would stand over the shutter unit's top (y 55.5). A 5.2 gap is mechanically fine. Optional: lengthen the holder 1.8 forward, to z -19.7, as a stray-light baffle.
+
+The consequence is optical, not mechanical: 2 mm more path wants an eyepiece of about 2 mm longer focal length, which lowers the finder magnification from 0.88x to roughly **0.85x** (calc from an Assumed 57 mm eyepiece). The "0.88x" in the prism's spec text is the camera expert's to confirm or change.
+
+### 12.6 Model 04 aperture follower: a slider on the +x wall, not a ring
+
+A full ring fails at the bottom of the throat against the floor and at the mount-screw bosses, as the designer found. Use a **follower slider that mirrors the diaphragm actuator**:
+- Steel finger at **x +16.9 to +18.95, z 18.6 to 20.45, 3 high**, sliding **y 27.6 to 36.4** (8.8 travel) in a slot through the mirror box's +x cheek, sprung upward.
+- It rides on a **signal lug on the lens's rear, +x side, at radius 18**, which moves +-14 degrees with the aperture ring (1.26 mm a stop over 7 stops; needs a 2 : 1 link inside the lens if the ring turns 56 degrees, Assumed).
+- Its outer end carries a wiper on an **amber track 3 x 12 on the outside of the +x cheek** (x 20.5 to 21.0), where the battery and mount leads already run.
+- Room: the same as the actuator's, 1.6 clear of the raised mirror (calc). Not checked against the light cone, which the actuator shares.
+
+This replaces "aperture follower ring" in 5.4, 5.5, section 6 and 9.6, and adds a second rear lug to the lens.
+
+### 12.7 Model 03
+
+| Item | Verdict |
+|---|---|
+| Take-up chamber's neck removed | **Accept.** Wall behind the lug falls from about 6 to about **2.8** [preview: chamber r 11 about (-46, -2.65), end wall x 59.5]. Enough for a blind M2.5 thread about 2.2 deep: on the order of 1 kN against tens of newtons of strap load (Assumed shear strength). Condition: nothing may stand into the chamber, where the spool's flange runs 0.5 from the wall. The lug's spec text ("where the chambers neck in") is now wrong for this side |
+| Counter axis (-26, -1.4), window (-26, 4.6) | **Accept; the brief was wrong.** Unvalidated: with the axis 6.0 from the sprocket and a finger of radius about 1.6, moving exactly one tooth means an engagement only about 0.05 deep (calc). Fine to show; a real one would use a pin at radius 0.5 with the axes 4.9 apart, or a kick pawl as on 04 |
+| Release bar as a lever, tip dropping 4.8 | **Accept; the brief was wrong.** "Rocks 2 degrees" was an error (1.3 at 10 mm is 7.3 degrees), and my pivot near x -30 would have lifted the tip. Unvalidated: the trip load reaches the button multiplied 3.7 times |
+| Lever stroke 155 degrees | **Accept** as 35 lost motion plus 120. Add a hard stop at about **158**, past the lock, so a full stroke always seats. My "inside 130" counted the working stroke only |
+
+### 12.8 The remaining deviations
+
+| Item | Verdict |
+|---|---|
+| 04 deck hole r 4.0 for the dia 6 tube | Accept. The lever's hub must overlap it by 1 or more all round |
+| 04 speed cam dia 6 at y 44 to 46 | Accept. Indicative; it sits level with the timing lever |
+| 04 charge crank arms 3.5 and 6.2 | **Correct: link arm 1.9** (12.1) |
+| 04 drive-pin radius 5.2, 0.6 over-travel | **Correct: 4.0, none** (12.1) |
+| 04 base plate 2 screws | Accept. There is no room for a third near gear C; the plate is trapped between the bottom plate and the pocket |
+| 04 front-plate screw at (-26.9, 17.6) | **Correct: (-26.9, 22.0)** (12.1) |
+| 03 take-up gear module 0.2483 | Accept as drawn. Describe it as m 0.25 with the 36T wheel shifted -0.15, so the hob is a catalogue one (calc: 5.712 centres against 5.75) |
+| 03 follower crank at x 10.3 | Accept. It keeps the 16.8 arm and the pad is inside the well |
+| 03 and 04 lock notches on a disc under G1 | Accept. Better than notches in the hub: a larger radius means less load on the pawl |
+
+### 12.9 Still physically unvalidated (added by this pass)
+
+- The whole of 12.1: a 48 mm arm at 12 : 1, a 2.2 mm charge stroke, 1.0 side cover, 0.2 between blades and the +x screws, a 1.5 overlap between the curtains while charging.
+- Whether a real unit puts its pivots where 12.1 does. Not sourced.
+- Release loads at both buttons (3.4 and 3.7 times the latch or trip load).
+- The 0.7 skin over the base pocket; the 2.8 wall behind 03's lug.
+- The follower slider's light-path clearance and the lens's second lug.
+- The 03 counter's finger engagement.
+- Whether the +x screw heads (dia 3.8 at x 26.6) overhang the unit's edge at x 28: not read in the model this pass.
+
+### 12.10 Decisions for Caitlin
+
+1. Rebuild the 04 shutter unit to 12.1 (bay and body unchanged), or leave the arms as built and not show the shutter open.
+2. Aperture coupling by a slider and a second lens lug (12.6), or drop open-aperture metering on 04. The camera expert should weigh in.
+3. Finder magnification: restate as about 0.85x, or accept an unexplained 0.88x.
+4. Whether to spend time on the film-guide corner (12.2) and the eyepiece baffle (12.5). Both are optional.
+
+Changes go to `3d-designer` after you decide.
