@@ -447,6 +447,9 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
 | Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 19) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
 | Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 19.2) |
+| Nov 29 | film-camera-expert, hardware-engineer, 3d-designer, brand-ux-designer | Read-only review of the 03 and 04 specs before any modelling; all four asked for a two-axis explode (section 20) | Accepted all the recommendations, including ISO 25 to 800; rejected leader lines; asked for the build in one go instead of a day-by-day schedule |
+| Nov 29–30 | 3d-designer (with Claude) | Restructured the master (shared core, one model per page, explode engine), then built Models 03 and 04 with exploded views, mechanisms and a blueprint look (section 21) | Not yet reviewed by Caitlin |
+| Nov 29–30 | film-camera-expert, hardware-engineer, code-reviewer | Reviewed the 03 and 04 builds from stills and the shared code; each returned "pass with fixes", and the fixes were applied (section 21) | Not yet reviewed by Caitlin |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -667,7 +670,7 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    **Choice (Claude's recommendation, applied as decided):** Model 03 keeps 1/8 plus B as its slowest speeds and ISO 25 to 1600, because a slow-speed escapement adds parts and the faster film, f/1.7 lens and B carry low light. 49 mm filter, shared with Model 04. No Quick Load: a conventional hinged back, a deliberate deviation from the Canonet, for fewer parts. Rangefinder focus plus manual exposure together are 03's step up. Hardware fixes accepted for both models: meter cell in 03's lens bezel (reads through filters, out of the rangefinder light path); meter wakes on the advance lever stand-off on both (a deliberate deviation from the always-on K1000, for battery life); silicon cells, since CdS is out under EU RoHS; Paper and Stone in paint or powder coat, engraved after coating and filled with Ink, because anodising can't make cream; 04 flange 46.0 mm (OM-1 value) and "50 mm deep to the mount face"; SR44 with LR44 accepted; shutters and both prices labelled concept, because no supplier sells these shutters today.
    **Outcome:** `research/cameras/model-03.md` and `model-04.md` updated, with closed and still-open lists. Still open: custom needle movement size, a sample plate for engraving, and one bench measurement of a real 50/1.8's rear protrusion before the Model 04 build.
 3. **Request (Nov 29, exploded-view thread):** "On decisions for me - i agree with you recommendations." One of those recommendations capped Model 03's film speed at ISO 800.
-   **Choice:** ISO 25 to 800, replacing the 25 to 1600 set earlier the same day in 18.2. Reason: at 1600 in bright sun the camera runs out of shutter speed and aperture by about 2 stops (calc in `research/cameras/model-03.md`); 800 matches the Canonet, 35 RC and 35 SP.
+   **Choice:** ISO 25 to 800, replacing the 25 to 1600 set earlier the same day in 19.2. Reason: at 1600 in bright sun the camera runs out of shutter speed and aperture by about 2 stops (calc in `research/cameras/model-03.md`); 800 matches the Canonet, 35 RC and 35 SP.
    **Outcome:** `research/cameras/model-03.md` film speed row, decision line and closed list updated.
 
 ---
@@ -688,3 +691,31 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    **Outcome:** plan doc "Models 03 and 04: exploded view plan" (https://claude.ai/artifact/Tij2rSDCKLE9sgz22ZvVvz). Build schedule Nov 30 to Dec 7, with still gates Dec 1, 3, 6 and 7. Built on the product-page branch, because it changes the master.
    **AI use:** film-camera-expert, hardware-engineer, 3d-designer and brand-ux-designer each reviewed the specs (read-only). Claude wrote the plan.
 
+---
+
+## 21. Models 03 and 04 built, with exploded views (Nov 29–30)
+
+1. **Request:** "Also - why are you breaking this up into days? I just want you to get it done."
+   **Choice:** the schedule in section 20 (Nov 30 to Dec 7, four still gates) was dropped. Both cameras were built in one run and are shown to Caitlin together at the end.
+   **Outcome:** nine local commits on branch `claude/project-thread-sa7g74`, all in `Assets/09 Source code/Latent cameras (master).html`. Not pushed and not published: that needs Caitlin's OK.
+2. **What was built (3d-designer):**
+   - **Master restructure.** One shared core, one build function per model, and the page starts only the model named in the address (`#01` to `#04`). Stills of 01 and 02 before and after match pixel for pixel (12 of 12 views).
+   - **Explode engine.** One value from 0 to 1, so scroll or a slider can drive it. Two axes, in teardown order (section 20).
+   - **Model 03**, 124 × 76 × 34 mm, Paper or Stone plates: lens in separate groups, leaf shutter and iris as separate parts, rangefinder unit, film path.
+   - **Model 04**, 138 × 88 × 50 mm, Ink with Stone painted trim: bayonet lens, mirror box, reflex mirror, cloth curtains on drums, focusing screen, pentaprism.
+   - **Mechanisms**, each a 0 to 1 value: wind, focus, aperture, and a full shutter release (on 04 the mirror lifts and the curtains travel).
+   - **Blueprint look:** a flat line-drawing version of either camera, assembled or exploded.
+3. **Reviews, all read-only, all "pass with fixes", all fixes applied:**
+   - film-camera-expert and hardware-engineer on Model 03 (`reviews/model-03-review-fixes.md`): unit focus, shutter and iris layout, among others.
+   - The same two on Model 04 (`reviews/model-04-review-fixes.md`): thinner shoulders, a front standard for the mirror box, a 22.5° prism roof, among others.
+   - code-reviewer on the shared code (`reviews/code-review-fixes.md`): six items, applied. Two small deviations: the blueprint buffer keeps its higher-precision format because it stores depth, and the 2048 px cap applies on phones only.
+   - The review files are in the project files folder `latent-03-04-build/reviews/`, not in the repo.
+4. **Assumptions and gaps, logged on purpose:**
+   - Every internal dimension of 03 and 04 is a design estimate from reference cameras (Canonet G-III, Pentax K1000 class), not a measurement. The outer sizes and the 46.0 mm flange come from the spec files.
+   - 04's lens release styling is assumed; hardware-engineer has not re-checked the builds after the fixes.
+   - On 04, some screws and shafts pass through plates that have no holes modelled (27 pairs). Not visible assembled.
+   - Phone speed was measured only in a software renderer (03 and 04 run at about the same speed as 02 there). Not tested on a real phone.
+   - The model's teal material is #1b948d; the token `accent/shutter` is #17807B. This predates 03 and 04 and was left unchanged for Caitlin to decide.
+   - The spec files in `research/cameras/` do not yet describe the separate iris, the shutter drums or 04's moved controls. film-camera-expert owns that update.
+   - The product pages for 03 and 04 in `site/` are not started.
+   **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-final/`, `model-04-final/`, `phone/`); the `_v2` files in `model-04-final/` are the current ones.
