@@ -454,6 +454,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 30 | film-camera-expert | Ergonomics audit of all four cameras; research on how new film cameras are built (Pentax 17, Rollei 35AF, Leica); updated the 03 and 04 spec files | Asked for the audit to cover all cameras; chose to raise 02's button; chose the metal blade shutter and the three meter lights |
 | Nov 30 | hardware-engineer | Unit architecture, wind train, blade shutter fit check and the build brief for the insides (paper estimates) | Decisions as above |
 | Nov 30 | brand-ux-designer | Film cassette label spec with more clear space around the wordmark | Asked for it ("Ask brand"); not yet reviewed |
+| Nov 30 | 3d-designer | Finish pass on the insides of 03 and 04, 04 blade shutter rebuilt, frame mark centred under the capture button (section 22.5) | Set the direction ("doesn't look finished", logo under the button); review pending |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -748,3 +749,9 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    - Section 4.4 still describes button-in-hub as "K1000 / OM-1". That is wrong (those cameras have separate buttons) and is left for Caitlin to correct.
    - Reviews after the insides build (camera expert, hardware, code) have not been run yet.
    **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-edits/`, `model-04-edits/`, `insides/`).
+5. **Finish pass on the insides (Nov 30, later the same day).**
+   **Request (Caitlin):** the insides "work, but don't look finished": gears and levers read as a diagram, the brass is flat, 04's shutter is the roughest part. The frame mark should line up with the shutter button, as she asked before. The preview does not need its own 03/04 buttons, and its Rendered/Blueprint switch should not show on 01 and 02.
+   **Choice (AI, 3d-designer, within her direction):** restyle the works as machined parts (turned posts, toothed brass gears with hubs, shaped levers) rather than add parts. Rebuild 04's blade shutter to hardware-engineer's corrected pivot layout (architecture section 12.1) so the arms stay clear of the picture area. Centre the frame mark on the capture button's axis: 03's mark is 7.2 x 4.8 mm at x -47, 04's sits at x -52. Hide the enclosed works while the camera is fully closed, which removed the stray one-pixel ticks on 03's top plate.
+   **Outcome:** master commits 5995662 (03) and 6ce9177 (04). Models 01 and 02 render pixel-identical to before. Before and after stills in `latent-03-04-build/insides-finish/`. The preview follows the camera page's own 01 to 04 switch and hides its controls on 01 and 02.
+   **Still short, logged on purpose:** 03's trip rod is a plain strip; 04's shutter control block is cramped and dark; 04's mirror levers were only restyled; 04's counter step is still eased, not geared; some turned faces blow out to white; nothing is merged for speed (04 draws about 190 to 210 objects, about 170k triangles exploded) and no phone test has been run. The expert, hardware and code reviews are still to run.
+   **For code-builder:** the hidden works use `layers.mask = 0` while explode is exactly 0, set from `scene.onBeforeRender`. Picking and export code must allow for it.
