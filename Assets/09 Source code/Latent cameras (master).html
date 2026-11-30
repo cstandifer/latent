@@ -3887,6 +3887,7 @@ const M = {
   button: new THREE.MeshPhysicalMaterial({ color: TEAL, roughness: 0.3, metalness: 1, anisotropy: 0.55, anisotropyRotation: Math.PI / 2, side: DS }),   // the only teal part
   barrel: new THREE.MeshPhysicalMaterial({ color: 0x1d1d20, roughness: 0.42, roughnessMap: smudge, metalness: 0.25, anisotropy: 0.45, anisotropyRotation: Math.PI / 2, envMapIntensity: 1.5, side: DS }),
   barrelKnurl: new THREE.MeshPhysicalMaterial({ color: 0x19191b, roughness: 0.5, metalness: 0.15, envMapIntensity: 1.6, side: DS }),
+  helicoid: new THREE.MeshPhysicalMaterial({ color: 0x8f8f8c, roughness: 0.4, metalness: 1, side: DS }),   // greased aluminium
   brass: new THREE.MeshPhysicalMaterial({ color: 0xb59a5a, roughness: 0.38, metalness: 1, side: DS }),
   bladeIris: new THREE.MeshStandardMaterial({ color: 0x6a6660, roughness: 0.48, metalness: 0.55, side: DS }),
   mirror: new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.03, metalness: 1, side: DS }),
@@ -3894,9 +3895,9 @@ const M = {
   prism: new THREE.MeshPhysicalMaterial({ color: 0x0c1412, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, ior: 1.6, envMapIntensity: 1.6, side: DS }),   // dark glass
   needle: new THREE.MeshStandardMaterial({ color: 0xc8402e, roughness: 0.6, side: DS }),
   card: new THREE.MeshStandardMaterial({ color: 0x151514, roughness: 0.8 }),
-  glassFront: coated(135, 0.07, { env: 1.5 }),
+  glassFront: coated(135, 0.07, { env: 1.25 }),
   glassBack: coated(290, 0.05, { env: 1.2 }),
-  glassInner: coated(360, 0.1, { env: 1.5, color: 0x070504 }),
+  glassInner: coated(360, 0.1, { env: 1.0, color: 0x070504 }),
   glassInner2: coated(210, 0.06, { env: 1.1 }),
   glassRear: coated(150, 0.1, { env: 1.6 }),
   glassRear2: coated(310, 0.06, { env: 1.3 }),
@@ -4510,7 +4511,7 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   const hp = [[24.6, 35.6], [28.2, 35.6]];
   for (let z = 36.2; z < 48.2; z += 1.1) hp.push([28.6, z], [28.6, z + 0.5], [28.2, z + 0.7], [28.2, z + 1.1]);
   hp.push([28.2, 49], [24.6, 49], [24.6, 35.6]);
-  fh.add(mesh(latheZ(hp), M.brass));
+  fh.add(mesh(latheZ(hp), M.helicoid));
   fh.add(mesh(latheZ([[24.6, 33.6], [29.7, 33.6], [29.95, 33.85], [29.95, 37.8], [29.7, 38.1], [28.7, 38.1], [28.7, 35.5], [24.6, 35.5], [24.6, 33.6]]), M.stone));
   {
     // depth of field for a 0.03 mm circle: the marks stand N x 0.03 mm of extension either side of the index
@@ -4536,12 +4537,12 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   // front group: inner barrel, Stone bezel with the 49 mm filter thread, name ring, coated glass
   const fgp = new THREE.Group(); frontMove = new THREE.Group(); fgp.add(frontMove);
   const th = [[24.8, 59.3]]; for (let z = 59.05; z > 56.6; z -= 0.5) th.push([24.5, z], [24.8, z - 0.25]);
-  frontMove.add(mesh(latheZ([[24.45, 52.25], [26.5, 52.25], [26.5, 57.5], [28.45, 57.5], [28.45, 58.9], [27.9, 59.5], [25.2, 59.5], ...th, [24.45, 56.3], [24.45, 52.25]]), M.stone));
-  frontMove.add(mesh(latheZ([[26.5, 52.25], [27.9, 52.25], [28.2, 52.55], [28.2, 57.4], [26.5, 57.4], [26.5, 52.25]]), M.barrel));
+  frontMove.add(mesh(latheZ([[24.45, 52.25], [26.5, 52.25], [26.5, 57.5], [27.9, 57.5], [27.9, 59.0], [27.4, 59.5], [25.2, 59.5], ...th, [24.45, 56.3], [24.45, 52.25]]), M.stone));
+  frontMove.add(mesh(latheZ([[26.5, 52.25], [27.4, 52.25], [27.7, 52.55], [27.7, 57.4], [26.5, 57.4], [26.5, 52.25]]), M.barrel));
   frontMove.add(mesh(latheZ([[22, 34], [24.4, 34], [24.4, 56.25], [23.6, 56.25], [23.6, 55.92], [16.2, 53.52], [16.2, 53.8], [15.9, 54.1], [15.2, 54.1], [15.0, 53.7]]), M.barrel));
   frontMove.add(mesh(latheZ([[15.0, 53.7], [15.0, 52.0], [13.8, 52.0], [13.8, 50.6], [12.6, 50.6], [12.6, 49.0], [11.8, 49.0], [11.8, 47.2], [11.0, 47.2], [11.0, 45.6], [22, 45.6], [22, 34]]), M.baffle));
   frontMove.add(bandZ(16.2, 53.6, 56.0, engraved(M.barrel, scaleMaps(20.0, 7.8, [
-    { text: 'LATENT', deg: -60, size: 2.3, track: 0.22 }, { text: '50mm  1:1.8', deg: 58, size: 2.3, track: 0.04 }, { text: 'ø49', deg: 180, size: 1.9, track: 0.04 },
+    { text: 'LATENT', deg: -60, size: 2.3, track: 0.22 }, { text: '50mm  1:1.8', deg: 58, size: 2.3, track: 0.04 },
   ], { ...BLACK_ANO, flip: true })), 23.6));
   const fgl = [mesh(cap(15.0, 3.2, 53.4), M.glassFront), mesh(cap(13.8, 1.0, 52.2, true), M.glassBack), mesh(cap(12.6, 1.7, 49.2), M.glassInner), mesh(cap(11.0, 0.8, 46.0, true), M.glassInner2)];
   frontMove.add(...fgl); fgl.forEach(noShadow);
@@ -4641,15 +4642,15 @@ function explode(X) {
   X.add(screenG, { dir: [0, 1, 0], dist: 17, t: [0.24, 0.66] });
   X.add(condenser, { dir: [0, 1, 0], dist: 7, t: [0.62, 1] });
   X.add(frontLeather, { dir: [0, 0, 1], dist: 12, t: [0.3, 0.7] });
-  X.add(shutterG, { dir: [0, 0, 1], dist: 44, t: [0.3, 0.7] });
-  X.add(boxG, { dir: [0, 0, 1], dist: 62, t: [0.3, 0.7] });
+  X.add(shutterG, { dir: [0, 0, 1], dist: 46, t: [0.3, 0.7] });
+  X.add(boxG, { dir: [0, 0, 1], dist: 72, t: [0.3, 0.7] });
   X.add(mountRing, { dir: [0, 0, 1], dist: 8, t: [0.66, 1], name: 'Lens mount' });
   X.add(lensRelease, { dir: [0, 0, 1], dist: 6, t: [0.66, 1], name: 'Lens release' });
   // the lock pin drops back 1 mm, then the lens turns to unlock; only then does it come forward
   const pin = X.add(lockPin, { dir: [0, 0, -1], dist: 1, t: [0, 0.1], name: 'Lens lock pin' });
   const move = lockPin.position.addScaledVector.bind(lockPin.position);
   lockPin.position.addScaledVector = (v, s) => { lensG.rotation.z = rad(60) * smooth((s - 0.3) / 0.7); return move(v, Math.min(1, s / 0.3)); };
-  X.add(lensG, { dir: [0, 0, 1], dist: 88, t: [0.1, 0.62] });
+  X.add(lensG, { dir: [0, 0, 1], dist: 98, t: [0.1, 0.62] });
   for (const k of lensKids.slice(1)) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.58, 1] });
 }
 
