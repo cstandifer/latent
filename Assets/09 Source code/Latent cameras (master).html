@@ -3891,7 +3891,8 @@ function facesGeo(faces, keep = () => true, inward = false) {
 /* ================= Model 04: manual mechanical 35 mm SLR =================
    Positions follow research/hardware/model-04.md (planning estimates) and research/cameras/model-04.md; anything else
    is marked "assumed" where it is set. Units mm. Origin: body centre on the lens axis, y 0 at the base. +x rewind end,
-   +y up, +z toward the lens. Back face z -25, mount flange z +25, film plane z -21, lens axis y 32.
+   +y up, +z toward the lens. Back face z -25, shoulders' front z +9, standard's front z +22, mount flange z +25, film
+   plane z -21, lens axis y 32.
    Teardown groups: lens (+z), back door and pressure plate (-z), film (-z), bottom plate (-y), top cover (+y),
    prism (+y), focusing screen (+y), front leatherette (+z), mirror box (+z), shutter (+z). The body casting stays.
    Left out: springs, gears, linkages, the meter circuit and wiring. */
@@ -3909,16 +3910,18 @@ const RIG = [
 ];
 scene.environment = buildStudio(0.95, null, RIG);
 const envOnPlate = buildStudio(0.4, null, RIG);
+// The glass sees a darkened room and soft-edged boxes only. The front strip and the thin line are left out of it: seen
+// straight on they lay across the front element as flat bands; a soft box high on the left and a small one low on the
+// right give each curved surface its own highlight instead, smaller the deeper the curve.
 const envGlass = buildStudio(0.95, null, [
-  [64, 64, [0, -11.6, 0], 0.16, false], [64, 64, [0, 0, -30.6], 0.05, false], [64, 64, [0, 0, 30.6], 0.05, false], [64, 64, [-30.6, 0, 0], 0.04, false], [64, 64, [30.6, 0, 0], 0.04, false],
-  ...RIG, [9, 9, [7, 22, 20], 3.2, true],
+  [64, 64, [0, -11.6, 0], 0.1, false], [64, 64, [0, 0, -30.6], 0.05, false], [64, 64, [0, 0, 30.6], 0.03, false], [64, 64, [-30.6, 0, 0], 0.04, false], [64, 64, [30.6, 0, 0], 0.04, false],
+  RIG[0], RIG[1], RIG[2], RIG[4], RIG[5], [11, 11, [-9, 13, 26], 3.4, true], [6, 6, [9, -3, 28], 0.9, true], [9, 9, [7, 22, 20], 3.2, true],
 ]);
 scene.environmentIntensity = 0.78;
 renderer.toneMappingExposure = 1.08;
 {
   scene.traverse(o => { if (o.isSpotLight) o.intensity *= 0.9; });
-  const rim = new THREE.SpotLight(0xffffff, 520, 0, 0.34, 1, 2);
-  rim.position.set(15, 14, -25); rim.target.position.set(0, 4, 0); scene.add(rim, rim.target);
+  // no rim spot: its mirror image off the deck was a white wedge beside the housing; the rim strips of the rig do the edges
 }
 
 /* ---------- materials ---------- */
@@ -3929,7 +3932,7 @@ const grainN = normalFromHeight(grainH, 3.2); grainN.repeat.set(1 / 24, 1 / 24);
 const grainShade = shadeFromHeight(grainH, 0.8); grainShade.repeat.set(1 / 24, 1 / 24);
 const clothN = normalFromHeight(noiseHeight(128, 9), 2.2); clothN.repeat.set(1 / 3, 1 / 3);
 const coated = (nm, alpha = 0.08, o = {}) => new THREE.MeshPhysicalMaterial({
-  color: o.color ?? 0x030405, roughness: 0, metalness: 0, ior: o.ior ?? 1.9, transparent: true, opacity: alpha, depthWrite: false,
+  color: o.color ?? 0x030405, roughness: o.rough ?? 0.16, metalness: 0, ior: o.ior ?? 1.9, transparent: true, opacity: alpha, depthWrite: false,
   blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   iridescence: o.film ?? 1, iridescenceIOR: 1.38, iridescenceThicknessRange: [nm - 30, nm], envMap: envGlass, envMapIntensity: o.env ?? 2.2, specularIntensity: 1, side: o.side ?? DS,
 });
@@ -3958,7 +3961,7 @@ const M = {
   helicoid: new THREE.MeshPhysicalMaterial({ color: 0x8f8f8c, roughness: 0.4, metalness: 1, side: DS }),   // greased aluminium
   brass: new THREE.MeshPhysicalMaterial({ color: 0xb59a5a, roughness: 0.38, metalness: 1, side: DS }),
   bladeIris: new THREE.MeshStandardMaterial({ color: 0x6a6660, roughness: 0.48, metalness: 0.55, side: DS }),
-  mirror: new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.03, metalness: 1, side: DS }),
+  mirror: new THREE.MeshPhysicalMaterial({ color: 0xa4aab0, roughness: 0.1, metalness: 1, side: DS }),   // front-silvered; it mirrors the darker room (below), so raised it reads as a mirror and not as a white card
   silver: new THREE.MeshPhysicalMaterial({ color: 0xd9d9d6, roughness: 0.12, metalness: 1, side: DS }),      // silvered prism faces
   prism: new THREE.MeshPhysicalMaterial({ color: 0x0c1412, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, ior: 1.6, envMapIntensity: 1.6, side: DS }),   // dark glass
   needle: new THREE.MeshStandardMaterial({ color: 0xc8402e, roughness: 0.6, side: DS }),
@@ -3971,36 +3974,96 @@ const M = {
   glassRear2: coated(310, 0.06, { env: 1.3 }),
   finderGlass: coated(120, 0.34, { env: 1.3, ior: 1.6, color: 0x050607, film: 0.25 }),
   clearGlass: coated(110, 0.03, { env: 0.9, ior: 1.5, side: THREE.FrontSide }),
-  condenser: coated(110, 0.12, { env: 1.2, ior: 1.5, film: 0.2 }),
+  condenser: coated(110, 0.12, { env: 0.55, ior: 1.5, film: 0.2 }),   // under the top strip it went white at full strength
   window: new THREE.MeshPhysicalMaterial({ color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4, side: DS }),
 };
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
+M.mirror.envMap = envOnPlate; M.mirror.envMapIntensity = 0.22;
 const BLACK_ANO = { paint: '#1d1d20', fill: PAPER_FILL, rough: 0.42, metal: 0.25, fillRough: 0.7 };                 // Paper-filled engraving on black anodising
 const ON_CHROME = { paint: '#b4b4b2', fill: INK_FILL, rough: 0.42, metal: 1, fillRough: 0.75 };
 const ON_STONE = { paint: STONE, fill: INK_FILL, rough: 0.46, metal: 0, fillRough: 0.8 };                           // Ink-filled engraving on Stone
 const ON_INK = { paint: INK_PAINT, fill: PAPER_FILL, rough: 0.4, metal: 0, fillRough: 0.72, channel: 1 };           // Paper-filled engraving on the Ink covers (sheet coordinates)
 const group = (name, parent = cam) => { const g = new THREE.Group(); g.name = name; parent.add(g); return g; };
 
-/* ---------- the envelope: 138 x 88 x 50 (to the mount face) ---------- */
-const HW = 69, ZF = 22, ZB = -25, R = 10, CX = HW - R, CZF = ZF - R, CZB = ZB + R, FLAT = CX - 1;   // body front z 22, corner radius 10 in plan: assumed
-const Y_BOT = 4, Y_TOP0 = 55, Y_DECK = 66, LENS_Y = 32, WALL = 1.5;
+/* ---------- the envelope: 138 x 88 x 50 (to the mount face) ----------
+   Thin shoulders, 34 deep (front z 9), and a mirror-box front standard (x +-28, z 9 to 22, its vertical edges chamfered 6)
+   that carries the mount. The bottom plate and the top cover follow the same plan, so the prism housing's nameplate face
+   stands over the standard, 13 mm proud of the shoulders. Shoulder depth, standard width and chamfer: assumed (review Nov 30). */
+const HW = 69, ZF = 9, ZB = -25, R = 10, CX = HW - R, CZF = ZF - R, CZB = ZB + R, FLAT = CX - 1;   // corner radius 10 in plan: assumed
+const NOSE = 28, NOSE_Z = 22, NOSE_C = 6, T225 = Math.tan(Math.PI / 8), S45 = Math.SQRT1_2;       // the standard: half width, front face, chamfer
+const Y_BOT = 4, Y_TOP0 = 55, Y_DECK = 66, LENS_Y = 32, WALL = 1.5, T0 = Y_TOP0 + 0.15;
 const LEA = 0.4, SHELL = 1.7, CH = 0.5, SEAM = 0.4;      // leatherette, door thickness, inset of the casting under the leatherette, door seam
 const DOOR_Z = -12;                                      // the door wraps both back corners and ends here on the body ends: assumed
 const HALF = 28.2;                                       // half width of the bay between the two film chambers; the mirror box and shutter leave through it
+const NI = 26.3;                                         // half width of the casting's floor inside the standard
 const FILM_Z = -21, CHB = -20.6;                         // film plane; the casting's back face is 0.4 in front of it, the rails make up the difference
-const CASS = [52, -8.5], SPR = [-36, -14.35], TAKE = [-55, -10.65];
-const LEVER = [-52, -10], COUNTER = [-54, 5], DIALP = [-37, 4], CRANK = [52, -8.5], SHOE_Z = -8;
-const BATTERY = [30, 8], RELEASE = [-36, -14], BOTTOM_SCREWS = [[-60, 14], [60, 14], [0, -17]];
+const CASS = [52, -8.5], SPR = [-36, -15], TAKE = [-55, -10.65];   // sprocket axis 5.95 ahead of the film: it rides the hub, the teeth come through (hardware check)
+const LEVER = [-56, -13], COUNTER = [-57, 2], DIALP = [-37, -5], CRANK = [52, -8.5], SHOE_Z = -8;   // dial 1 mm behind the reviewed (-37, -4), so its index dot fits on the deck in front of it
+const BATTERY = [16, 11], RELEASE = [-36, -15], BOTTOM_SCREWS = [[-60, 0], [60, 0], [0, -17]];
 // plan corners at an inset: back +x, front +x, front -x, back -x, each running the same way round
 const cBR = i => [[FLAT, ZB + i], ...arcP(CX, CZB, R - i, -90, 0, 14)], cFR = i => [...arcP(CX, CZF, R - i, 0, 90, 14), [FLAT, ZF - i]];
 const cFL = i => [[-FLAT, ZF - i], ...arcP(-CX, CZF, R - i, 90, 180, 14)], cBL = i => [...arcP(-CX, CZB, R - i, 180, 270, 14), [-FLAT, ZB + i]];
-const fullP = i => [...cBR(i), ...cFR(i), ...cFL(i), ...cBL(i)];
+// the standard's plan, +x to -x; zb: where its two ends stop (the shoulders' front by default)
+const nose = (i, zb = ZF - i) => [[NOSE - i, zb], [NOSE - i, NOSE_Z - NOSE_C - i * T225], [NOSE - NOSE_C - i * T225, NOSE_Z - i], [-(NOSE - NOSE_C - i * T225), NOSE_Z - i], [-(NOSE - i), NOSE_Z - NOSE_C - i * T225], [-(NOSE - i), zb]];
+const fullP = i => [...cBR(i), ...cFR(i), ...cFL(i), ...cBL(i)];                 // the shoulders alone
+const planP = i => [...cBR(i), ...cFR(i), ...nose(i), ...cFL(i), ...cBL(i)];     // shoulders and standard: the plates
 const band = (path, a, b) => [...path(a), ...path(b).reverse()];
 const doorPath = i => [[-(HW - i), DOOR_Z], ...cBL(i), ...cBR(i), [HW - i, DOOR_Z]];
 // a bevelled slab's flat face: every one of its corners also belongs to the bevel, so creasing tilts them all and a glossy
 // black face shades in triangles. Make the face flat again.
 const flatCap = (g, y, ny) => { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i += 3) if ([0, 1, 2].every(j => Math.abs(p.getY(i + j) - y) < 1e-4)) for (let j = i; j < i + 3; j++) n.setXYZ(j, 0, ny, 0); return g; };
 const seamless = g => keepFaces(g, i => !inPlane(g.attributes.position, i, g.attributes.position.getX, [FLAT, -FLAT]));
+/* ---------- softened solids ----------
+   softFaces: a convex solid (see convexFaces) whose edges are each cut by a narrow chamfer of setback s; the chamfer's
+   corners take the normals of the faces it joins, so it shades as a round. hard: planes whose edges stay sharp (open or
+   buried sides). softGeo: the geometry of some of those faces. holedFace: one face with real holes (3D point lists). */
+function softFaces(planes, s = 0.6, hard = []) {
+  const base = convexFaces(planes), extra = [], N = planes.length;
+  for (let i = 0; i < base.length; i++) for (let j = i + 1; j < base.length; j++) {
+    const a = base[i], b = base[j], cos = a.n.dot(b.n);
+    if (hard.includes(a.k) || hard.includes(b.k) || cos > 0.985) continue;
+    const shared = a.pts.filter(p => b.pts.some(q => q.distanceTo(p) < 1e-4));
+    if (shared.length < 2) continue;
+    const m = a.n.clone().add(b.n).normalize();
+    extra.push([[m.x, m.y, m.z], m.dot(shared[0]) - s * Math.sin(Math.acos(Math.max(-1, cos)) / 2)]);
+  }
+  const all = convexFaces([...planes.map(p => [new THREE.Vector3(...p[0]).normalize().toArray(), p[1]]), ...extra]);
+  for (const f of all) {
+    if (f.k < N) continue;
+    f.vn = f.pts.map(p => { const v = new THREE.Vector3(); for (const g of all) if (g.k < N && !hard.includes(g.k) && Math.abs(g.n.dot(p) - planes[g.k][1]) < 1e-4) v.add(g.n); return v.lengthSq() > 0 ? v.normalize() : f.n.clone(); });
+  }
+  return all;
+}
+function softGeo(faces, keep = () => true) {
+  const pos = [], nor = [];
+  for (const f of faces) {
+    if (!keep(f)) continue;
+    const vn = f.vn || f.pts.map(() => f.n);
+    for (let i = 1; i < f.pts.length - 1; i++) {
+      let tri = [0, i, i + 1];
+      if (f.pts[i].clone().sub(f.pts[0]).cross(f.pts[i + 1].clone().sub(f.pts[0])).dot(f.n) < 0) tri = [0, i + 1, i];
+      for (const t of tri) { pos.push(f.pts[t].x, f.pts[t].y, f.pts[t].z); nor.push(vn[t].x, vn[t].y, vn[t].z); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  return g;
+}
+function holedFace(f, holes, flip = false) {
+  const n = f.n, u = new THREE.Vector3().crossVectors(Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0), n).normalize(), v = new THREE.Vector3().crossVectors(n, u), o = f.pts[0];
+  const to2 = p => { const d = (p.isVector3 ? p.clone() : new THREE.Vector3(...p)).sub(o); return new THREE.Vector2(d.dot(u), d.dot(v)); };
+  const sh = new THREE.Shape(f.pts.map(to2));
+  for (const h of holes) sh.holes.push(new THREE.Path(h.map(to2)));
+  let g = new THREE.ShapeGeometry(sh).toNonIndexed();
+  const p = g.attributes.position, nn = g.attributes.normal, q = new THREE.Vector3(), s = flip ? -1 : 1;
+  for (let i = 0; i < p.count; i++) { q.copy(o).addScaledVector(u, p.getX(i)).addScaledVector(v, p.getY(i)); p.setXYZ(i, q.x, q.y, q.z); nn.setXYZ(i, s * n.x, s * n.y, s * n.z); }
+  if (flip) for (let i = 0; i < p.count; i += 3) { q.fromBufferAttribute(p, i + 1); p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2)); p.setXYZ(i + 2, q.x, q.y, q.z); }
+  return g;
+}
+// a circle of points round c in the plane with normal n
+const ring3 = (c, n, r, seg = 24) => { const N = new THREE.Vector3(...n).normalize(), u = new THREE.Vector3().crossVectors(Math.abs(N.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0), N).normalize(), v = new THREE.Vector3().crossVectors(N, u);
+  return Array.from({ length: seg }, (_, i) => { const a = i / seg * 2 * Math.PI; return [c[0] + r * (Math.cos(a) * u.x + Math.sin(a) * v.x), c[1] + r * (Math.cos(a) * u.y + Math.sin(a) * v.y), c[2] + r * (Math.cos(a) * u.z + Math.sin(a) * v.z)]; }); };
 // texture coordinates in millimetres that run unbroken round the body, so the grain does not jump where a flat meets a round end.
 // Front faces count from the middle; everything else counts on from the +x front corner round the back to the -x end.
 function wrapUV(g) {
@@ -4034,16 +4097,23 @@ let sprocketObj, takeupObj;
   const endL = [...arcP(-CX, CZB, iR, 180 + aL, 180, 5), [-(HW - 1.8), DOOR_Z], [-(HW - CH), DOOR_Z], ...cFL(CH).reverse(), [-HALF, ZF - CH]];
   // +x tower: the cassette chamber, open to the back
   const right = [...endR, [65, CASS[1]], ...arcP(CASS[0], CASS[1], 13, 0, 180, 24), [39, CHB], [HALF, CHB]];
-  // -x tower: sprocket pocket and take-up chamber, both open to the back
-  const left = [[-HALF, CHB], [-28.8, CHB], [-28.8, SPR[1]], ...arcP(SPR[0], SPR[1], 7.2, 0, 180, 14), [-43.2, CHB], [-44.1, CHB], [-44.1, TAKE[1]],
+  // -x tower: sprocket pocket (r 6.85) and take-up chamber, both open to the back
+  const left = [[-HALF, CHB], [SPR[0] + 6.85, CHB], [SPR[0] + 6.85, SPR[1]], ...arcP(SPR[0], SPR[1], 6.85, 0, 180, 14), [SPR[0] - 6.85, CHB], [-44.1, CHB], [-44.1, TAKE[1]],
     ...arcP(TAKE[0], TAKE[1], 10.9, 0, 180, 20), [-65.9, TAKE[1]], ...endL];
-  const floorP = [[HW - CH, DOOR_Z], ...cFR(CH), [HALF, ZF - CH], [HALF, 20.5], [-HALF, 20.5], [-HALF, ZF - CH], ...cFL(CH), [-(HW - CH), DOOR_Z], [-(HW - 1.8), DOOR_Z],
+  // the floor runs forward under the mirror box, inside the standard
+  const noseF = [[NI, ZF - CH], [NI, 15.2], [21.2, 20.3], [-21, 20.3], [-21, ZF - CH]];   // narrower on the -x side, where the lens release's plunger comes in
+  const floorP = [[HW - CH, DOOR_Z], ...cFR(CH), ...noseF, ...cFL(CH), [-(HW - CH), DOOR_Z], [-(HW - 1.8), DOOR_Z],
     ...arcP(-CX, CZB, iR, 180, 270, 10), ...arcP(CX, CZB, iR, 270, 360, 10), [HW - 1.8, DOOR_Z]];
-  const bores = () => [circ(0, 0, 4.0), circ(BATTERY[0], BATTERY[1], 6.1), circ(RELEASE[0], RELEASE[1], 2.0, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.8, 12))];
+  const bores = rb => [circ(0, 0, 5.1), circ(BATTERY[0], BATTERY[1], rb), circ(RELEASE[0], RELEASE[1], 2.0, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.8, 12))];
+  const BOX_SCREWS = [[-13, -4], [13, -4], [-13, 11], [13, 11]];
   const g = merge(
-    exY(fullP(WALL + 0.15), 2.3, 4.2, bores()),                              // the foot that sits in the bottom plate's tray
-    exY(floorP, 4.2, 8.5, bores()),                                          // floor: bored for the tripod bush, battery, rewind release pin; three threaded holes
-    box(-HALF, HALF, 8.5, 14.5, CHB, 20.5),                                  // the block under the mirror box
+    exY(planP(WALL + 0.15), 2.3, 4.2, bores(7.0)),                           // the foot that sits in the bottom plate's tray; the battery cap screws into it
+    exY(floorP, 4.2, 8.5, bores(6.1)),                                       // floor: bored for the tripod bush, battery, rewind release pin; three threaded holes
+    [2.7, 3.2, 3.7].map(y => latheY([[7.0, y - 0.2], [6.86, y], [7.0, y + 0.2]], 40).translate(BATTERY[0], 0, BATTERY[1])),   // the thread in the battery boss
+    // the block under the mirror box: pocketed for the tripod bush's flange, tapped for the mirror box's four screws
+    exY(rectP(-HALF, HALF, CHB, ZF - CH), 8.5, 9.7, [circ(0, 0, 6.6, 24)]),
+    exY(rectP(-HALF, HALF, CHB, ZF - CH), 9.7, 14.5, BOX_SCREWS.slice(0, 2).map(p => circ(p[0], p[1], 1.0, 12))),
+    exY(rectP(-21, NI, ZF - CH, 14.0), 8.5, 14.5, BOX_SCREWS.slice(2).map(p => circ(p[0], p[1], 1.0, 12))),
     exY(right, 8.5, 54), exY(left, 8.5, 54),
     exY([...endR, [HALF, CHB]], 54, Y_TOP0, [circ(CRANK[0], CRANK[1], 3.3, 20)]),   // ceilings; the rewind shaft comes down through the +x one
     exY([[-HALF, CHB], ...endL], 54, Y_TOP0),
@@ -4054,19 +4124,19 @@ let sprocketObj, takeupObj;
   );
   S('Body', mesh(g, M.core), [0, 0, 0], { spec: 'Die-cast body: 24 x 36 gate with film rails, cassette chamber, sprocket pocket, take-up chamber, and an open bay for the mirror box and shutter' });
   const bush = new THREE.Group();
-  bush.add(mesh(latheY([[2.9, 0.6], [3.3, 0.12], [3.9, 0.12], [3.9, 6.6], [0, 6.6]], 48), M.steelPlain));
-  bush.add(mesh(latheY([[2.9, 0.6], [2.9, 5.6], [0, 5.6]], 48), M.pit));
-  S('Tripod socket', bush, [0, 0, 0], { spec: '1/4 inch thread, steel insert anchored in the body, on the lens axis' });
-  // sprocket: eight teeth, one turn per frame; the teeth reach 0.35 mm through the film's perforations
-  const teeth = []; for (let i = 0; i < 8; i++) { const a = -90 + i * 45; teeth.push(...arcP(0, 0, 5.2, a - 9, a - 8, 1), ...arcP(0, 0, 7.0, a - 3.2, a + 3.2, 1), ...arcP(0, 0, 5.2, a + 8, a + 9, 1)); }
-  const sp = mesh(merge(cylY(1.6, 9, 53.5), cylY(5.0, 15.4, 48.6), exY(teeth, 16.9, 18.9), exY(teeth, 45.1, 47.1)), M.steelFlat);
+  bush.add(mesh(latheY([[3.1, 0.6], [3.5, 0.12], [5.0, 0.12], [5.0, 8.5], [6.4, 8.5], [6.4, 9.6], [0, 9.6]], 48), M.steelPlain));
+  bush.add(mesh(latheY([[3.1, 0.6], [3.1, 7.2], [0, 7.2]], 48), M.pit));
+  S('Tripod socket', bush, [0, 0, 0], { spec: '1/4 inch thread; steel insert, 10 mm across, its flange seated in the body, on the lens axis' });
+  // sprocket: eight teeth, one turn per frame. The film rides the hub (r 5.95) and the teeth (r 6.65) come through the perforations.
+  const teeth = []; for (let i = 0; i < 8; i++) { const a = -90 + i * 45; teeth.push(...arcP(0, 0, 5.9, a - 9, a - 8, 1), ...arcP(0, 0, 6.65, a - 3.2, a + 3.2, 1), ...arcP(0, 0, 5.9, a + 8, a + 9, 1)); }
+  const sp = mesh(merge(cylY(1.6, 9, 53.5), cylY(5.95, 15.4, 48.6), exY(teeth, 16.9, 18.9), exY(teeth, 45.1, 47.1)), M.steelFlat);
   sprocketObj = sp;
-  S('Sprocket', sp, [SPR[0], 0, SPR[1]], { spec: 'Eight teeth, one turn per frame; the teeth engage the perforations' });
+  S('Sprocket', sp, [SPR[0], 0, SPR[1]], { spec: 'Eight teeth, one turn per frame; the film rides the hub and the teeth engage the perforations' });
   const tu = new THREE.Group();
-  tu.add(mesh(merge(cylY(6, 11, 53, 0, 0, 40), cylY(10, 10, 11, 0, 0, 40), cylY(10, 53, 53.8, 0, 0, 40)), M.blackSoft));
+  tu.add(mesh(merge(cylY(6, 11, 53, 0, 0, 40), cylY(10.5, 10, 11, 0, 0, 40), cylY(10.5, 53, 53.8, 0, 0, 40)), M.blackSoft));
   tu.add(mesh(box(-0.5, 0.5, 16, 48, 5.4, 6.06), M.pit));
   takeupObj = tu;
-  S('Take-up spool', tu, [TAKE[0], 0, TAKE[1]], { spec: '12 mm core; a full 36-exposure roll is about 20.7 mm across' });
+  S('Take-up spool', tu, [TAKE[0], 0, TAKE[1]], { spec: '12 mm core, 21 mm flanges; a full 36-exposure roll is about 20.7 mm across' });
   // leatherette on the two ends, between the front corners and the door
   const ec = new THREE.Group();
   ec.add(mesh(wrapUV(merge(
@@ -4078,22 +4148,24 @@ let sprocketObj, takeupObj;
   ec.add(mesh(merge(cylY(0.95, Y_BOT + 2.6, Y_TOP0 - 2.6, hx, hz, 20), cylY(0.65, Y_BOT + 2.0, Y_BOT + 2.6, hx, hz, 16), cylY(0.65, Y_TOP0 - 2.6, Y_TOP0 - 2.0, hx, hz, 16)), M.gun));
   S('End covering', ec, [0, 0, 0], { spec: 'Ink leatherette; door hinge on the lever end' });
   // seams: dark strips set back in the gaps between the covers, the body and the door
+  // round the shoulders only: the strips stop at the standard, which is a part of its own and leaves forward
+  const seamP = i => [[-(NOSE + 0.2), ZF - i], ...cFL(i), ...cBL(i), ...cBR(i), ...cFR(i), [NOSE + 0.2, ZF - i]];
   const strips = mesh(merge(
-    exY(fullP(0.3), Y_TOP0 - 0.2, Y_TOP0 + 0.15, [fullP(0.95)]), exY(fullP(0.3), Y_BOT - 0.15, Y_BOT + 0.2, [fullP(0.95)]),
+    exY(band(seamP, 0.3, 0.95), Y_TOP0 - 0.2, Y_TOP0 + 0.15), exY(band(seamP, 0.3, 0.95), Y_BOT - 0.15, Y_BOT + 0.2),
     box(HW - 0.95, HW - 0.3, Y_BOT + 0.2, Y_TOP0 - 0.2, DOOR_Z - 0.05, DOOR_Z + SEAM + 0.05), box(-HW + 0.3, -HW + 0.95, Y_BOT + 0.2, Y_TOP0 - 0.2, DOOR_Z - 0.05, DOOR_Z + SEAM + 0.05),
   ), M.pit);
   strips.name = 'Seams'; noShadow(strips); core.add(strips);
   for (const sx of [-1, 1]) {
     let lg = new THREE.LatheGeometry([[0.001, 0], [3.3, 0], [3.3, 0.7], [1.7, 0.9], [1.7, 2.6], [3.0, 2.8], [3.0, 3.8], [2.5, 4.2], [0.001, 4.2]].map(p => new THREE.Vector2(p[0], p[1])), 40);
     lg.rotateZ(-sx * Math.PI / 2); lg = crease(lg, 35);
-    S(sx < 0 ? 'Strap lug, right' : 'Strap lug, left', mesh(lg, M.steel), [sx * (HW - 0.02), 48.5, 4], { spec: 'Stainless steel' });
+    S(sx < 0 ? 'Strap lug, right' : 'Strap lug, left', mesh(lg, M.steel), [sx * (HW - 0.02), 48.5, -2], { spec: 'Stainless steel' });
   }
 }
 
-/* ---------- front leatherette: two panels, one each side of the mirror box front ---------- */
+/* ---------- front leatherette: two panels on the shoulders, one each side of the standard ---------- */
 const frontLeather = new THREE.Group();
 for (const sx of [-1, 1]) {
-  const flat = exZ(sx > 0 ? rectP(HALF + 0.2, FLAT, Y_BOT + 0.2, Y_TOP0 - 0.2) : rectP(-FLAT, -HALF - 0.2, Y_BOT + 0.2, Y_TOP0 - 0.2), ZF - LEA, ZF);
+  const flat = exZ(sx > 0 ? rectP(NOSE + 0.25, FLAT, Y_BOT + 0.2, Y_TOP0 - 0.2) : rectP(-FLAT, -NOSE - 0.25, Y_BOT + 0.2, Y_TOP0 - 0.2), ZF - LEA, ZF);
   frontLeather.add(mesh(wrapUV(seamless(merge(flat, exY(band(sx > 0 ? cFR : cFL, 0, LEA), Y_BOT + 0.2, Y_TOP0 - 0.2)))), M.band));
 }
 part('Front leatherette', frontLeather, [0, 0, 0], { spec: 'Ink leatherette, vulcanite grain, 0.4 mm; two panels' });
@@ -4106,22 +4178,27 @@ const door = new THREE.Group();
   door.add(mesh(merge(
     exY(band(doorPath, LEA, SHELL), Y_BOT + SEAM, Y_TOP0 - SEAM),
     box(-15, 15, 22, 42, ZB + SHELL, -22.25),               // pad that carries the pressure plate (its springs are left out)
+    // light-trap tongue, 2.5 mm, all round the opening; it is broken only where the latch comes down
+    box(-63.5, -62.5, 9.2, 53.6, ZB + SHELL, -20.8), box(62.5, 63.5, 9.2, 53.6, ZB + SHELL, -20.8),
+    box(-62.5, 62.5, 9.2, 10.2, ZB + SHELL, -20.8), box(-62.5, 57.8, 52.6, 53.6, ZB + SHELL, -20.8), box(62.2, 62.5, 52.6, 53.6, ZB + SHELL, -20.8),
   ), M.core));
   door.add(mesh(wrapUV(exY(band(doorPath, 0, LEA), Y_BOT + SEAM, Y_TOP0 - SEAM)), M.band));
+  // keeper for the latch: a shelf with an upturned lip; the latch's tooth sits behind the lip until the rewind knob is pulled up
+  door.add(mesh(merge(box(58.3, 61.7, 49.0, 49.6, ZB + SHELL, -21.0), box(58.3, 61.7, 49.6, 51.0, -21.6, -21.0)), M.steelFlat));
   // film-reminder slot: a frame that takes the end flap of a film box, open at the top. It is empty.
   const fr = new THREE.Shape([[-13.5, 10.5], [-13.5, -10.5], [13.5, -10.5], [13.5, 10.5], [12.1, 10.5], [12.1, -9.1], [-12.1, -9.1], [-12.1, 10.5]].map(p => new THREE.Vector2(p[0], p[1])));
   let fg = new THREE.ExtrudeGeometry(fr, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelOffset: -0.15, bevelSegments: 2 });
   fg = crease(fg).rotateY(Math.PI).translate(MEMO[0], MEMO[1], ZB + 0.02);
   door.add(mesh(fg, M.gun));
 }
-part('Back door', door, [0, 0, 0], { parent: doorG, spec: 'Hinged back, wraps both back corners; 1.3 mm shell under Ink leatherette; film-reminder slot' });
+part('Back door', door, [0, 0, 0], { parent: doorG, spec: 'Hinged back, wraps both back corners; 1.3 mm shell under Ink leatherette; 2.5 mm light-trap tongue all round; latch keeper; film-reminder slot' });
 const pressurePlate = part('Pressure plate', mesh(moved(plateZ(46, 39, 2, 1.0, 0.2), 0, LENS_Y, FILM_Z - 1.2), M.blackSoft), [0, 0, 0], { parent: doorG, spec: 'Holds the film flat on the rails' });
 
 /* ---------- film and cassette: unexposed film, so no edge print, perforations only ---------- */
 const filmG = group('Film and cassette');
 let filmTex;
 {
-  const f = new THREE.Group(), dy = 2;
+  const f = new THREE.Group(), dy = 1.4;   // the spool's top end stops 0.1 under the chamber's ceiling
   f.add(mesh(latheY([[0, 7.5], [4, 7.5], [4, 10], [12.5, 10], [12.5, 10.7], [12.2, 10.7], [12.2, 49.3], [12.5, 49.3], [12.5, 50], [5.5, 50], [5.5, 52.5], [3.5, 52.5], [3.5, 50.5], [0, 50.5]].map(p => [p[0], p[1] + dy]), 56).translate(CASS[0], 0, CASS[1]), M.steelFlat));
   f.add(mesh(box(41.5, 52, 12.7, 51.3, FILM_Z - 0.75, FILM_Z + 0.36), M.pit));   // felt light trap
   {
@@ -4167,11 +4244,11 @@ let filmTex;
 // a perforation sits on the sprocket's rear tooth: the strip starts at x 41.5, the sprocket is 77.5 mm along it
 const FILM_PHASE = (0.5 - ((41.5 - SPR[0]) / 4.75 % 1)) / 8;
 
-/* ---------- bottom plate ---------- */
+/* ---------- bottom plate: it follows the body's plan, standard and all ---------- */
 const bottomG = group('Bottom plate assembly');
 const bottomKids = [];
 {
-  const holes = () => [circ(0, 0, 4.2), circ(BATTERY[0], BATTERY[1], 7.7, 36), circ(RELEASE[0], RELEASE[1], 2.2, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 1.75, 16))];
+  const holes = () => [circ(0, 0, 5.2), circ(BATTERY[0], BATTERY[1], 7.7, 36), circ(RELEASE[0], RELEASE[1], 2.2, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 1.75, 16))];
   const maps = engraveMaps(138 * SHEET, 47 * SHEET, x => {
     sheetText(x, 'R', RELEASE[0] + 69, 22 - (RELEASE[1] + 4.6), 2.3);
     sheetText(x, 'SR44  1.55V', BATTERY[0] + 69, 22 - (BATTERY[1] - 10.6), 1.7, 0.06);
@@ -4180,17 +4257,18 @@ const bottomKids = [];
   M.paintBottom = engraved(M.paint, maps);
   const bp = new THREE.Group();
   bp.add(mesh(sheetUV(merge(
-    flatCap(upright(exY(fullP(0), 0, 2.25, holes(), 0.75), y => y > 1.49), 0, -1),
-    upright(exY(fullP(0), 1.2, Y_BOT - 0.15, [fullP(WALL)], 0.3), y => y < 2.0),
+    flatCap(upright(exY(planP(0), 0, 2.25, holes(), 0.75), y => y > 1.49), 0, -1),
+    upright(exY(planP(0), 1.2, Y_BOT - 0.15, [planP(WALL)], 0.3), y => y < 2.0),
     // each screw sits in a counterbore: the plate's hole is closed down to a through-hole 0.9 mm in
     BOTTOM_SCREWS.map(p => latheY([[1.75, 0.9], [1.0, 0.9], [1.0, 2.25], [1.75, 2.25]], 20).translate(p[0], 0, p[1])),
   ), 138, 47, [{ test: (n, c) => n[1] < -0.9 && c[1] < 0.05, at: (x, y, z) => [x + 69, 22 - z] }]), M.paintBottom));
-  bp.add(mesh(merge(exY(fullP(WALL + 0.02), 2.25, 2.3, holes()), exY(fullP(WALL), 2.3, Y_BOT - 0.15, [fullP(WALL + 0.08)])), M.plateInner));
+  bp.add(mesh(merge(exY(planP(WALL + 0.02), 2.25, 2.3, holes()), exY(planP(WALL), 2.3, Y_BOT - 0.15, [planP(WALL + 0.08)])), M.plateInner));
   part('Bottom plate', bp, [0, 0, 0], { parent: bottomG, spec: 'Ink-painted plate, hollow, 1.5 mm rim; engraved after coating and filled with Paper' });
   const cap = new THREE.Group();
-  cap.add(mesh(latheY([[0, 0.05], [7.5, 0.05], [7.5, 2.2], [6.2, 2.2], [6.2, 1.05], [0, 1.05]], 48), M.steelPlain));
+  const skirt = [[6.0, 1.05], [6.0, 4.0], [6.9, 4.0]]; for (const y of [3.7, 3.2, 2.7]) skirt.push([6.76, y + 0.2], [6.9, y], [6.76, y - 0.2]); skirt.push([6.9, 2.2]);   // threaded skirt: it screws into the body's boss
+  cap.add(mesh(latheY([[0, 0.05], [7.5, 0.05], [7.5, 2.2], ...skirt.reverse(), [0, 1.05]], 48), M.steelPlain));
   cap.add(mesh(box(-4.6, 4.6, 0.045, 0.5, -0.6, 0.6), M.pit));      // coin slot
-  bottomKids.push([part('Battery cap', cap, [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Coin-slot cap' }), 19]);
+  bottomKids.push([part('Battery cap', cap, [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Coin-slot cap, threaded into a boss in the body' }), 19]);
   bottomKids.push([part('Battery', mesh(cylY(5.8, 1.1, 6.5, 0, 0, 40), M.steelPlain), [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'One SR44, 11.6 x 5.4 mm, for the meter only' }), 12.5]);
   bottomKids.push([part('Rewind release', mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 7.5], [0, 7.5]], 32), M.steelPlain), [RELEASE[0], 0, RELEASE[1]], { parent: bottomG, spec: 'Press before rewinding; under the sprocket' }), 15]);
   const heads = [], slots = [];
@@ -4202,78 +4280,116 @@ const bottomKids = [];
   bottomKids.push([part('Bottom screws', sc, [0, 0, 0], { parent: bottomG, spec: 'Three screws through the plate into threaded holes in the body' }), 15]);
 }
 
-/* ---------- top cover: shoulders at y 66 and a faceted prism housing up to y 83 ---------- */
+/* ---------- top cover: thin shoulders at y 66, and a pentaprism housing that stands over the standard ----------
+   The cover's nose (y 55 to 66) carries the standard's plan up to the deck. The housing rises from it: sides with 3
+   degrees of draft and a small cove where they meet the deck, the standard's corner chamfers carried up, a nameplate
+   face raked 4 degrees, a front roof, two side roofs and two corner facets, a rear chamfer, and a flat roof with a plinth
+   for the shoe. Every edge is softened. Proportions after the K1000, OM-1 and FM2; the numbers are assumed. */
 const topG = group('Top cover assembly');
 const EYE_Y = 60.5;      // eyepiece axis: assumed (the hardware estimate is 66; lowered so the eyepiece looks into the prism's rear face)
-let counterDial;
-const HOUSING = (t, inner) => {
-  const pl = [
-    planeAt([7, 1.5, 0], [24, 66, 0], -t), planeAt([-7, 1.5, 0], [-24, 66, 0], -t),            // sides, with a little draft
-    planeAt([10, 11.5, 0], [22.5, 73, 0], -t), planeAt([-10, 11.5, 0], [-22.5, 73, 0], -t),    // side roofs
-    planeAt([0, 1, 0], [0, 83, 0], -t),                                                        // top, under the shoe
-    planeAt([0, 0, 1], [0, 0, ZF], -t), planeAt([0, 18, 10], [0, 73, ZF], -t),                 // nameplate face and front roof
-    planeAt([0, 0, -1], [0, 0, ZB], -t), planeAt([0, 4, -5], [0, 78, ZB], -t),                 // back and its chamfer
-    planeAt([0, -1, 0], [0, 64.4, 0]),                                                         // open underside
-  ];
-  if (!inner) pl.push(planeAt([1, 0, 1], [22.4, 0, ZF]), planeAt([-1, 0, 1], [-22.4, 0, ZF]), planeAt([1, 2.2, 1], [21, 73, ZF]), planeAt([-1, 2.2, 1], [-21, 73, ZF]));   // chamfered front corners
-  return convexFaces(pl);
-};
+let counterDial, latch;
+const RAKE = rad(4), TOP_Y = 82, HS = 24.5, NOTCH = 22.5;
+const FR_N = [0, 8.05, 9.5], FR_P = [0, 72.5, NOSE_Z - 6.5 * Math.tan(RAKE)];   // the front roof: its normal and a point on it
+const housingPlanes = t => [
+  planeAt([1, Math.tan(rad(3)), 0], [HS, Y_DECK, 0], -t), planeAt([-1, Math.tan(rad(3)), 0], [-HS, Y_DECK, 0], -t),            // 0, 1 sides
+  planeAt([10.5, 11.8, 0], [HS - 0.3, 71.5, 0], -t), planeAt([-10.5, 11.8, 0], [-(HS - 0.3), 71.5, 0], -t),                  // 2, 3 side roofs
+  planeAt([0, 1, 0], [0, TOP_Y, 0], -t),                                                                                     // 4 roof
+  planeAt([0, 0, 1], [0, 0, NOSE_Z], -t), planeAt([0, Math.sin(RAKE), Math.cos(RAKE)], [0, Y_DECK, NOSE_Z], -t),             // 5 front, to deck height; 6 nameplate face, raked
+  planeAt(FR_N, FR_P, -t),                                                                                                   // 7 front roof
+  planeAt([0, 0, -1], [0, 0, ZB], -t), planeAt([0, 4, -5], [0, 77, ZB], -t),                                                 // 8 back, 9 its chamfer
+  planeAt([1, 0, 1], [NOSE - NOSE_C, 0, NOSE_Z], -t), planeAt([-1, 0, 1], [-(NOSE - NOSE_C), 0, NOSE_Z], -t),                // 10, 11 the standard's chamfers, carried up
+  planeAt([1, 1.3, 1], [19.5, 73.5, 18], -t), planeAt([-1, 1.3, 1], [-19.5, 73.5, 18], -t),                                  // 12, 13 corner facets
+  planeAt([0, -1, 0], [0, 64.4, 0]),                                                                                         // 14 open underside
+];
+const coverNose = t => [
+  planeAt([1, 0, 0], [NOSE, 0, 0], -t), planeAt([-1, 0, 0], [-NOSE, 0, 0], -t),
+  planeAt([1, 0, 1], [NOSE - NOSE_C, 0, NOSE_Z], -t), planeAt([-1, 0, 1], [-(NOSE - NOSE_C), 0, NOSE_Z], -t),
+  planeAt([0, 0, 1], [0, 0, NOSE_Z], -t),
+  planeAt([0, 1, 0], [0, Y_DECK, 0], -t * 1.5),          // 5 the deck, carried forward
+  planeAt([0, -1, 0], [0, T0, 0]),                       // 6 open underside
+  planeAt([0, 0, -1], [0, 0, ZF - WALL]),                // 7 buried in the shoulders' front wall
+];
 {
   const tp = new THREE.Group();
-  const T0 = Y_TOP0 + 0.15, DIAL = [COUNTER[0], COUNTER[1] + 5.5];
-  const deckHoles = () => [circ(LEVER[0], LEVER[1], 2.6, 16), circ(COUNTER[0], COUNTER[1], 2.4, 20), circ(DIALP[0], DIALP[1], 2.2, 16), circ(CRANK[0], CRANK[1], 3.2, 20), rectP(-22.5, 22.5, ZB + WALL, ZF - WALL)];
-  const eyeHole = () => [rrP(11, 8, 1.4, 0, EYE_Y)];
+  const DIAL = [COUNTER[0], COUNTER[1] - 5.4];   // the counter dial's axis, behind its window
+  // the deck is two shoulders; the prism stands in the gap between them
+  const deckP = (sx, i) => sx > 0 ? [[NOTCH + i, ZB + i], ...cBR(i), ...cFR(i), [NOTCH + i, ZF - i]] : [[-NOTCH - i, ZF - i], ...cFL(i), ...cBL(i), [-NOTCH - i, ZB + i]];
+  const deckHoles = sx => sx > 0 ? [circ(CRANK[0], CRANK[1], 3.2, 20)] : [circ(LEVER[0], LEVER[1], 2.6, 16), circ(COUNTER[0], COUNTER[1], 3.3, 24), circ(DIALP[0], DIALP[1], 2.2, 16)];
+  const eyeHole = () => [rrP(11, 7.6, 1.4, 0, EYE_Y)];
+  // the cover's wall line: from the +x side of the nose round the back to its -x side
+  const cP = i => [[NOSE - WALL, ZF - i], ...cFR(i).reverse(), ...cBR(i).reverse(), ...cBL(i).reverse(), ...cFL(i).reverse(), [-(NOSE - WALL), ZF - i]];
   // the engraving sheet: the deck as the photographer sees it (-x to the right, front up), then the front
   const maps = engraveMaps(138 * SHEET, 80 * SHEET, x => {
-    sheetText(x, 'LATENT', 69, 47 + (84 - 69.4), 3.0, 0.22);                              // wordmark on the prism housing's front face
+    sheetText(x, 'LATENT', 69, 47 + (84 - 69.3), 3.0, 0.24);                              // wordmark on the nameplate face
     const fx = (69 - 37) * SHEET, fy = (22 - FILM_Z) * SHEET;                              // film-plane mark, on the film plane
     x.lineWidth = 0.3 * SHEET; x.beginPath(); x.arc(fx, fy, 1.25 * SHEET, 0, Math.PI * 2); x.stroke();
     x.fillRect(fx - 2.9 * SHEET, fy - 0.15 * SHEET, 5.8 * SHEET, 0.3 * SHEET);
-    x.beginPath(); x.arc((69 - DIALP[0]) * SHEET, (22 - DIALP[1] - 12.9) * SHEET, 0.5 * SHEET, 0, Math.PI * 2); x.fill();     // index dot for the speed dial, in front of it
-    x.fillRect((69 - COUNTER[0] - 0.15) * SHEET, (22 - COUNTER[1] + 4.2) * SHEET, 0.3 * SHEET, 1.5 * SHEET);                 // index line by the counter window
+    x.beginPath(); x.arc((69 - DIALP[0]) * SHEET, (22 - DIALP[1] - 12.4) * SHEET, 0.45 * SHEET, 0, Math.PI * 2); x.fill();    // index dot for the speed dial, in front of it
+    x.fillRect((69 - COUNTER[0] - 0.15) * SHEET, (22 - COUNTER[1] + 5.0) * SHEET, 0.3 * SHEET, 1.4 * SHEET);                 // index line behind the counter window
   }, ON_INK);
   M.paintTop = engraved(M.paint, maps);
-  const hump = HOUSING(0), humpIn = HOUSING(WALL, true);
+  const hump = softFaces(housingPlanes(0), 0.7, [14]), humpIn = convexFaces(housingPlanes(WALL));
+  const cn = softFaces(coverNose(0), 0.7, [6, 7]), cnIn = convexFaces(coverNose(WALL));
+  const gap = y => [[-21, y, ZF - WALL + 0.1], [21, y, ZF - WALL + 0.1], [21, y, 20.3], [-21, y, 20.3]];   // the prism comes up through the nose's top
+  // shoe plinth on the roof
+  const plinth = softFaces([planeAt([1, 0.14, 0], [11.4, TOP_Y, 0]), planeAt([-1, 0.14, 0], [-11.4, TOP_Y, 0]), planeAt([0, 0.14, 1], [0, TOP_Y, SHOE_Z + 9.7]), planeAt([0, 0.14, -1], [0, TOP_Y, SHOE_Z - 9.7]),
+    planeAt([0, 1, 0], [0, TOP_Y + 1, 0]), planeAt([0, -1, 0], [0, TOP_Y - 0.5, 0])], 0.35, [5]);
+  // the eyepiece boss: the housing's rear face comes down the back and wraps the eyepiece
+  const boss = softFaces([planeAt([1, 0.05, 0], [13.5, 60, 0]), planeAt([-1, 0.05, 0], [-13.5, 60, 0]), planeAt([0, 1, -0.5], [0, 72, ZB]), planeAt([0, -1, 0], [0, T0 + 0.25, 0]),
+    planeAt([0, 0, -1], [0, 0, ZB - 1.2]), planeAt([0, 0, 1], [0, 0, ZB + 0.1])], 0.6, [5]);
+  // a cove where each side of the housing meets the deck
+  const cove = sx => { const r = 0.8, pts = [[HS - 0.15, Y_DECK - 0.05], [HS + r, Y_DECK - 0.05], ...arcP(HS + r, Y_DECK + r, r, 270, 180, 6), [HS - 0.15, Y_DECK + r]]; return exZ(pts.map(p => [sx * p[0], p[1]]), ZB + 0.9, NOSE_Z + NOSE - NOSE_C - HS - 0.3); };
   tp.add(mesh(sheetUV(seamless(merge(
-    flatCap(upright(exY(fullP(0), Y_DECK - 2.25, Y_DECK, deckHoles(), 0.75), y => y < Y_DECK - WALL + 0.01), Y_DECK, 1),
-    exZ(rectP(-FLAT, FLAT, T0 + 0.5, Y_DECK - WALL), ZF - WALL, ZF),
+    [-1, 1].map(sx => flatCap(upright(exY(deckP(sx, 0), Y_DECK - 2.25, Y_DECK, deckHoles(sx), 0.75), y => y < Y_DECK - WALL + 0.01), Y_DECK, 1)),
+    exZ(rectP(NOSE - WALL, FLAT, T0 + 0.5, Y_DECK - WALL), ZF - WALL, ZF), exZ(rectP(-FLAT, -(NOSE - WALL), T0 + 0.5, Y_DECK - WALL), ZF - WALL, ZF),
     exZ(rectP(-FLAT, FLAT, T0 + 0.5, Y_DECK - WALL), ZB, ZB + WALL, eyeHole()),
     exY(band(i => [...cBR(i), ...cFR(i)], 0, WALL), T0 + 0.5, Y_DECK - WALL),
     exY(band(i => [...cFL(i), ...cBL(i)], 0, WALL), T0 + 0.5, Y_DECK - WALL),
-    upright(exY(fullP(0), T0, T0 + 0.9, [fullP(WALL)], 0.3), y => y > T0 + 0.45),
-    facesGeo(hump, f => f.k !== 9),
+    upright(exY(band(cP, 0, WALL), T0, T0 + 0.9, [], 0.3), y => y > T0 + 0.45),
+    softGeo(cn, f => f.k !== 5 && f.k !== 6 && f.k !== 7), holedFace(cn.find(f => f.k === 5), [gap(Y_DECK)]),
+    softGeo(hump, f => f.k !== 14),
+    softGeo(plinth, f => f.k !== 5),
+    softGeo(boss, f => f.k !== 4 && f.k !== 5), holedFace(boss.find(f => f.k === 4), [rrP(11, 7.6, 1.4, 0, EYE_Y).map(p => [p[0], p[1], ZB - 1.2])]),
+    cove(1), cove(-1),
   )), 138, 80, [
     { test: (n, c) => n[1] > 0.9 && Math.abs(c[1] - Y_DECK) < 0.05, at: (x, y, z) => [69 - x, 22 - z] },
-    { test: (n, c) => n[2] > 0.9 && c[2] > ZF - 0.05, at: (x, y) => [x + 69, 47 + 84 - y] },
+    { test: (n, c) => n[2] > 0.9 && c[2] > NOSE_Z - 0.8, at: (x, y) => [x + 69, 47 + 84 - y] },
   ]), M.paintTop));
   tp.add(mesh(seamless(merge(
-    exY(fullP(WALL + 0.02), Y_DECK - 2.33, Y_DECK - 2.25, deckHoles()),
-    exZ(rectP(-FLAT, FLAT, T0, Y_DECK - 2.3), ZF - WALL - 0.08, ZF - WALL),
+    [-1, 1].map(sx => exY(deckP(sx, WALL + 0.02), Y_DECK - 2.33, Y_DECK - 2.25, deckHoles(sx))),
+    exZ(rectP(NOSE - WALL, FLAT, T0, Y_DECK - 2.3), ZF - WALL - 0.08, ZF - WALL), exZ(rectP(-FLAT, -(NOSE - WALL), T0, Y_DECK - 2.3), ZF - WALL - 0.08, ZF - WALL),
     exZ(rectP(-FLAT, FLAT, T0, Y_DECK - 2.3), ZB + WALL, ZB + WALL + 0.08, eyeHole()),
     exY(band(i => [...cBR(i), ...cFR(i)], WALL, WALL + 0.08), T0, Y_DECK - 2.3),
     exY(band(i => [...cFL(i), ...cBL(i)], WALL, WALL + 0.08), T0, Y_DECK - 2.3),
-    facesGeo(humpIn, f => f.k !== 9, true),
+    facesGeo(humpIn, f => f.k !== 14, true),
+    facesGeo(cnIn, f => f.k < 5, true), holedFace(cnIn.find(f => f.k === 5), [gap(Y_DECK - 2.25)], true),
   )), M.plateInner));
-  // eyepiece surround: a rubber frame on the back, 4 mm proud
-  tp.add(mesh(frameZ(18, 14, 3.4, 11, 8, 1.4, 4.0, 0.9).rotateY(Math.PI).translate(0, EYE_Y, ZB + 0.05), M.blackSoft));
+  // eyepiece surround: a rubber frame on the boss, 3 mm proud
+  tp.add(mesh(frameZ(18, 11.4, 2.6, 10.6, 7.2, 1.2, 3.0, 0.8).rotateY(Math.PI).translate(0, EYE_Y, ZB - 1.15), M.blackSoft));
   // frame counter dial under the deck: numerals engraved round a disc that turns one step (9 degrees) a frame
   {
-    const Sz = 512, k = Sz / 13.6, draw = x => {
+    const Sz = 512, k = Sz / 14.2, draw = x => {
       for (let i = 0; i < 40; i++) {
-        x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(i * 9)); x.translate(0, -5.5 * k); x.rotate(Math.PI);
+        x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(i * 9)); x.translate(0, -5.4 * k);
         const t = i === 0 ? 'S' : i % 4 === 0 && i <= 36 ? String(i) : null;
-        if (t) { x.font = `600 ${1.5 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.05 * k); }
-        else if (i <= 36) { x.beginPath(); x.arc(0, 0, (i % 2 ? 0.12 : 0.2) * k, 0, Math.PI * 2); x.fill(); }
+        if (t) { x.font = `600 ${2.2 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.08 * k); }
+        else if (i <= 36) { x.beginPath(); x.arc(0, 0, (i % 2 ? 0.14 : 0.22) * k, 0, Math.PI * 2); x.fill(); }
         x.restore();
       }
     };
     const maps = engraveMaps(Sz, Sz, draw, { paint: PAPER_FILL, fill: INK_FILL, rough: 0.55, metal: 0, fillRough: 0.8, depth: 1.6 });
-    counterDial = mesh(new THREE.CircleGeometry(6.8, 48).rotateX(-Math.PI / 2), engraved(new THREE.MeshStandardMaterial({ color: 0xffffff }), maps));
+    // canvas top (the numeral that shows) toward the front, under the window
+    counterDial = mesh(new THREE.CircleGeometry(7.0, 48).rotateX(-Math.PI / 2).rotateY(Math.PI), engraved(new THREE.MeshStandardMaterial({ color: 0xffffff }), maps));
     counterDial.position.set(DIAL[0], Y_DECK - 2.75, DIAL[1]);
     tp.add(counterDial, mesh(cylY(1.0, Y_TOP0 + 1, Y_DECK - 2.75, DIAL[0], DIAL[1], 12), M.zinc));
   }
-  part('Top cover', tp, [0, 0, 0], { parent: topG, spec: 'Ink-painted cover, hollow, 1.5 mm walls, with the prism housing; wordmark engraved and filled with Paper' });
+  part('Top cover', tp, [0, 0, 0], { parent: topG, spec: 'Ink-painted cover, hollow, 1.5 mm walls: thin shoulders and a faceted prism housing over the standard; wordmark engraved and filled with Paper' });
   noShadow(counterDial); tp.children[1].castShadow = false;
+  // door latch: a slide that hangs from a collar on the rewind shaft. Its tooth stands behind the keeper on the door;
+  // pulling the rewind knob up lifts it clear. (Its return spring is left out.)
+  const arm = new THREE.BoxGeometry(15.9, 0.6, 1.6).rotateY(rad(59.9)).translate((CRANK[0] + 60) / 2, 57.3, (CRANK[1] - 22.3) / 2);
+  latch = mesh(merge(box(58.5, 61.5, 50.0, 57.6, -22.6, -22.0), arm, latheY([[3.15, 56.9], [4.6, 56.9], [4.6, 57.7], [3.15, 57.7], [3.15, 56.9]], 28).translate(CRANK[0], 0, CRANK[1])), M.steelFlat);
+  part('Door latch', latch, [0, 0, 0], { parent: topG, spec: 'Pull the rewind knob up: the latch lifts clear of the keeper and the back opens' });
 }
 const topKids = [];
 let advance, release;
@@ -4294,7 +4410,7 @@ let advance, release;
   // hub cap: a knurled ring round the release
   adv.add(mesh(gripZ(7.2, 0, 2.4, 48, 0.32, 'v', 0.25).rotateX(-Math.PI / 2).translate(0, 3.2, 0), M.steelPlain));
   adv.add(mesh(latheY([[6.8, 2.4], [6.5, 2.9], [4.9, 2.9], [4.6, 2.6], [4.6, -1.9], [6.4, -1.9]]).translate(0, 3.2, 0), M.steel));
-  adv.rotation.y = rad(14);   // rest: folded along the back edge, tip toward the prism. Rest angle assumed.
+  adv.rotation.y = rad(12);   // rest: folded along the back edge, tip toward the prism. Rest angle assumed.
   topKids.push([part('Advance lever', adv, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, spec: 'Single stroke, 135 degrees, 30 degree stand-off that wakes the meter' }), 9]);
   advance = adv;
 
@@ -4305,9 +4421,10 @@ let advance, release;
   btn.position.y = 0.9; sh.add(btn); release = btn;
   topKids.push([part('Shutter release', sh, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, spec: 'In the hub of the advance lever; threaded for a cable release' }), 20]);
 
+  // frame counter: a domed window 7 mm across, so the numeral reads from arm's length
   const fc = new THREE.Group();
-  fc.add(mesh(latheY([[2.4, -2.2], [3.5, 0], [3.5, 0.5], [3.2, 0.8], [2.7, 0.8], [2.6, 0.35], [2.4, 0.3], [2.4, -2.2]], 48), M.steelPlain));
-  const dome = mesh(cap(2.6, 0.5, 0), M.clearGlass); dome.rotation.x = -Math.PI / 2; dome.position.y = 0.38; fc.add(dome);
+  fc.add(mesh(latheY([[3.3, -2.2], [4.5, 0], [4.5, 0.5], [4.2, 0.8], [3.7, 0.8], [3.6, 0.35], [3.3, 0.3], [3.3, -2.2]], 48), M.steelPlain));
+  const dome = mesh(cap(3.6, 0.6, 0), M.clearGlass); dome.rotation.x = -Math.PI / 2; dome.position.y = 0.3; fc.add(dome);
   topKids.push([part('Frame counter', fc, [COUNTER[0], Y_DECK, COUNTER[1]], { parent: topG, cast: false, spec: 'Counts up; resets when the back opens' }), 9]);
 
   // shutter speed dial: Stone knurled skirt (lift it to set the film speed), Ink face with Paper numerals
@@ -4316,31 +4433,36 @@ let advance, release;
   sd.add(mesh(gripZ(RD, 0.8, 5.7, 80, 0.3, 'v', 0.25).rotateX(-Math.PI / 2), M.stoneKnurl));
   {
     const Sz = 1024, k = Sz / (2 * (RD - 1)), SPEEDS = ['B', '1', '2', '4', '8', '15', '30', '60', '125', '250', '500', '1000'], STEP = 27, AT = 8;   // 125 stands at the index
+    const ISO_AT = (11 - AT) * STEP + 31.5;   // the middle of the 63 degree gap between 1000 and B
+    const win = x => { x.beginPath(); x.roundRect(-2.3 * k, -1.15 * k, 4.6 * k, 2.3 * k, 0.35 * k); x.fill(); };
+    const atGap = (x, fn) => { x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(ISO_AT)); x.translate(0, -7.0 * k); fn(); x.restore(); };
     const draw = x => {
       SPEEDS.forEach((t, i) => {
         x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad((i - AT) * STEP)); x.translate(0, -7.9 * k);
         const px = (t.length > 3 ? 1.35 : 1.6) * k;
         x.font = `600 ${px}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.05 * k);
-        if (t === '60') { x.lineWidth = 0.16 * k; x.beginPath(); x.roundRect(-1.35 * k, -1.02 * k, 2.7 * k, 2.04 * k, 0.5 * k); x.stroke(); }   // the X-sync speed is boxed
+        if (t === '60') {   // the X-sync speed is boxed, with a small X inside it on the dial
+          x.lineWidth = 0.16 * k; x.beginPath(); x.roundRect(-1.35 * k, -1.02 * k, 2.7 * k, 2.04 * k, 0.5 * k); x.stroke();
+          x.font = `600 ${1.15 * k}px ${FONT}`; x.fillText('X', 0, 2.05 * k);
+        }
         x.restore();
       });
-      // the film-speed window and its label, inside the ring of speeds
-      x.font = `600 ${1.15 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ISO', Sz / 2, Sz / 2 + 3.5 * k);
-      x.beginPath(); x.roundRect(Sz / 2 - 2.4 * k, Sz / 2 - 0.3 * k, 4.8 * k, 2.2 * k, 0.3 * k); x.fill();
+      // the film-speed window, in the gap between 1000 and B, and its label inside it
+      atGap(x, () => { win(x); x.font = `600 ${1.05 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ISO', 0, 2.2 * k); });
     };
     const maps = engraveMaps(Sz, Sz, draw, { paint: INK_PAINT, fill: PAPER_FILL, rough: 0.4, metal: 0, fillRough: 0.72, depth: 2.2,
-      extra: (x, kind) => {   // the window's floor: the film-speed dial, Ink numerals on Stone (25 to 3200; 400 set)
-        x.fillStyle = kind === 'color' ? STONE : kind === 'orm' ? 'rgb(0,140,0)' : '#fff'; x.beginPath(); x.roundRect(Sz / 2 - 2.4 * k, Sz / 2 - 0.3 * k, 4.8 * k, 2.2 * k, 0.3 * k); x.fill();
+      extra: (x, kind) => atGap(x, () => {   // the window's floor: the film-speed dial, Ink numerals on Stone (25 to 3200; 400 set)
+        x.fillStyle = kind === 'color' ? STONE : kind === 'orm' ? 'rgb(0,140,0)' : '#fff'; win(x);
         if (kind === 'orm') return;
-        x.fillStyle = kind === 'color' ? INK_FILL : '#000'; x.font = `600 ${1.5 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('400', Sz / 2, Sz / 2 + 0.85 * k);
-      } });
+        x.fillStyle = kind === 'color' ? INK_FILL : '#000'; x.font = `600 ${1.55 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('400', 0, 0.06 * k);
+      }) });
     const face = mesh(new THREE.CircleGeometry(RD - 1, 64).rotateX(-Math.PI / 2).rotateY(Math.PI), engraved(M.paint, maps));   // canvas top (the set speed) toward the front, where the index dot is on the deck
     face.position.y = 6.1; sd.add(face); noShadow(face);
     sd.add(mesh(latheY([[1.6, 6.1], [1.6, 6.5], [1.3, 6.75], [0, 6.75]], 32), M.steelPlain));
   }
-  topKids.push([part('Shutter speed dial', sd, [DIALP[0], Y_DECK, DIALP[1]], { parent: topG, spec: 'B, 1 to 1/1000 s, 1/60 boxed for X sync; lift the Stone ring to set ISO 25 to 3200' }), 14]);
+  topKids.push([part('Shutter speed dial', sd, [DIALP[0], Y_DECK, DIALP[1]], { parent: topG, spec: 'B, 1 to 1/1000 s, 1/60 boxed and marked X for flash; lift the Stone ring to set ISO 25 to 3200, shown in the window' }), 14]);
 
-  // hot shoe on the prism housing: ISO foot channel, 18.6 mm between the rails (inner faces at +-9.3), X contact
+  // hot shoe on the housing's plinth: ISO foot channel, 18.6 mm between the rails (inner faces at +-9.3), X contact
   const shoe = new THREE.Group();
   const railShape = new THREE.Shape();
   railShape.moveTo(-10.6, 0); railShape.lineTo(-10.6, 4.0); railShape.lineTo(-6.25, 4.0); railShape.lineTo(-6.25, 3.0); railShape.lineTo(-9.3, 3.0); railShape.lineTo(-9.3, 0); railShape.closePath();
@@ -4353,31 +4475,37 @@ let advance, release;
   shoe.add(mesh(merge(latheY([[2.7, 0], [2.7, 0.12], [0, 0.12]], 32).translate(0, 1.02, -1.2), box(-10.8, 10.8, -1.0, 0, -9.2, 9.2)), M.blackSoft));
   topKids.push([part('Hot shoe', shoe, [0, 84, SHOE_Z], { parent: topG, spec: 'X contact, synchronised at 1/60 s' }), 10]);
 
-  // rewind crank: Stone knob with a fold-out crank, coaxial with the cassette; the fork reaches into the spool
-  const rw = new THREE.Group();
+  // rewind crank: Stone knob; across its top a crank arm, 16 x 4.5, pivoted at one end, with a 5 mm folding tip at the
+  // other. Coaxial with the cassette; the fork reaches into the spool.
+  const rw = new THREE.Group(), CA = 0.5;   // the arm's angle on the knob
   rw.add(mesh(merge(gripZ(9.0, 0, 4.4, 60, 0.42, 'v', 0.3).rotateX(-Math.PI / 2), latheY([[0, 0], [8.6, 0]], 60), latheY([[8.6, 4.4], [7.6, 4.4]], 60)), M.stoneKnurl));
-  let cr = new THREE.ExtrudeGeometry(rrShape(13, 4.2, 2.1), { depth: 0.5, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelOffset: -0.3, bevelSegments: 2, curveSegments: 10 });
-  cr.rotateX(-Math.PI / 2); cr.translate(0, 0.3, 0); cr = crease(cr);
-  cr.rotateY(0.5); cr.translate(-1.2, 5.2, 0);
+  let cr = new THREE.ExtrudeGeometry(rrShape(16, 4.5, 2.25), { depth: 0.7, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelOffset: -0.35, bevelSegments: 3, curveSegments: 12 });
+  cr.rotateX(-Math.PI / 2); cr.translate(0, 0.35, 0); cr = crease(cr);
+  cr.rotateY(CA); cr.translate(0, 5.25, 0);
   rw.add(mesh(merge(cylY(3.0, -9.6, 0.2, 0, 0, 24), cylY(1.5, -12.4, -9.6, 0, 0, 16), box(-2.6, -1.4, -13.3, -11.8, -0.5, 0.5), box(1.4, 2.6, -13.3, -11.8, -0.5, 0.5), box(-2.6, 2.6, -12.4, -11.8, -0.5, 0.5)), M.steelFlat));
   rw.add(mesh(merge(cr, latheY([[7.7, 0], [7.7, 0.5], [7.3, 0.8], [0, 0.8]]).translate(0, 4.4, 0)), M.stone));
-  rw.add(mesh(latheY([[1.8, 0], [1.8, 1.0], [1.4, 1.4], [0, 1.4]], 32).translate(-1.2 + 4.4 * Math.cos(0.5), 6.3, -4.4 * Math.sin(0.5)), M.steel));
-  topKids.push([part('Rewind crank', rw, [CRANK[0], Y_DECK, CRANK[1]], { parent: topG, spec: 'Stone, fold-out crank, coaxial with the cassette; the fork reaches into the spool' }), 22]);
+  const end = d => [d * Math.cos(CA), -d * Math.sin(CA)];   // a point along the arm
+  rw.add(mesh(merge(
+    gripZ(2.5, 0, 2.0, 24, 0.22, 'v', 0.2).rotateX(-Math.PI / 2).translate(end(5.75)[0], 6.65, end(5.75)[1]), latheY([[0, 2.0], [2.2, 2.0]], 24).translate(end(5.75)[0], 6.65, end(5.75)[1]),   // the folding tip
+    latheY([[1.3, 0], [1.3, 0.35], [1.0, 0.55], [0, 0.55]], 24).translate(end(-5.75)[0], 6.65, end(-5.75)[1]),                                                                        // the arm's pivot
+  ), M.steelPlain));
+  topKids.push([part('Rewind crank', rw, [CRANK[0], Y_DECK, CRANK[1]], { parent: topG, spec: 'Stone knob with a fold-out crank arm and tip, coaxial with the cassette; the fork reaches into the spool. Pulled up, it unlatches the back' }), 22]);
 }
 
 /* ---------- finder: pentaprism, eyepiece, meter cells and needle ----------
    A penta-roof prism: flat base over the condenser, a silvered front face leaning 22.5 degrees forward, two silvered
-   roof faces meeting at 90 degrees along a ridge that rises toward the front, and the rear face the eyepiece looks
-   into. Base x +-19, z -18 to +8, y 51.5 to 76 (hardware estimate); the ridge runs from y 71 at the back to 76: assumed. */
+   roof faces meeting at 90 degrees along a ridge that rises 22.5 degrees toward the front (from y 71.8 at the back), a
+   flat top at y 79.5, and the rear face the eyepiece looks into, so the eyepiece's axis leaves through that face. Its
+   nose is cut off parallel to the housing's front roof, 1 mm inside it. Base x +-19, z -18 to +8, y 51.5 (hardware check). */
 const prismG = group('Prism assembly');
 let needleObj;
 {
-  const a = Math.atan2(5, 27), c = Math.cos(a), sn = Math.sin(a), E = [0, 71, -18];
+  const a = rad(22.5), c = Math.cos(a), sn = Math.sin(a), E = [0, 71.8, -18];
   const faces = convexFaces([
     planeAt([0, -1, 0], [0, 51.5, 0]), planeAt([0, 0, -1], [0, 0, -18]), planeAt([1, 0, 0], [19, 0, 0]), planeAt([-1, 0, 0], [-19, 0, 0]),
     planeAt([0, -Math.sin(rad(22.5)), Math.cos(rad(22.5))], [0, 51.5, 8]),     // 4: front face, silvered
     planeAt([1, c, -sn], E), planeAt([-1, c, -sn], E),                         // 5, 6: the roof, silvered
-    planeAt([0, 1, 0], [0, 76, 0]), planeAt([0, 0, 1], [0, 0, 13.5]),
+    planeAt([0, 1, 0], [0, 79.5, 0]), planeAt(FR_N, FR_P, -(WALL + 1)),
   ]);
   const pr = new THREE.Group();
   pr.add(mesh(facesGeo(faces, f => f.k < 4 || f.k > 6), M.prism), mesh(facesGeo(faces, f => f.k >= 4 && f.k <= 6), M.silver));
@@ -4388,20 +4516,23 @@ let needleObj;
   ey.add(mesh(frameZ(13.6, 10.6, 1.6, 10.4, 7.4, 1.2, 3.6, 0.3).translate(0, EYE_Y, -23.3), M.black));
   const eg = mesh(exZ(rrP(10.36, 7.36, 1.18, 0, EYE_Y), -22.6, -21.2), M.finderGlass); ey.add(eg); noShadow(eg);
   part('Eyepiece', ey, [0, 0, 0], { parent: prismG, spec: 'Eyepiece lens, -1.0 dioptre' });
-  // two silicon cells beside the eyepiece, looking forward into the prism (hardware estimate has them at y 72; here they flank the eyepiece)
+  // two silicon cells, 4 x 4, on the prism's exit face either side of the eyepiece, at y 55 where that face is still wide enough
   const cells = new THREE.Group();
   for (const sx of [-1, 1]) {
-    cells.add(mesh(merge(box(sx * 11.6 - 2.4, sx * 11.6 + 2.4, EYE_Y - 2.6, EYE_Y + 2.6, -21.6, -20.2), box(sx * 7.55 - 0.7, sx * 7.55 + 0.7, EYE_Y - 0.6, EYE_Y + 0.6, -21.6, -20.9)), M.zinc));
-    cells.add(mesh(new THREE.PlaneGeometry(3.6, 4).translate(sx * 11.6, EYE_Y, -20.17), M.window));
+    cells.add(mesh(merge(box(sx * 11.6 - 2.0, sx * 11.6 + 2.0, 53, 57, -19.4, -18.06), box(sx * 11.6 - 0.6, sx * 11.6 + 0.6, 57, 58.4, -19.4, -19.0)), M.zinc));
+    cells.add(mesh(new THREE.PlaneGeometry(3.6, 3.6).translate(sx * 11.6, 55, -18.03), M.window));
   }
-  part('Meter cells', cells, [0, 0, 0], { parent: prismG, cast: false, spec: 'Two silicon photodiodes beside the eyepiece; they read the screen through the prism' });
-  // meter needle: on the photographer's right edge of the screen (-x), pivoting on a small moving-coil movement
-  const mv = new THREE.Group();
-  mv.add(mesh(merge(cylY(1.5, 51.0, 52.6, -20.6, 6.5, 20), box(-21.9, -19.7, 51.0, 51.5, 3.5, 6.5)), M.zinc));
-  needleObj = new THREE.Group(); needleObj.position.set(-20.6, 50.95, 6.5);
-  needleObj.add(mesh(box(-0.12, 0.12, -0.06, 0.06, -9.5, 0), M.needle)); needleObj.rotation.y = rad(-13);
+  part('Meter cells', cells, [0, 0, 0], { parent: prismG, cast: false, spec: 'Two silicon photodiodes, 4 x 4 mm, on the prism\'s exit face beside the eyepiece; they read the screen through the prism' });
+  // meter: a moving-coil movement, 12 across and 7 high, over the lever end of the body beside the prism. Its shaft comes
+  // down to screen height and the needle reaches in to the screen's edge on the photographer's right (-x): it shows in
+  // the strip between the 36 mm frame and the side of the prism's base, not over the picture.
+  const mv = new THREE.Group(), MV = [-27, -6];
+  mv.add(mesh(merge(cylY(6, 55.2, 62.2, MV[0], MV[1], 36), cylY(0.5, 50.9, 55.2, MV[0], MV[1], 12)), M.zinc));
+  mv.add(mesh(merge(cylY(4.4, 62.2, 62.5, MV[0], MV[1], 28), box(MV[0] - 6.6, MV[0] - 5.6, 56.5, 60.5, MV[1] - 1.6, MV[1] + 1.6)), M.gun));
+  needleObj = new THREE.Group(); needleObj.position.set(MV[0], 51.0, MV[1]);
+  needleObj.add(mesh(box(0, 8.7, -0.06, 0.06, -0.13, 0.13), M.needle)); needleObj.rotation.y = rad(-8);
   mv.add(needleObj);
-  part('Meter needle', mv, [0, 0, 0], { parent: prismG, cast: false, spec: 'Match-needle: centre it between + and - by turning the aperture ring or the speed dial' });
+  part('Meter needle', mv, [0, 0, 0], { parent: prismG, cast: false, spec: 'Match-needle on a 12 x 7 mm moving-coil movement: centre it between + and - by turning the aperture ring or the speed dial' });
 }
 /* ---------- focusing screen and condenser ---------- */
 const screenG = group('Focusing screen assembly');
@@ -4418,10 +4549,10 @@ let condenser;
     x.lineWidth = 0.1 * k; for (const r of [3, 6]) { x.beginPath(); x.arc(cx, cy, r * k, 0, Math.PI * 2); x.stroke(); }
     x.fillRect(cx - 3 * k, cy - 0.05 * k, 6 * k, 0.1 * k);     // the split line
   };
-  const maps = engraveMaps(36 * k, 24 * k, draw, { paint: '#c9ccc7', fill: '#a9aca8', rough: 0.72, metal: 0, fillRough: 0.4, depth: 1.8, bevel: 0.8 });
+  const maps = engraveMaps(36 * k, 24 * k, draw, { paint: '#8d918c', fill: '#70746f', rough: 0.72, metal: 0, fillRough: 0.4, depth: 1.8, bevel: 0.8 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, opacity: 0.93 });
   const top = mesh(new THREE.PlaneGeometry(36, 24).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 50.0, ZC), engraved(glass, maps));
-  sc.add(top, mesh(box(-18, 18, 48.05, 49.98, ZC - 12, ZC + 12), new THREE.MeshPhysicalMaterial({ color: 0xb9bcb8, roughness: 0.6, transparent: true, opacity: 0.9 })));
+  sc.add(top, mesh(box(-18, 18, 48.05, 49.98, ZC - 12, ZC + 12), new THREE.MeshPhysicalMaterial({ color: 0x7e827d, roughness: 0.6, transparent: true, opacity: 0.9 })));
   // its frame sits on the mirror box
   sc.add(mesh(exY(rectP(-20.5, 20.5, ZC - 13.5, ZC + 13.5), 48.0, 50.6, [rectP(-18.02, 18.02, ZC - 12.02, ZC + 12.02)]), M.black));
   part('Focusing screen', sc, [0, 0, 0], { parent: screenG, spec: 'Fixed: split-image centre, microprism collar, Fresnel field; 24 x 36 mm' });
@@ -4443,95 +4574,147 @@ let condenser;
   part('Condenser', condenser, [0, 0, 0], { parent: screenG, cast: false, spec: 'Plano-convex condenser between the screen and the prism' });
 }
 
-/* ---------- mirror box: front casting with the mount, the reflex mirror on its hinge, the lens release ---------- */
+/* ---------- mirror box and front standard: one casting ----------
+   The standard is what the eye reads as "SLR": a block 56 wide that stands 13 mm proud of the shoulders, its vertical
+   edges chamfered 6, with a round boss where the mount is wider than its flat face. Inside it is the mirror box: the
+   reflex mirror on its hinge, its seat, the diaphragm actuator. The lens release sits in a pocket on the -x chamfer. */
 const boxG = group('Mirror box assembly');
-const MOUNT_SCREWS = [45, 135, 225, 315].map(a => [23.5 * Math.cos(rad(a)), 23.5 * Math.sin(rad(a))]);
-const RELEASE_BTN = [-24, 12.5], LOCK_PIN = [22.9 * Math.cos(rad(195)), 22.9 * Math.sin(rad(195))];   // lens release: low on the -x side, on the mirror box front. Moved in from the hardware estimate (x -36) so it leaves with the mirror box.
-let mirrorObj, actuator, lockPin, lensRelease;
+const MOUNT_SCREWS = [45, 135, 225, 315].map(a => [24.15 * Math.cos(rad(a)), 24.15 * Math.sin(rad(a))]);   // M2, in 5 x 6 bosses behind the front
+const BOX_SCREWS = [[-13, -4], [13, -4], [-13, 11], [13, 11]];                                              // floor to chassis block
+const REL = [-(NOSE - NOSE_C / 2), 8.6, NOSE_Z - NOSE_C / 2], LOCK_PIN = [22.9 * Math.cos(rad(195)), 22.9 * Math.sin(rad(195))];   // lens release: low on the -x chamfer, clear of the mount bezel (r 27.8) and of the aperture ring (r 30.9) seen from the front. Position assumed.
+let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
 {
   const mb = new THREE.Group();
-  // the front: a painted plate between the two leatherette panels, bored for the throat and tapped for the four mount screws
-  mb.add(mesh(exZ(rectP(-HALF + 0.2, HALF - 0.2, Y_BOT + 0.4, Y_TOP0 - 0.2), 20.6, ZF, [circ(0, LENS_Y, 19.5, 72), ...MOUNT_SCREWS.map(p => circ(p[0], LENS_Y + p[1], 0.65, 10)), circ(RELEASE_BTN[0], RELEASE_BTN[1], 2.2, 20)]), M.paint));
-  // the box: walls 1.5, floor at y 16, open at the top (the screen) and at the back (the shutter); lined matt black
+  const stdP = t => [
+    planeAt([1, 0, 0], [NOSE, 0, 0], -t), planeAt([-1, 0, 0], [-NOSE, 0, 0], -t),
+    planeAt([1, 0, 1], [NOSE - NOSE_C, 0, NOSE_Z], -t), planeAt([-1, 0, 1], [-(NOSE - NOSE_C), 0, NOSE_Z], -t),   // 2, 3 chamfers
+    planeAt([0, 0, 1], [0, 0, NOSE_Z], -t),                                                                       // 4 front
+    planeAt([0, 1, 0], [0, Y_TOP0 - 0.05, 0]), planeAt([0, -1, 0], [0, Y_BOT + 0.2, 0]), planeAt([0, 0, -1], [0, 0, ZF - CH]),   // 5 top, 6 bottom, 7 back: open
+  ];
+  const skin = softFaces(stdP(0), 0.7, [5, 6, 7]), inner = convexFaces(stdP(WALL));
+  const frontHoles = z => [circ(0, LENS_Y, 19.6, 72), ...MOUNT_SCREWS.map(p => circ(p[0], LENS_Y + p[1], 1.05, 12))].map(h => h.map(p => [p[0], p[1], z]));
+  const relN = [-S45, 0, S45];
+  // the boss: where the mount's bezel is wider than the flat front, a round cheek comes out of each chamfer to carry it
+  const cheek = sx => exZ([...arcP(0, 0, 27.9, -44, 44, 18), ...arcP(0, 0, 24.8, 44, -44, 18)].map(p => [sx * p[0], p[1] + LENS_Y]), 14, NOSE_Z);
+  const rim = y => exY(band(i => nose(i, ZF - CH), 0, WALL), y, y + 0.02);
   mb.add(mesh(merge(
-    box(-20.5, -19, 14.5, 48, -11, 20.6), box(19, 20.5, 14.5, 48, -11, 20.6), box(-19, 19, 14.5, 16, -11, 20.6),
-    box(-19, 19, 46.5, 48, 7.2, 20.6),                                         // the roof in front of the screen
-    box(-18.5, -17.8, 42.6, 45.4, -17.8, -11), box(17.8, 18.5, 42.6, 45.4, -17.8, -11),   // arms that carry the mirror's hinge back over the shutter
+    softGeo(skin, f => f.k < 3 || f.k > 7),
+    holedFace(skin.find(f => f.k === 3), [ring3(REL, relN, 3.25, 28)]), holedFace(skin.find(f => f.k === 4), frontHoles(NOSE_Z)),
+    cheek(1), cheek(-1), rim(Y_TOP0 - 0.07), rim(Y_BOT + 0.2),
+  ), M.paint));
+  // inside the standard: the back of the front plate, the bore, the release pocket, the bosses for the mount's screws
+  const pocket = merge(new THREE.CylinderGeometry(3.25, 3.25, 1.2, 28, 1, true).rotateX(Math.PI / 2).translate(0, 0, -0.6), new THREE.CircleGeometry(3.25, 28).translate(0, 0, -1.2)).rotateY(-Math.PI / 4).translate(REL[0], REL[1], REL[2]);
+  mb.add(mesh(merge(
+    facesGeo(inner, f => f.k < 4, true), holedFace(inner.find(f => f.k === 4), frontHoles(NOSE_Z - WALL), true),
+    new THREE.CylinderGeometry(19.6, 19.6, WALL, 72, 1, true).rotateX(Math.PI / 2).translate(0, LENS_Y, NOSE_Z - WALL / 2), pocket,
+    MOUNT_SCREWS.map(p => latheZ([[1.05, 14.5], [2.5, 14.5], [2.5, 20.5], [1.05, 20.5], [1.05, 14.5]], 20).translate(p[0], LENS_Y + p[1], 0)),
+  ), M.blackSoft));
+  // seams above and below the standard, where it meets the cover and the bottom plate
+  const seams = mesh(merge(exY(band(i => nose(i, ZF - CH), 0.3, 0.95), Y_TOP0 - 0.2, Y_TOP0 + 0.15), exY(band(i => nose(i, ZF - CH), 0.3, 0.95), Y_BOT - 0.15, Y_BOT + 0.4)), M.pit);
+  mb.add(noShadow(seams));
+  // the box: walls 1.5, floor at y 16 (it stops short of the front, where the lens's diaphragm lever swings), open at the top
+  // (the screen) and at the back (the shutter); lined matt black. The mirror seats against ledges at y 44 on three sides,
+  // and cheeks and a bar close the gap under the back of the screen, over the shutter.
+  mb.add(mesh(merge(
+    box(-20.5, -19, 14.5, 48, -11, 20.5), box(19, 20.5, 14.5, 48, -11, 20.5),
+    exY(rectP(-19, 19, -11, 18.4), 14.5, 16, BOX_SCREWS.map(p => circ(p[0], p[1], 1.05, 12))),
+    box(-19, 19, 46.5, 48, 7.2, 20.5),                                         // the roof in front of the screen
+    box(-19, -17.2, 44, 46.5, -11, 20.5), box(17.2, 19, 44, 46.5, -11, 20.5), box(-17.2, 17.2, 44, 46.5, 16.8, 20.5),   // the mirror's seat
+    box(-18.5, -17.8, 42.6, 46.5, -17.6, -11), box(17.8, 18.5, 42.6, 46.5, -17.6, -11),   // arms that carry the mirror's hinge back over the shutter
+    box(-20.5, -17.8, 46.5, 48, -17.6, -11), box(17.8, 20.5, 46.5, 48, -17.6, -11), box(-17.8, 17.8, 46.5, 48, -17.6, -17.0),
     cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(-18, 43.7, -17.2), cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(18, 43.7, -17.2),   // hinge pins
   ), M.flock));
-  part('Mirror box', mb, [0, 0, 0], { parent: boxG, spec: 'Inner width 38, walls 1.5, floor y 16; carries the mount, the mirror and the lens release' });
-  // reflex mirror, 34 long: the group is its hinge, at the upper rear edge (y 44, z -17). Down is 45 degrees; up is level.
+  part('Mirror box', mb, [0, 0, 0], { parent: boxG, spec: 'Front standard and mirror box in one: 56 wide, 13 proud of the shoulders, chamfered; inner width 38, walls 1.5, floor y 16; carries the mount, the mirror and the lens release' });
+  // four screws through the box floor into the chassis block
+  boxScrews = new THREE.Group();
+  boxScrews.add(mesh(merge(BOX_SCREWS.map(p => latheY([[0, 16.6], [1.6, 16.6], [1.9, 16.3], [1.9, 16], [1.0, 16], [1.0, 10], [0, 10]], 16).translate(p[0], 0, p[1]))), M.steelPlain));
+  boxScrews.add(mesh(merge(BOX_SCREWS.map((p, i) => new THREE.BoxGeometry(2.6, 0.3, 0.4).rotateY(0.5 + i * 1.1).translate(p[0], 16.5, p[1]))), M.pit));
+  part('Mirror box screws', boxScrews, [0, 0, 0], { parent: boxG, spec: 'Four M2 screws from the mirror box floor into the chassis block' });
+  // reflex mirror, 34 long: the group is its hinge, at the upper rear edge (y 44, z -17). Down is 45 degrees; up is level, on its seat.
   const mir = new THREE.Group();
   mir.add(mesh(box(-17.5, 17.5, -0.3, 0, 0.4, 34), M.mirror), mesh(box(-17.5, 17.5, -0.9, -0.3, 0.4, 34), M.core));
   mir.rotation.x = Math.PI / 4;
   mirrorObj = mir;
   part('Reflex mirror', mir, [0, 44, -17], { parent: boxG, spec: 'Instant return; 34 mm long, hinged at its upper rear edge' });
-  // the lever that works the lens's diaphragm, on the -x wall just inside the throat
-  actuator = mesh(box(-18.95, -17.6, 22.4, 25.4, 18.6, 20.5), M.steelPlain);
-  part('Diaphragm actuator', actuator, [0, 0, 0], { parent: boxG, spec: 'Rises at release and stops the lens down to the set aperture' });
-  lensRelease = mesh(merge(latheZ([[0, 24.2], [2.5, 24.2], [2.9, 23.8], [2.9, 22.6]], 32), latheZ([[2.95, 22.02], [3.9, 22.02], [3.9, 22.5], [3.5, 22.9], [2.95, 22.9], [2.95, 22.02]], 32), cylZ(1.9, 20.7, 22.6, 0, 0, 16)), M.steelPlain);
-  part('Lens release', lensRelease, [RELEASE_BTN[0], RELEASE_BTN[1], 0], { parent: boxG, spec: 'Press, then turn the lens 60 degrees to take it off' });
+  // the lever that works the lens's diaphragm, on the -x wall just inside the throat: it rests on the lens's lever and pushes it down
+  actuator = mesh(box(-18.95, -16.9, 28.05, 31.05, 18.6, 20.45), M.steelPlain);
+  part('Diaphragm actuator', actuator, [0, 0, 0], { parent: boxG, spec: 'Comes down at release and pushes the lens\'s lever: the lens stops down to the set aperture' });
+  // lens release: a 6 mm head in a 6.4 mm collar, in a pocket
+  lensRelease = mesh(merge(
+    latheZ([[0, 0.9], [2.4, 0.9], [3.0, 0.5], [3.0, -1.2]], 32),
+    latheZ([[3.05, -1.2], [3.2, -1.2], [3.2, 0.05], [3.05, 0.2], [3.05, -1.2]], 32), cylZ(1.6, -3.2, -1.2, 0, 0, 16)), M.steelPlain);
+  lensRelease.rotation.y = -Math.PI / 4;
+  part('Lens release', lensRelease, REL, { parent: boxG, spec: 'On the standard\'s chamfer: press, then turn the lens 60 degrees to take it off' });
 }
 const mountRing = new THREE.Group();
 {
-  // Stone bezel on the box front, and the steel bayonet flange let into it: three slots, four screws in counterbores
+  // Stone bezel on the standard's front, and the steel bayonet flange let into it: three slots, four M2 screws in counterbores
   mountRing.add(mesh(merge(
-    latheZ([[25.05, ZF + 0.05], [27.5, ZF + 0.05], [27.5, 24.2], [27.0, 24.7], [25.05, 24.7], [25.05, ZF + 0.05]]),
-    exZ(circ(0, 0, 25.05, 72), ZF + 0.05, 23.4, [circ(0, 0, 21.9, 72), ...MOUNT_SCREWS.map(p => circ(p[0], p[1], 0.65, 10)), circ(LOCK_PIN[0], LOCK_PIN[1], 0.8, 10)]),
+    latheZ([[26.35, NOSE_Z + 0.05], [27.8, NOSE_Z + 0.05], [27.8, 24.2], [27.3, 24.7], [26.35, 24.7], [26.35, NOSE_Z + 0.05]]),
+    exZ(circ(0, 0, 26.35, 72), NOSE_Z + 0.05, 23.4, [circ(0, 0, 21.9, 72), ...MOUNT_SCREWS.map(p => circ(p[0], p[1], 1.05, 12)), circ(LOCK_PIN[0], LOCK_PIN[1], 0.8, 10)]),
   ), M.stone));
-  const bore = []; for (let i = 0; i < 180; i++) { const a = i * 2, slot = [30, 150, 270].some(c => Math.abs(((a - c + 540) % 360) - 180) <= 23); bore.push([(slot ? 22.0 : 20.5) * Math.cos(rad(a)), (slot ? 22.0 : 20.5) * Math.sin(rad(a))]); }
+  // the bore: 19.6 between the slots, so the lens's tube (19.4) is a close fit; 22.0 in the slots for the lugs
+  const bore = []; for (let i = 0; i < 180; i++) { const a = i * 2, slot = [30, 150, 270].some(c => Math.abs(((a - c + 540) % 360) - 180) <= 23); bore.push([(slot ? 22.0 : 19.6) * Math.cos(rad(a)), (slot ? 22.0 : 19.6) * Math.sin(rad(a))]); }
   mountRing.add(mesh(merge(
-    exZ(circ(0, 0, 25.0, 96), 23.4, 25, [bore, ...MOUNT_SCREWS.map(p => circ(p[0], p[1], 1.3, 16)), circ(LOCK_PIN[0], LOCK_PIN[1], 0.8, 10)]),
-    MOUNT_SCREWS.map(p => latheZ([[1.3, 24.3], [0.65, 24.3], [0.65, 23.4], [1.3, 23.4]], 16).translate(p[0], p[1], 0)),   // counterbore floors
-    MOUNT_SCREWS.map(p => latheZ([[0, 24.9], [1.1, 24.9], [1.1, 24.3], [0.6, 24.3], [0.6, 20.9], [0, 20.9]], 16).translate(p[0], p[1], 0)),   // screws: head on the floor, shank into the box front
+    exZ(circ(0, 0, 26.3, 96), 23.4, 25, [bore, ...MOUNT_SCREWS.map(p => circ(p[0], p[1], 2.05, 16)), circ(LOCK_PIN[0], LOCK_PIN[1], 0.8, 10)]),
+    MOUNT_SCREWS.map(p => latheZ([[2.05, 24.3], [1.05, 24.3], [1.05, 23.4], [2.05, 23.4]], 16).translate(p[0], p[1], 0)),   // counterbore floors
+    MOUNT_SCREWS.map(p => latheZ([[0, 24.9], [1.6, 24.9], [1.9, 24.65], [1.9, 24.3], [1.0, 24.3], [1.0, 15.2], [0, 15.2]], 16).translate(p[0], p[1], 0)),   // M2 screws: head on the floor, shank through the front into its boss
   ), M.steelPlain));
-  mountRing.add(mesh(merge(MOUNT_SCREWS.map((p, i) => new THREE.PlaneGeometry(1.7, 0.3).rotateZ(0.6 + i * 1.3).translate(p[0], p[1], 24.91)), new THREE.CircleGeometry(0.7, 24).translate(0, 26.2, 24.71)), M.pit));   // screw slots, and the Ink alignment dot
+  mountRing.add(mesh(merge(MOUNT_SCREWS.map((p, i) => new THREE.PlaneGeometry(2.6, 0.32).rotateZ(0.6 + i * 1.3).translate(p[0], p[1], 24.91)), new THREE.CircleGeometry(0.55, 24).translate(0, 27.07, 24.71)), M.pit));   // screw slots, and the Ink alignment dot
   // the lock pin in the flange: it drops back when the release is pressed (this drives the lens's unlocking turn in the exploded view)
   lockPin = mesh(cylZ(0.7, 23.6, 24.98, LOCK_PIN[0], LOCK_PIN[1], 12), M.steelPlain);
   mountRing.add(lockPin);
   mountRing.position.set(0, LENS_Y, 0);
 }
-part('Lens mount', mountRing, [0, LENS_Y, 0], { parent: boxG, spec: 'Latent bayonet, three lugs, flange 46.0 mm from the film; Stone bezel with an Ink alignment dot; four screws' });
+part('Lens mount', mountRing, [0, LENS_Y, 0], { parent: boxG, spec: 'Latent bayonet, three lugs, flange 46.0 mm from the film; Stone bezel with an Ink alignment dot; four M2 screws into bosses behind the front' });
 
 /* ---------- shutter: horizontal cloth focal-plane shutter ----------
-   Two rubberised-cloth curtains run toward +x (the rewind end). Cocked, the first covers the gate and the second is
-   wound on the -x drum; at release the first runs onto the +x drum and the second follows it. Winding draws both
-   back toward -x, overlapped. Each curtain is a cloth, a metal lath on its edge and two ribbons to the far drum. */
+   Two rubberised-cloth curtains run toward +x (the rewind end), in planes 0.6 mm apart (z -19.1 and -18.5). Each is a
+   cloth, a metal lath on its edge, and two ribbons. The first curtain's cloth winds onto the +x drum and its ribbons onto
+   pulleys on a thin roller at -x; the second's cloth winds onto the -x drum and its ribbons onto a roller at +x: two
+   rollers a side, each curtain lying on its own. Cocked, the first covers the gate and overlaps the second between
+   x -21 and -19; at release the first runs onto its drum and the second follows. Winding draws both back, overlapped. */
 const shutterG = group('Shutter unit');
-const CUR = { y0: 18.5, y1: 45.5, drum: 24.5, cocked: [-20, -19], fired: [19, 20] };   // [first curtain's edge, second curtain's edge], x
+const CUR = { y0: 16.5, y1: 46.1, rib: 0.8, drum: 25.0, pulley: 20.6, core: 2.3, z1: -19.1, z2: -18.5, cocked: [-21, -19], fired: [19, 21] };   // [first curtain's edge, second curtain's edge], x
 let curtain1, curtain2, rollA, rollB, drumA, drumB;
 {
   const fr = new THREE.Group();
   fr.add(mesh(merge(
     box(-28, 28, 14.6, 16, -19.5, -11.3),                                                      // bottom plate
-    box(-28, -19.6, 46.4, 47.8, -19.5, -11.3), box(19.6, 28, 46.4, 47.8, -19.5, -11.3),        // top plates, clear of the light path to the screen
-    box(-19.6, 19.6, 46.4, 47.8, -19.5, -17.3),
+    box(-28, -20.6, 46.4, 47.8, -19.5, -11.3), box(20.6, 28, 46.4, 47.8, -19.5, -11.3),        // top plates, clear of the light path to the screen
+    box(-20.6, 20.6, 46.4, 47.8, -19.5, -17.7),
     box(-28, -26.9, 16, 46.4, -12.5, -11.3), box(26.9, 28, 16, 46.4, -12.5, -11.3),            // front posts
-    exZ(rectP(-28, 28, 16, 46.4), -19.5, -19.3, [rectP(-18.6, 18.6, 19.4, 44.6)]),             // aperture mask behind the curtains
+    exZ(rectP(-22, 22, 16, 46.4), -19.5, -19.3, [rectP(-18.6, 18.6, 19.4, 44.6)]),             // aperture mask behind the curtains
   ), M.gun));
-  drumA = mesh(merge(cylY(2.9, 16, 46.4, 0, 0, 24), box(-0.4, 0.4, 16.02, 16.6, -2.9, 2.9), box(-0.4, 0.4, 45.8, 46.38, -2.9, 2.9)), M.steelFlat); drumA.position.set(-CUR.drum, 0, -15);
-  drumB = drumA.clone(); drumB.position.x = CUR.drum;
-  rollA = mesh(cylY(1, CUR.y0, CUR.y1, 0, 0, 28), M.cloth); rollA.position.set(-CUR.drum, 0, -15);
-  rollB = rollA.clone(); rollB.position.x = CUR.drum;
-  fr.add(drumA, drumB, rollA, rollB);
-  part('Shutter frame', fr, [0, 0, 0], { parent: shutterG, spec: 'Latent-made mechanical cloth focal-plane shutter (concept): two vertical drums 49 mm apart' });
-  // a curtain: unit-length pieces along x, stretched by the mechanism
-  const curtain = (z, name, spec) => {
-    const c = new THREE.Group(), cloth = mesh(box(0, 1, CUR.y0, CUR.y1, z - 0.1, z + 0.1), M.cloth), lath = mesh(box(0, 1, CUR.y0, CUR.y1, z - 0.15, z + 0.15), M.steelFlat);
-    const rib = mesh(merge(box(0, 1, CUR.y0, CUR.y0 + 0.8, z - 0.08, z + 0.08), box(0, 1, CUR.y1 - 0.8, CUR.y1, z - 0.08, z + 0.08)), M.cloth);
+  // a drum's rear tangent is its curtain's front face, so the cloth lies on it
+  const drum = () => mesh(merge(cylY(CUR.core, 16, 46.4, 0, 0, 24), box(-0.4, 0.4, 16.02, 16.6, -CUR.core, CUR.core), box(-0.4, 0.4, 45.8, 46.38, -CUR.core, CUR.core)), M.steelFlat);
+  drumA = drum(); drumA.position.set(-CUR.drum, 0, CUR.z2 + 0.1 + CUR.core);   // second curtain's cloth
+  drumB = drum(); drumB.position.set(CUR.drum, 0, CUR.z1 + 0.1 + CUR.core);    // first curtain's cloth
+  rollA = mesh(cylY(1, CUR.y0 + 1, CUR.y1 - 1, 0, 0, 28), M.cloth); rollA.position.copy(drumA.position);
+  rollB = rollA.clone(); rollB.position.copy(drumB.position);
+  // ribbon rollers: a thin shaft with a pulley at the height of each ribbon
+  const roller = (x, z, d) => merge(cylY(0.45, 16, 46.4, x, z + 1.1, 12), cylY(1.1, CUR.y0 + d - 0.1, CUR.y0 + d + CUR.rib + 0.1, x, z + 1.1, 20), cylY(1.1, CUR.y1 - d - CUR.rib - 0.1, CUR.y1 - d + 0.1, x, z + 1.1, 20));
+  fr.add(drumA, drumB, rollA, rollB, mesh(merge(roller(-CUR.pulley, CUR.z1 + 0.13, 0), roller(CUR.pulley, CUR.z2 + 0.13, 1)), M.steelFlat));
+  part('Shutter frame', fr, [0, 0, 0], { parent: shutterG, spec: 'Latent-made mechanical cloth focal-plane shutter (concept): a drum and a ribbon roller each side, two curtain planes 0.6 mm apart' });
+  // a curtain: unit-length pieces along x, stretched by the mechanism. The cloth is narrower than the lath; the ribbons run outside it.
+  // The first curtain's lath and ribbons take the outer 1 mm; the second's keep inside it, so they pass the first's pulleys.
+  const curtain = (z, d, name, spec) => {
+    const c = new THREE.Group(), cloth = mesh(box(0, 1, CUR.y0 + 1, CUR.y1 - 1, z - 0.1, z + 0.1), M.cloth), lath = mesh(box(0, 1, CUR.y0 + d, CUR.y1 - d, z - 0.12, z + 0.12), M.steelFlat);
+    const rib = mesh(merge(box(0, 1, CUR.y0 + d, CUR.y0 + d + CUR.rib, z - 0.08, z + 0.08), box(0, 1, CUR.y1 - d - CUR.rib, CUR.y1 - d, z - 0.08, z + 0.08)), M.cloth);
     c.add(cloth, lath, rib); c.userData = { cloth, lath, rib };
     return part(name, c, [0, 0, 0], { parent: shutterG, cast: false, spec });
   };
-  curtain1 = curtain(-19, 'First curtain', 'Opening curtain, rubberised cloth; covers the gate while the shutter is cocked');
-  curtain2 = curtain(-18, 'Second curtain', 'Closing curtain; follows the first across the gate, the gap between them is the exposure');
+  curtain1 = curtain(CUR.z1, 0, 'First curtain', 'Opening curtain, rubberised cloth; covers the gate while the shutter is cocked');
+  curtain2 = curtain(CUR.z2, 1, 'Second curtain', 'Closing curtain; follows the first across the gate, the gap between them is the exposure');
 }
 
 /* ---------- lens: 50 mm f/1.8, unit focusing ----------
    Rear to front: bayonet and chrome base ring; aperture ring (scallops, f/1.8 to f/22); Stone depth-of-field ring with
-   the index; helicoid; focus ring (distance scale, then three knurled bands); Stone front bezel with the 49 mm thread
-   round the name ring. The whole optical unit (rear group, iris, front group) rides forward on the helicoid with the
-   focus ring. Ring lengths and diameters are assumed; the 49 mm thread, the 0.45 m close focus, 6 elements in 5 groups
-   and the 7 mm rear limit are from the spec. */
+   the index; focus ring (distance scale, then three knurled bands); Stone front bezel, 52 across, with the 49 mm thread
+   round the name ring. The focus ring only turns: its 16-start thread (lead 17.6) drives the inner barrel, which a
+   straight key on the mount keeps from turning, so the whole optical unit (rear cell, iris, front cell, all seated in
+   that one barrel) moves out 7.3 mm in 150 degrees. Ring lengths and diameters are assumed; the 49 mm thread, the
+   0.45 m close focus, 6 elements in 5 groups and the 7 mm rear limit are from the spec. */
 const lensG = group('Lens');
 lensG.position.set(0, LENS_Y, 0);
 const Lp = (name, object, info = {}) => part(name, object, [0, 0, 0], { parent: lensG, ...info });
@@ -4543,28 +4726,37 @@ const FOCUS_DEG = 150;               // focus throw: assumed
 const extOf = d => ((d - 100) - Math.sqrt((d - 100) ** 2 - 10000)) / 2, EXT = extOf(450);   // 7.29 mm at 0.45 m
 let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apPin;
 {
+  // a ring with a gap at the bottom, where the straight key runs
+  const web = (r0, r1, z0, z1) => exZ([...arcP(0, 0, r1, 278, 622, 60), ...arcP(0, 0, r0, 622, 278, 60)], z0, z1);
+  // the helicoid's thread, as a relief: 16 starts, pitch 1.1, lead 17.6
+  const threadN = (() => { const c = canvasOf(64, 64), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#fff'; x.lineWidth = 22; x.lineCap = 'butt';
+    for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o - 8, 72); x.lineTo(o + 72, -8); x.stroke(); } x.filter = 'blur(3px)'; x.drawImage(c, 0, 0); return normalFromHeight(c, 5); })();
+  const threaded = (len, r) => { const m = M.helicoid.clone(), t = threadN.clone(); t.needsUpdate = true; t.repeat.set(16, len / 1.1); m.normalMap = t; m.normalScale = new THREE.Vector2(1.2, 1.2); return m; };
   // rear group and bayonet
   const rg = new THREE.Group();
   const lugs = [90, 210, 330].map(c => exZ([...arcP(0, 0, 21.6, c - 20, c + 20, 8), ...arcP(0, 0, 19.3, c + 20, c - 20, 8)], 22.25, 23.3));
-  rg.add(mesh(merge(latheZ([[17.5, 21.9], [19.4, 21.9], [19.4, 25.02], [17.5, 25.02], [17.5, 21.9]]), lugs), M.steelPlain));
+  // the tube through the mount, slotted where the diaphragm lever swings
+  rg.add(mesh(merge(exZ([...arcP(0, 0, 19.4, 212, 548, 56), ...arcP(0, 0, 17.5, 548, 212, 56)], 21.9, 24.6), latheZ([[17.5, 24.6], [19.4, 24.6], [19.4, 25.02], [17.5, 25.02], [17.5, 24.6]]), lugs), M.steelPlain));
   rg.add(mesh(latheZ([[19.4, 25.02], [28.6, 25.02], [28.95, 25.4], [28.95, 27.0], [28.7, 27.3], [26.0, 27.3], [26.0, 33.5], [24.0, 33.5], [24.0, 26], [19.4, 26], [19.4, 25.02]]), M.chrome));
   rg.add(bandZ(29.0, 25.4, 27.0, engraved(M.chrome, scaleMaps(29.0, 1.6, [{ dot: 0.45, deg: 0 }], ON_CHROME))));   // mounting index: it meets the body's dot when the lens is locked
   rg.add(mesh(latheZ([[11.6, 24.6], [17.5, 24.6], [17.5, 25.0], [11.6, 25.0], [11.6, 24.6]], 64), M.baffle));
-  // diaphragm lever (the body's actuator pushes it at release) and the pin that carries the set aperture
-  dLever = new THREE.Group(); dLever.add(mesh(exZ([...arcP(0, 0, 17.4, 203, 209, 3), ...arcP(0, 0, 15.6, 209, 203, 3)], 20.8, 24.6), M.steelPlain)); rg.add(dLever);
+  // the straight key: a bracket on the base ring and a bar that runs forward inside the inner barrel, at the bottom
+  rg.add(mesh(merge(box(-1.2, 1.2, -24.2, -20.5, 30.5, 33.4), box(-1.2, 1.2, -21.9, -20.5, 33.4, 44.5)), M.steelFlat));
+  // diaphragm lever (the body's actuator pushes it down at release) and the pin that carries the set aperture
+  dLever = new THREE.Group(); dLever.add(mesh(exZ([...arcP(0, 0, 18.8, 193, 199, 3), ...arcP(0, 0, 17.0, 199, 193, 3)], 18.8, 24.6), M.steelPlain)); rg.add(dLever);
   apPin = new THREE.Group(); apPin.add(mesh(cylZ(0.6, 21.6, 24.6, 14 * Math.cos(rad(150)), 14 * Math.sin(rad(150)), 12), M.brass)); rg.add(apPin);
   rearMove = new THREE.Group(); rg.add(rearMove);
-  rearMove.add(mesh(latheZ([[9.7, 19.0], [11.0, 19.0], [11.0, 30], [13, 30], [13, 31.2], [11.6, 31.2], [11.6, 37.3], [10.3, 37.3], [10.3, 36.6], [9.7, 36.0], [9.7, 19.0]], 64), M.barrel));
+  rearMove.add(mesh(merge(latheZ([[9.7, 19.0], [11.0, 19.0], [11.0, 30], [13, 30], [13, 31.2], [11.6, 31.2], [11.6, 37.3], [10.3, 37.3], [10.3, 36.6], [9.7, 36.0], [9.7, 19.0]], 64), web(11.6, 21.9, 36.5, 37.3)), M.barrel));   // the rear cell and the flange that seats it in the inner barrel
   rearMove.add(mesh(latheZ([[9.65, 19.6], [9.65, 23.4], [9.0, 23.4], [9.0, 30.2], [9.65, 30.2], [9.65, 36.0]], 64), M.baffle));
   const rgl = [mesh(cap(9.65, 1.2, 19.4, true), M.glassRear), mesh(cap(9.0, 0.7, 23.6), M.glassRear2), mesh(cap(9.0, 0.8, 30.0, true), M.glassRear2), mesh(cap(10.3, 1.3, 36.6), M.glassRear)];
   rearMove.add(...rgl); rgl.forEach(noShadow);
-  lensKids.push([Lp('Rear group and bayonet', rg, { spec: 'Three-lug bayonet, chrome base ring, diaphragm lever; rear group reaches 6.8 mm behind the flange' }), 21.9, 37.9, 0]);
+  lensKids.push([Lp('Rear group and bayonet', rg, { spec: 'Three-lug bayonet, chrome base ring, diaphragm lever, straight key; rear group reaches 6.8 mm behind the flange' }), 21.9, 37.9, 0]);
 
   // iris: six blades. It stays wide open for viewing and closes to the set aperture only at release.
   const ir = new THREE.Group(); irisMove = new THREE.Group(); ir.add(irisMove);
-  irisMove.add(mesh(latheZ([[STOP_R + 0.3, 38.6], [19.5, 38.6], [19.5, 41.0], [18.8, 41.0], [18.8, 39.0], [STOP_R + 0.3, 39.0], [STOP_R + 0.3, 38.6]], 72), M.black));
+  irisMove.add(mesh(merge(latheZ([[STOP_R + 0.3, 38.6], [19.5, 38.6], [19.5, 41.0], [18.8, 41.0], [18.8, 39.0], [STOP_R + 0.3, 39.0], [STOP_R + 0.3, 38.6]], 72), web(19.5, 21.9, 38.6, 39.6)), M.black));
   irisSet = bladeSet(irisMove, 6, { Rb: 13.5, Rh: 18.6, pivR: 16.6, span: 50, open: STOP_R + 0.3, z: 39.9, pitch: rad(1.1), mat: M.bladeIris, name: 'Iris blade', pinZ: [39.0, 40.4], pinMat: M.steelPlain });
-  lensKids.push([Lp('Iris', ir, { spec: 'Six blades, f/1.8 to f/22; automatic: open for viewing, stopped down at release' }), 38.6, 41.0, 7]);
+  lensKids.push([Lp('Iris', ir, { spec: 'Six blades, f/1.8 to f/22; automatic: open for viewing, stopped down at release; seated in the inner barrel' }), 38.6, 41.0, 7]);
 
   // aperture ring: scallops at the back, the scale in front of them
   const ar = new THREE.Group();
@@ -4574,12 +4766,9 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   lensKids.push([Lp('Aperture ring', ar, { spec: 'f/1.8 to f/22, half-stop clicks' }), 27.5, 33.4, 9]);
   apertureRing = ar;
 
-  // helicoid, Stone depth-of-field ring and the focus ring
+  // Stone depth-of-field ring (fixed) and the focus ring, which turns in place and carries the helicoid's female thread
   const fh = new THREE.Group();
-  const hp = [[24.6, 35.6], [28.2, 35.6]];
-  for (let z = 36.2; z < 48.2; z += 1.1) hp.push([28.6, z], [28.6, z + 0.5], [28.2, z + 0.7], [28.2, z + 1.1]);
-  hp.push([28.2, 49], [24.6, 49], [24.6, 35.6]);
-  fh.add(mesh(latheZ(hp), M.helicoid));
+  fh.add(mesh(latheZ([[24.6, 35.5], [28.7, 35.5], [28.7, 36.1], [24.6, 36.1], [24.6, 35.5]]), M.helicoid));   // the bearing the focus ring turns on
   fh.add(mesh(latheZ([[24.6, 33.6], [29.7, 33.6], [29.95, 33.85], [29.95, 37.8], [29.7, 38.1], [28.7, 38.1], [28.7, 35.5], [24.6, 35.5], [24.6, 33.6]]), M.stone));
   {
     // depth of field for a 0.03 mm circle: the marks stand N x 0.03 mm of extension either side of the index
@@ -4600,22 +4789,35 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
     sc.push({ text: 'm', deg: FOCUS_DEG + 7, size: 1.5, dy: 0.95 }, { text: 'ft', deg: FOCUS_DEG + 7, size: 1.5, dy: -0.95 });
     focusTurn.add(bandZ(30.35, 38.6, 42.7, engraved(M.barrel, scaleMaps(30.35, 4.1, sc, BLACK_ANO))));
   }
-  lensKids.push([Lp('Focus ring and helicoid', fh, { spec: 'Unit focusing: 0.45 m to infinity in 150 degrees, 7.3 mm of travel; scale in metres and feet; Stone depth-of-field ring' }), 33.6, 52.0, 9]);
+  // the female thread, fixed inside the focus ring
+  focusTurn.add(mesh(merge(new THREE.CylinderGeometry(27.6, 27.6, 13.2, 96, 1, true).rotateX(Math.PI / 2).translate(0, 0, 45.2), latheZ([[27.6, 38.6], [28.8, 38.6]], 96), latheZ([[28.8, 51.8], [27.6, 51.8]], 96)), threaded(13.2, 27.6)));
+  lensKids.push([Lp('Focus ring and helicoid', fh, { spec: 'The ring turns 150 degrees in place; its 16-start thread, lead 17.6 mm, moves the optical unit 7.3 mm: 0.45 m to infinity. Scale in metres and feet; Stone depth-of-field ring' }), 33.6, 52.0, 9]);
 
-  // front group: inner barrel, Stone bezel with the 49 mm filter thread, name ring, coated glass
+  // front group: the inner barrel (male thread, extension sleeve), Stone bezel with the 49 mm filter thread, name ring, coated glass
   const fgp = new THREE.Group(); frontMove = new THREE.Group(); fgp.add(frontMove);
   const th = [[24.8, 59.3]]; for (let z = 59.05; z > 56.6; z -= 0.5) th.push([24.5, z], [24.8, z - 0.25]);
-  frontMove.add(mesh(latheZ([[24.45, 52.25], [26.5, 52.25], [26.5, 57.5], [27.9, 57.5], [27.9, 59.0], [27.4, 59.5], [25.2, 59.5], ...th, [24.45, 56.3], [24.45, 52.25]]), M.stone));
-  frontMove.add(mesh(latheZ([[26.5, 52.25], [27.4, 52.25], [27.7, 52.55], [27.7, 57.4], [26.5, 57.4], [26.5, 52.25]]), M.barrel));
+  frontMove.add(mesh(latheZ([[24.45, 55.6], [26.0, 55.6], [26.0, 59.1], [25.6, 59.5], [25.2, 59.5], ...th, [24.45, 56.3], [24.45, 55.6]]), M.stone));
+  frontMove.add(mesh(latheZ([[24.45, 44.4], [27.45, 44.4], [27.45, 54.6], [26.0, 55.6], [24.45, 55.6], [24.45, 44.4]]), M.barrel));   // the sleeve that comes out of the focus ring as the lens is focused close
+  frontMove.add(mesh(merge(new THREE.CylinderGeometry(27.5, 27.5, 7.8, 96, 1, true).rotateX(Math.PI / 2).translate(0, 0, 40.5), latheZ([[24.4, 36.6], [27.5, 36.6]], 96)), threaded(7.8, 27.5)));   // male thread
   frontMove.add(mesh(latheZ([[22, 34], [24.4, 34], [24.4, 56.25], [23.6, 56.25], [23.6, 55.92], [16.2, 53.52], [16.2, 53.8], [15.9, 54.1], [15.2, 54.1], [15.0, 53.7]]), M.barrel));
   frontMove.add(mesh(latheZ([[15.0, 53.7], [15.0, 52.0], [13.8, 52.0], [13.8, 50.6], [12.6, 50.6], [12.6, 49.0], [11.8, 49.0], [11.8, 47.2], [11.0, 47.2], [11.0, 45.6], [22, 45.6], [22, 34]]), M.baffle));
+  frontMove.add(mesh(merge(box(-2.2, -1.5, -21.95, -21.0, 34.2, 45.4), box(1.5, 2.2, -21.95, -21.0, 34.2, 45.4)), M.steelFlat));   // the keyway: two rails either side of the key
   frontMove.add(bandZ(16.2, 53.6, 56.0, engraved(M.barrel, scaleMaps(20.0, 7.8, [
     { text: 'LATENT', deg: -60, size: 2.3, track: 0.22 }, { text: '50mm  1:1.8', deg: 58, size: 2.3, track: 0.04 },
   ], { ...BLACK_ANO, flip: true })), 23.6));
   const fgl = [mesh(cap(15.0, 3.2, 53.4), M.glassFront), mesh(cap(13.8, 1.0, 52.2, true), M.glassBack), mesh(cap(12.6, 1.7, 49.2), M.glassInner), mesh(cap(11.0, 0.8, 46.0, true), M.glassInner2)];
   frontMove.add(...fgl); fgl.forEach(noShadow);
-  lensKids.push([Lp('Front group', fgp, { spec: 'Front group and name ring; Stone bezel with the 49 mm filter thread; coated glass' }), 34, 59.5, 9]);
+  lensKids.push([Lp('Front group', fgp, { spec: 'Inner barrel on the helicoid, with the front cell and name ring; Stone bezel, 52 mm, with the 49 mm filter thread; coated glass' }), 34, 59.5, 9]);
 }
+// Turned parts with an anisotropic finish get a tangent that runs round the axis. Without one the shader derives the
+// tangent per triangle, and the sheen breaks into facets along the barrel.
+lensG.traverse(m => {
+  const g = m.geometry;
+  if (!m.isMesh || !(m.material.anisotropy > 0) || m.material.normalMap || g.attributes.tangent) return;
+  const p = g.attributes.position, t = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y) || 1; t[i * 4] = -y / r; t[i * 4 + 1] = x / r; t[i * 4 + 3] = 1; }
+  g.setAttribute('tangent', new THREE.BufferAttribute(t, 4));
+});
 // how far each lens part travels when the lens is spread: stacked rear to front
 { let top = 37.9; for (const k of lensKids.slice(1)) { k[4] = top + k[3] - k[1]; top = k[2] + k[4]; } }
 
@@ -4624,10 +4826,10 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
    wind      0..0.6 the lever swings out (30 degree stand-off, then the 135 degree stroke: film, sprocket, take-up and
              counter move one frame, and both curtains are drawn back toward -x together, overlapped, to the cocked
              position), 0.6..0.7 it dwells, 0.7..1 it returns. Winding starts from a fired shutter.
-   focus     0 = infinity, 1 = 0.45 m: the focus ring turns 150 degrees and the whole optical unit moves out 7.3 mm.
+   focus     0 = infinity, 1 = 0.45 m: the focus ring turns 150 degrees in place and the whole optical unit moves out 7.3 mm.
    aperture  0 = f/1.8, 1 = f/22: the ring turns 9 degrees a stop and the pre-set pin moves; the iris stays wide open.
-   fire      0..0.12 the button goes down; 0.10..0.30 the mirror swings up about its hinge and the iris stops down to
-             the set aperture; 0.30..0.52 the first curtain runs toward +x; 0.40..0.62 the second follows (the slit);
+   fire      0..0.12 the button goes down; 0.10..0.30 the mirror swings up about its hinge and the actuator comes down on
+             the lens's lever, so the iris stops down to the set aperture; 0.30..0.52 the first curtain runs toward +x; 0.40..0.62 the second follows (the slit);
              0.68..0.90 the mirror comes down and the iris reopens; 0.85..1 the button comes back. */
 const LEVER_REST = advance.rotation.y, RELEASE_Y = release.position.y, AP_REST = stopsOf(5.6) / AP_STOPS;
 let frames = 12, cocked = true, lastFire = 0;
@@ -4635,13 +4837,14 @@ const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
 const num = (v, d) => (v == null || isNaN(+v) ? d : clamp01(+v));
 const mix = (a, b, k) => a + (b - a) * k;
 function setCurtains(e1, e2) {
-  const a = curtain1.userData, b = curtain2.userData, D = CUR.drum;
-  a.cloth.position.x = e1; a.cloth.scale.x = Math.max(0.01, D - e1); a.lath.position.x = e1; a.rib.position.x = -D; a.rib.scale.x = Math.max(0.01, e1 + D);
-  b.cloth.position.x = -D; b.cloth.scale.x = Math.max(0.01, e2 + D); b.lath.position.x = e2 - 1; b.rib.position.x = e2; b.rib.scale.x = Math.max(0.01, D - e2);
-  // what is wound on each drum: 0.2 mm cloth on a 2.9 mm core
-  const rA = Math.sqrt(2.95 * 2.95 + 0.2 * (D - e2) / Math.PI), rB = Math.sqrt(2.95 * 2.95 + 0.2 * (e1 + D) / Math.PI);
+  const a = curtain1.userData, b = curtain2.userData, D = CUR.drum, P = CUR.pulley, c = CUR.core + 0.05;
+  // each cloth runs to its own drum; each pair of ribbons to the pulleys on the far side
+  a.cloth.position.x = e1; a.cloth.scale.x = Math.max(0.01, D - e1); a.lath.position.x = e1; a.rib.position.x = -P; a.rib.scale.x = Math.max(0.01, e1 + P);
+  b.cloth.position.x = -D; b.cloth.scale.x = Math.max(0.01, e2 + D); b.lath.position.x = e2 - 1; b.rib.position.x = e2; b.rib.scale.x = Math.max(0.01, P - e2);
+  // what is wound on each drum: 0.2 mm cloth on a 2.3 mm core
+  const rA = Math.sqrt(c * c + 0.2 * (D - e2) / Math.PI), rB = Math.sqrt(c * c + 0.2 * (e1 + D) / Math.PI);
   rollA.scale.set(rA, 1, rA); rollB.scale.set(rB, 1, rB);
-  drumA.rotation.y = -(e2 - CUR.cocked[1]) / 3.1; drumB.rotation.y = -(e1 - CUR.cocked[0]) / 3.1;
+  drumA.rotation.y = -(e2 - CUR.cocked[1]) / (c + 0.25); drumB.rotation.y = -(e1 - CUR.cocked[0]) / (c + 0.25);
 }
 function applyMechanisms() {
   const w = num(state.wind, 0), fo = num(state.focus, 0), ap = num(state.aperture, AP_REST), fi = num(state.fire, 0);
@@ -4655,10 +4858,10 @@ function applyMechanisms() {
   sprocketObj.rotation.y = fr * 2 * Math.PI;
   takeupObj.rotation.y = fr * 2 * Math.PI * 0.8;     // about 38 mm on a part-filled spool: assumed
   filmTex.offset.x = FILM_PHASE - fr;                // one tile is one frame, 38 mm
-  // focus: the unit and the focus ring ride out on the helicoid
+  // focus: the ring turns in place; the unit (inner barrel, iris, rear cell) rides out on the helicoid, held from turning by the key
   const e = EXT * fo;
   focusTurn.rotation.z = -rad(FOCUS_DEG) * fo;
-  for (const o of [focusTurn, frontMove, irisMove, rearMove]) o.position.z = e;
+  for (const o of [frontMove, irisMove, rearMove]) o.position.z = e;
   // aperture: the ring and the pre-set pin; the iris waits for the release
   const stops = ap * AP_STOPS;
   apertureRing.rotation.z = -rad(stops * AP_DEG);
@@ -4669,10 +4872,10 @@ function applyMechanisms() {
   if (fi !== lastFire) { release.position.y = RELEASE_Y - 1.4 * press; lastFire = fi; }
   mirrorObj.rotation.x = Math.PI / 4 * (1 - up);
   irisSet.set(mix(STOP_R + 0.3, STOP_R * Math.pow(2, -stops / 2), up));
-  dLever.rotation.z = rad(9) * up; actuator.position.y = 2.6 * up;
+  dLever.rotation.z = rad(9) * up; actuator.position.y = -2.65 * up;   // the actuator comes down, the lever turns under it: they stay in contact
   let e1, e2;
   if (fi > 0) { e1 = mix(CUR.cocked[0], CUR.fired[0], smooth((fi - 0.30) / 0.22)); e2 = mix(CUR.cocked[1], CUR.fired[1], smooth((fi - 0.40) / 0.22)); }
-  else if (w > 0) { e1 = mix(CUR.fired[0], CUR.cocked[0], moved); e2 = e1 + 1; }
+  else if (w > 0) { e1 = mix(CUR.fired[0], CUR.cocked[0], moved); e2 = e1 + 2; }
   else [e1, e2] = cocked ? CUR.cocked : CUR.fired;
   setCurtains(e1, e2);
 }
@@ -4694,11 +4897,13 @@ function applyMechanisms() {
 }
 
 /* ---------- exploded view: two axes, in teardown order ----------
-   Lens +z (it first turns 60 degrees to unlock, as the lock pin drops), door and film -z, bottom -y, top cover, prism
-   and screen +y, leatherette, mirror box and shutter +z. On each axis the part that travels further never trails. The
-   mirror box front is as wide as the bay between the two leatherette panels, so it and the shutter pass between them. */
+   Lens +z (it first turns 60 degrees to unlock, as the lock pin drops), door and film -z (the latch lifts first),
+   bottom -y, top cover, prism and screen +y, leatherette, standard with the mirror box, and shutter +z. On each axis
+   the part that travels further never trails. The standard stands between the two leatherette panels and is no wider
+   than the bay between the film chambers, so it, the mirror box behind it and the shutter all leave forward. */
 function explode(X) {
-  X.add(doorG, { dir: [0, 0, -1], dist: 50, t: [0, 0.5] });
+  X.add(latch, { dir: [0, 1, 0], dist: 3, t: [0, 0.06], name: 'Door latch' });   // the rewind knob is pulled up: the latch lets go of the door
+  X.add(doorG, { dir: [0, 0, -1], dist: 50, t: [0.06, 0.5] });
   X.add(pressurePlate, { dir: [0, 0, 0] });
   X.add(door, { dir: [0, 0, -1], dist: 14, t: [0.55, 1], name: 'Back door' });
   X.add(filmG, { dir: [0, 0, -1], dist: 31, t: [0.26, 0.6] });   // it waits until the rewind fork has lifted out of the spool
@@ -4713,7 +4918,8 @@ function explode(X) {
   X.add(shutterG, { dir: [0, 0, 1], dist: 46, t: [0.3, 0.7] });
   X.add(boxG, { dir: [0, 0, 1], dist: 72, t: [0.3, 0.7] });
   X.add(mountRing, { dir: [0, 0, 1], dist: 8, t: [0.66, 1], name: 'Lens mount' });
-  X.add(lensRelease, { dir: [0, 0, 1], dist: 6, t: [0.66, 1], name: 'Lens release' });
+  X.add(lensRelease, { dir: [-S45, 0, S45], dist: 6, t: [0.66, 1], name: 'Lens release' });   // out along its own axis, square to the chamfer
+  X.add(boxScrews, { dir: [0, 1, 0], dist: 9, t: [0.2, 0.3], name: 'Mirror box screws' });      // out of the chassis block before the box moves
   // the lock pin drops back 1 mm, then the lens turns to unlock; only then does it come forward
   const pin = X.add(lockPin, { dir: [0, 0, -1], dist: 1, t: [0, 0.1], name: 'Lens lock pin' });
   const move = lockPin.position.addScaledVector.bind(lockPin.position);
