@@ -1,27 +1,31 @@
 # Architecture check: Models 03 and 04, "built to be opened"
 
-Hardware Engineer, `hardware-check` approach, on paper. Nov 30, 2026. Nothing was edited outside `research/hardware/`. Not committed.
+Hardware Engineer, `hardware-check` approach, on paper. Nov 30, 2026 (second pass, same day). Nothing was edited outside `research/hardware/`. Not committed.
 
-**Question asked.** Can "about seven sealed modules on one machined chassis, one screw type, exploded in two steps" be turned into a buildable architecture for 03 and 04, with every control connected to something?
+**What changed in this pass.** Caitlin decided two things after the first pass:
+1. **Model 04's shutter is a mechanically timed vertical-travel metal blade unit** (B, 1 to 1/2000, X 1/125, battery-free; `research/cameras/modern-architecture.md` section 2). The cloth-shutter crate, its cocking gears and my "keep cloth" recommendation in the first pass are **superseded and removed**. The shutter rows of the depth stack in `research/hardware/model-04.md` are superseded by section 5.2 here.
+2. **The meter needle is replaced by three lights in the finder on both cameras.** Section 6 is the LED meter; the needle brief is gone.
 
-**Short answer.** Yes, with three corrections (section 1). The premise holds for both cameras as **6 units on 03 and 8 on 04**, joined by a small set of named interfaces. It does not hold as "sealed" or as "one screw type".
+Also folded in: 03's counter window is now at (-26, 4.6), its button at (-47, 7), its lever cap 4.7 high.
+
+**Short answer.** The premise holds for both cameras as **6 units on 03 and 8 on 04**. The blade unit fits Model 04's 138 x 88 x 50 envelope **without changing it**, but **not the mirror box as drawn**: the mirror hinge and the finder stack have to move 2.0 mm forward (section 5.2). The definitive build brief is **section 9**.
 
 **Read this first.** There is still **no physical measurement** in this project. Labels:
 - **[preview]** read from the 3D model's constants (`build03`, `build04`, read Nov 30 while the file was being edited). Shows what is drawn, not that it works.
-- **[estimate]** my design target or arithmetic from published or assumed sizes. Every gear, shaft, stack height and module envelope below is an estimate unless marked otherwise.
+- **[estimate]** my design target or arithmetic from published or assumed sizes. Every gear, shaft, stack height and unit envelope below is an estimate unless marked otherwise.
 - **Verified** a source I read says so. **Assumed** typical value or my choice, not sourced this pass. **Typical** common practice, not text-verified.
 
-Coordinates are the model's: x across (+x rewind end), y up from the base, z depth (+z toward the lens). "Plan" means seen from above (x, z).
+Coordinates are the model's: x across (+x rewind end, which is the photographer's left), y up from the base, z depth (+z toward the lens). "Plan" means seen from above (x, z).
 
 ---
 
 ## 1. Does the premise hold? Three corrections
 
-1. **"Sealed" is wrong; say "self-contained".** A transport or shutter unit has to be open where it meshes. What makes a camera readable is the opposite of sealing: each unit ends in a visible coupling (a splined stub, a gear at its edge, a push pad, a flex tail). Only three units are dust-closed: lens, finder, meter flex. The exploded view should show the couplings, or the parts will look unconnected again.
+1. **"Sealed" is wrong; say "self-contained".** A transport or shutter unit has to be open where it meshes. What makes a camera readable is the opposite of sealing: each unit ends in a visible coupling (a splined stub, a gear at its edge, a push pad, a flex tail). Only three units are dust-closed: lens, finder, meter board. The exploded view should show the couplings, or the parts will look unconnected again.
 2. **One driver, not one screw.** One thread and drive at unit level is honest: **M2 x 0.4, Torx T6**, in lengths 4, 6 and 8 (Assumed pairing of T6 with M2; ISO 10664 not read). Inside the units there are smaller screws, and the tripod bush and bayonet are their own parts. Claim "one driver opens it to unit level".
-3. **The chassis is the datum, not a unit, and the film path never crosses a joint.** Rails, gate, both film chambers, the mount face and the unit seats are cut in the chassis in one setup. The transport is therefore not an end-cap that splits the film path; it is a **wind bridge** that lifts out of an open-topped pocket, with the sprocket and take-up hanging from it (section 3).
+3. **The chassis is the datum, not a unit, and the film path never crosses a joint.** Rails, gate, both film chambers, the mount face and the unit seats are cut in the chassis in one setup. The transport is a **wind bridge** that lifts out of an open-topped pocket, with the sprocket and take-up hanging from it (section 3).
 
-Two smaller points. The 04 cloth shutter is only a module if it is built as a **crate** (frame, drums, rollers, curtains, latches as one assembly); the model's "Shutter frame" is already close. And the second explode step should open units that have something to show (wind bridge, shutter, mirror box, lens, finder), not every unit.
+The blade shutter makes the premise more honest on 04: Nikon describes blade shutters as having "an independent mechanism, like lens shutters" and Leica-type cloth shutters as "inseparable from the camera body" (Verified, via the camera expert's source [15]). The second explode step should open units that have something to show (wind bridge, shutter, mirror box, lens, finder), not every unit.
 
 ---
 
@@ -33,15 +37,20 @@ Two smaller points. The 04 cloth shutter is only a module if it is built as a **
 | Sprocket | 8 teeth, pitch dia 38 / pi = 12.10, tips about 13.3; one turn per frame | calc; Verified principle | `model-02.md` section 8 |
 | Take-up core | dia 12; full 36-exp roll about dia 20.7 | Assumed core; calc | `model-02.md` section 2 |
 | 135 cartridge | dia 25 x 45 | Verified | [2] |
-| SR44 | dia 11.6 x 5.4, 1.55 V, 160 mAh | Verified | [3] |
+| SR44 | dia 11.6 x 5.4, 1.55 V, 160 mAh. **Two in series: dia 11.6 x 10.8, 3.1 V, still 160 mAh** | Verified; calc | [3] |
 | Meter amplifier | MAX40108, 0.9 to 3.6 V, 25.5 uA | Verified | [4] |
 | OM flange | 46.0 mm | Verified | [5] |
-| Vertical blade shutter as a bought-in unit | Nikon's history shows a "Copal Square Type I" "shutter unit" in the Nikkorex F; sync rose "from 1/125 ... to 1/200 ... and later to 1/250"; the same page says the early vertical shutter "had lower bearing capacity in film advancing, lower durability" than horizontal ones; titanium blades came with the FM2 (1982), carbon-fibre epoxy with the F4 and F5 | Verified (as relayed from the page) | [6] |
-| Pentax 17 (2024) internals | kept "metal gears and nonproprietary screws"; uses "zero insertion force (ZIF) electrical connectors"; "a manual film advance" | Verified (teardown article, secondary) | [7] |
-| Leaf and cloth shutter supply | no current merchant supplier of either | Verified statements, search not exhaustive | `model-03.md` [4][10], `model-04.md` |
-| Gear module, bearings, MIM alloys, Torx size | m 0.4 and m 0.25 spur gears; miniature bearings 3x6x2.5, 6x10x2.5; MIM 17-4PH or 4605 | **Assumed**: standard catalogue values from memory, not read this pass | to verify against a gear and a bearing catalogue |
-| Model positions | 03: lever (-44, -8), sprocket (-26, -7.4), take-up (-46, -2.65), film plane z -13, top plate y 54 to 76. 04: lever (-56, -13), sprocket (-36, -15), take-up (-55, -10.65), film plane z -21, deck y 66, pocket ceiling y 55, bay half-width 28.2 | [preview] | `build03`, `build04` constants |
-| New control positions | 04: button (-52, +1), dial dia 18 at (-35.5, -5), counter in the hub cap. 03: button (-47, +7) | estimate (camera expert) | `research/cameras/ergonomics-audit.md` |
+| Vertical blade shutter: performance | Copal Square: slit crosses the 24 mm gate in 7 ms (3.4 m/s); X sync 1/125; a 1.7 mm slit gives 1/2000, "most Squares were derated to 1/1000"; supplied as "complete drop-in modules"; "originally bulky and noisy". FM2: 3.6 ms, 1.7 mm slit for 1/4000 | Verified (secondary) | [8] |
+| Vertical blade shutter: compact types | Compact Copal Shutter (CCS) first in the Konica Autoreflex TC, 1976; Seiko MFC first in the Pentax ME, 1977 | Verified (secondary) | [8] |
+| Nikon FM's unit and its dial coupling | "a square-type focal plane shutter called 'Copal CCS-M'"; its speed selector cam shaft "is arranged horizontally", so the top dial drives it through "a durable string" and a pulley | Verified | [9] |
+| Blade geometry | A 1976 patent's embodiment has **three blades per group**, "four or more" possible; the arms pivot on the base plate **on one side of the aperture**; the invention is about shrinking that sideways distance | Verified (patent page; assignee not shown) | [10] |
+| Bodies that hold a mechanical vertical blade unit | Konica Autoreflex TC: Copal CCS-M, **136 x 90 x 45**, flange 40.5, B and 1/8 to 1/1000, X 1/125. Yashica FX-3 Super 2000: **5.3 x 3.3 x 2.0 in (about 135 x 84 x 51)**, 1 to 1/2000 and B, X 1/125, "Basic operation of the camera does not require batteries". Nikon FM10: **139 x 86 x 53**, 1 to 1/2000 and B, X 1/125, "mechanically controlled". Nikon FM: 142 x 89.5 x 60.5 | Verified (secondary) | [11][12][13][14] |
+| Not a precedent | Pentax ME, 135.8 x 82.5 x 49.3: vertical metal blades, but "an electronic focal plane shutter" | Verified (secondary) | [15] |
+| **Blade unit width, height, thickness; blades per curtain on the Square S, CCS, CCS-M or MFC; charge lever position and stroke; travel direction** | **Not found.** Two Copal Square S service documents exist (36 and 64 pages) but are sold, not readable [16]. Nikon's history pages give no dimensions [6][9][17] | **Unknown** | section 5.1 |
+| Pentax 17 (2024) internals | "metal gears and nonproprietary screws"; "zero insertion force (ZIF) electrical connectors" | Verified (secondary) | [7] |
+| Gear module, bearings, MIM alloys, Torx size | m 0.4 and m 0.25 spur gears; miniature bearings 3x6x2.5, 6x10x2.5; MIM 17-4PH or 4605 | **Assumed**: catalogue values from memory | to verify |
+| Model positions | 03: lever (-44, -8), sprocket (-26, -7.4), take-up (-46, -2.65), counter (-26, 4.6), button (-47, 7), film plane z -13, top plate y 54 to 76, battery (24, 6). 04: lever (-56, -13), sprocket (-36, -15), take-up (-55, -10.65), film plane z -21, gate wall z -20.6 to -19.6, mirror hinge (y 44, z -17), screen face y 50.0 centred z -5, prism base y 51.5 and z -18 to +8, eyepiece axis y 60.5, deck y 66, bay half-width 28.2, battery (16, 11) | [preview] | `build03`, `build04` |
+| Control positions, 04 | button (-52, +1), dial dia 18 at (-35.5, -5), counter in the hub cap | estimate (camera expert) | `research/cameras/ergonomics-audit.md` |
 
 ---
 
@@ -51,25 +60,25 @@ Both cameras use the same transport layout, like a watch movement: gears run bet
 
 - The **lower plate is the ceiling of the take-up pocket**. The sprocket shaft and the take-up spool hang from it and drop into bushings in the pocket floor. The unit lifts straight up once the top cover is off.
 - The joint is a flat face on top of the chassis with a 1 x 1 mm tongue and groove (a labyrinth, no foam), well away from the film plane. [estimate]
-- The wind train (below) is common to 03 and 04: same three gears, same ratchet, same sprocket. The plates differ.
+- The wind train is common to 03 and 04: same three gears, same ratchet, same sprocket. The plates differ.
 
 ### Common wind train [estimate]
 
 | Part | Teeth | Module | Pitch dia | Material | Note |
 |---|---|---|---|---|---|
 | Ratchet wheel, on the lever tube | 24 | n/a | dia 9 x 2.0 | MIM steel | two pawls half a tooth apart: pick-up every 7.5 degrees |
-| G1 wind gear, free on the lever tube, driven by the pawls | 36 | 0.4 | 14.4 (tips 15.2) | brass, face 2.5 | turns one way only; **120 degrees per frame** |
-| G2 idler | 28 | 0.4 | 11.2 (tips 12.0) | brass | spans the lever-to-sprocket distance on both bodies; keeps the sprocket turning the same way as G1 |
+| G1 wind gear, free on the lever tube, driven by the pawls | 36 | 0.4 | 14.4 (tips 15.2) | brass, face 2.5 | **120 degrees per frame**; a **no-back pawl** on its rim stops the charged springs running it backwards between short strokes |
+| G2 idler | 28 | 0.4 | 11.2 (tips 12.0) | brass | spans the lever-to-sprocket distance on both bodies |
 | G3 sprocket pinion, cut on the sprocket shaft | 12 | 0.4 | 4.8 | steel, profile-shifted | **G1 : G3 = 3.00**, so 120 degrees = one sprocket turn = 8 perforations = 38.0 mm |
 | Transport lock | 3 notches at 120 degrees in G1's hub | | r 4 | MIM | a pawl drops in after one frame and stops the stroke; the release lifts it |
 
-**Stroke budget.** Stand-off 30 degrees is free travel (detent and meter switch, no drive). Then up to 7.5 degrees of ratchet pick-up, 120 degrees of drive, and the stroke ends when the lock drops: 127.5 degrees at most, inside 130 (03) and 135 (04). The lever's own stop is never what ends the stroke.
+**Stroke budget.** Stand-off 30 degrees is free travel (detent, no drive). Then up to 7.5 degrees of ratchet pick-up, 120 degrees of drive, and the stroke ends when the lock drops: 127.5 degrees at most, inside 130 (03) and 135 (04).
 
 **Why 3.00 and not the model's 36 : 13.** 36 : 13 needs all 130 degrees with zero pick-up, so a real ratchet would leave the frame short. [preview of the current 03 train; estimate of the fix]
 
-**Loads (all Assumed, not measured).** Sprocket-shaft torque about 0.04 N m on 03 and 0.06 on 04 (film pull, take-up clutch, cocking). At G1 that is 0.12 and 0.18 N m: about 5.5 N at 03's 22 mm arm and 7.5 N at 04's 24 mm arm. Tooth force on G3 about 25 N; Lewis bending stress about 100 MPa at m 0.4, face 2.5. Fine for steel and brass. This number is why the wind train is not polymer (section 7).
+**Loads (all Assumed, not measured).** Sprocket-shaft torque about 0.04 N m on 03 and 0.06 on 04 (film pull, take-up clutch, charging). At G1 that is 0.12 and 0.18 N m: about 5.5 N at 03's 22 mm arm and 7.5 N at 04's 24 mm arm. Tooth force on G3 about 25 N; Lewis bending stress about 100 MPa at m 0.4, face 2.5. Fine for steel and brass; not for polymer (section 8).
 
-**Centre distances check [estimate from preview positions].**
+**Centre distances [estimate from preview positions].**
 - 03: lever to sprocket 18.0. G1-G2 12.8, G2-G3 8.0. G2 sits at about **(-32.4, -2.6)**.
 - 04: lever to sprocket 20.1. Same gears. G2 sits at about **(-43.3, -11.7)**.
 - G1 tips reach z -15.6 on 03 (inner back wall of the top plate about -16.2: **0.6 mm clear**, tight) and z -20.6 on 04 (inner wall -23.5).
@@ -80,247 +89,399 @@ Both cameras use the same transport layout, like a watch movement: gears run bet
 
 ### 4.1 Units (6, plus the chassis) [estimate]
 
-Chassis: CNC aluminium 6061, black anodised; x +-59.5, y 4 to 53, z -12.6 to +14. Holds rails, gate, cartridge chamber, open-topped take-up pocket, lens seat, tripod boss, hinge and lugs.
+Chassis: CNC aluminium 6061, black anodised; x +-59.5, y 4 to 53, z -12.6 to +14. Holds rails, gate, cartridge chamber, open-topped take-up pocket, lens seat, tripod boss, battery well, hinge and lugs.
 
 | # | Unit | Inside | Envelope and position | Fastening | Interfaces to neighbours |
 |---|---|---|---|---|---|
-| 1 | **Top cover with control caps** | brass cover, lever, teal button and stem, counter window, shoe, crank | 124 x 22 x 34, y 54 to 76 | 3 x M2x4 entered from the film chamber side, hidden with the door shut (Assumed route) | lever socket on the wind tube's **splined stub**; button stem on the **release bar**; crank shaft through a sleeve to the fork; shoe X contact on a spring pad |
-| 2 | **Finder and meter unit** | 0.6x finder, beamsplitter, rangefinder mirror on its arm, follower crank, meter flex (op-amp, trim, movement or LEDs), needle | x -13 to +44, y 55 to 75, z -16 to +15 | 3 x M2x4, 2 dowels dia 1.5 | **push rod** from the lens unit; **6-way flex**, 0.5 pitch ZIF, from the lens cell; 2 conductors to the battery; switch contact at the lever |
-| 3 | **Lens and shutter unit** | front cell with meter cell in the bezel, leaf shutter, iris, rear cell, helicoid, focus, aperture and speed rings, mount flange with shim | dia 54, z +3 to +43 | 4 x M2x6 from the front, 2 dowels | **cocking fork** (5 mm long in z, so it stays engaged over the 2.1 mm focus travel); **trip pad**; rear rim of the focusing unit as the **rangefinder cam**; flex tail |
-| 4 | **Wind bridge** | lever tube, ratchet, G1 G2 G3, transport lock, take-up pair and slip clutch, sprocket with rewind clutch, counter wheel and reset, cocking cam and bar, release bar | plates x -59 to -19, z -15.5 to +12, y 53 to 63.5; sprocket and take-up hang to y 8 | 4 x M2x6, 2 dowels | spline (up); cocking bar (to unit 3); release bar to trip rod (to unit 3); sprocket teeth (film); reset pin (door); rewind pin (base) |
-| 5 | **Base** | brass tray, SR44 holder and cap, rewind button | 124 x 4 x 34, y 0 to 4 | 3 x M2x4 (the screws already drawn) | battery contacts; button on the rewind pin. **The tripod bush threads into the chassis boss, not the plate** |
+| 1 | **Top cover with control caps** | brass cover, lever with its 4.7 cap, teal button and stem, counter window at (-26, 4.6), shoe, crank | 124 x 22 x 34, y 54 to 76 | 3 x M2x4 entered from the film chamber side, hidden with the door shut (Assumed route) | lever socket on the wind tube's **splined stub**; button stem on the **release bar**; crank shaft through a sleeve to the fork; shoe X contact on a spring pad |
+| 2 | **Finder and meter unit** | 0.6x finder, beamsplitter, rangefinder mirror on its arm, follower crank, **meter board with three LEDs** | x -13 to +44, y 55 to 75, z -16 to +15 | 3 x M2x4, 2 dowels dia 1.5 | **push rod** from the lens unit; **6-way flex**, 0.5 pitch ZIF, from the lens unit; 2 leads to the battery; wake contact at the release bar |
+| 3 | **Lens and shutter unit** | front cell with meter cell in the bezel, leaf shutter, iris, rear cell, helicoid, focus, aperture and speed rings (**all three settings now on resistive tracks**), mount flange with shim | dia 54, z +3 to +43 | 4 x M2x6 from the front, 2 dowels | **cocking fork** (5 mm long in z, engaged over the 2.1 mm focus travel); **trip pad**; rear rim of the focusing unit as the **rangefinder cam**; flex tail |
+| 4 | **Wind bridge** | lever tube, ratchet, G1 G2 G3, no-back pawl, transport lock, take-up pair and slip clutch, sprocket with rewind clutch, counter wheel and reset, cocking cam and bar, release bar with wake contact | plates x -59 to -19, z -15.5 to +12, y 53 to 63.5; sprocket and take-up hang to y 8 | 4 x M2x6, 2 dowels | spline (up); cocking bar (to unit 3); release bar to trip rod (to unit 3); sprocket teeth (film); reset pin (door); rewind pin (base) |
+| 5 | **Base** | brass tray, **two-cell SR44 well** and cap, rewind button | 124 x 4 x 34, y 0 to 4 | 3 x M2x4 (the screws already drawn) | battery contacts; button on the rewind pin. **The tripod bush threads into the chassis boss, not the plate** |
 | 6 | **Back door** | shell, pressure plate on two leaf springs, hinge pin, light-trap tongue, film window, reset striker | as drawn | hinge pin | striker on the reset pin; tongue in the chassis groove |
 
 ### 4.2 Kinematic chain [estimate unless marked]
 
-**Wind.** Thumb, 22 mm arm, 30 degrees free then up to 130 -> lever tube (dia 6, in a bushing in each plate, 18 mm bearing span) -> ratchet 24T, two pawls -> G1 36T, 120 degrees -> G2 28T -> G3 12T -> **sprocket, one turn, 38.0 mm**.
+**Wind.** Thumb, 22 mm arm, 30 degrees free then up to 130 -> lever tube (dia 6, bushing in each plate, 18 mm bearing span) -> ratchet 24T, two pawls -> G1 36T, 120 degrees -> G2 28T -> G3 12T -> **sprocket, one turn, 38.0 mm**.
 
-**Take-up.** The model winds the film emulsion-out round the front of the spool, so the spool turns against the sprocket and one gear pair can drive it [preview: the comment and the rotation signs agree]. That is sound. The ratio is not:
-- As drawn, radii 3.9 : 1.8 give 0.78 turn per frame. A bare dia 12 core needs 38 / (pi x 12) = **1.008 turns**. The film would hang slack until the roll reaches dia 15.5, about frame 12 to 14 (calc: D^2 = 12^2 + 4 x 0.14 x L / pi).
+**Take-up.** The model winds the film emulsion-out round the front of the spool, so the spool turns against the sprocket and one gear pair can drive it [preview]. That is sound. The ratio is not:
+- As drawn, radii 3.9 : 1.8 give 0.78 turn per frame. A bare dia 12 core needs 38 / (pi x 12) = **1.008 turns**. The film would hang slack until about frame 12 to 14 (calc).
 - Fix: a **36T gear fixed under G1 driving a 10T pinion, m 0.25** (pitch dia 9.0 and 2.5, centre 5.75 against 5.71 drawn). Ratio 3.6: **1.2 turns per frame**.
-- The pinion drives the spool through a **slip clutch** in the core (steel flange, polymer friction washer, wave spring; about 0.012 N m, Assumed). The pinion always turns 1.2; the spool turns only 38 / (pi x roll dia): 1.0 on the bare core, 0.58 on a full roll. The difference is the clutch slipping.
+- The pinion drives the spool through a **slip clutch** in the core (steel flange, polymer friction washer, wave spring; about 0.012 N m, Assumed). The pinion always turns 1.2; the spool turns only 38 / (pi x roll dia): 1.0 on the bare core, 0.58 on a full roll.
 
-**Frame counter.** Keep the mechanism drawn: a one-tooth cam on top of the sprocket shaft kicks a 40-tooth ratchet 9 degrees a frame; a jumper spring holds it. Wheel on the upper plate at the audit's (-33, -4), above G2 (centre distance to the sprocket 7.8). Counts film actually moved.
+**Frame counter, at its new position.** The wheel (40 teeth, dia 11) is under the window at **(-26, 4.6)**, 12.0 from the sprocket axis [preview: `COUNTER` is defined that way]. A one-tooth finger of radius 6.6 on top of the sprocket shaft kicks it 9 degrees a frame; a jumper spring holds it. Wheel and finger sit **above the upper plate** (y 64 to 65.2), because the wheel overlaps G2 in plan (9.6 between centres, 11.5 needed) [estimate]. Counts film actually moved.
 
-**Shutter cocking.** Snail cam on the sprocket shaft (lift about 4 mm over the turn) -> cocking bar -> fork on the shutter's cocking ring (as drawn; travel as modelled). A latch in the shutter holds it.
+**Shutter cocking.** Snail cam on the sprocket shaft (lift about 4 mm over the turn) -> cocking bar -> fork on the shutter's cocking ring (as drawn). A latch in the shutter holds it.
 
-**Release.** Button at (-47, +7), travel 1.3 to 1.5 -> stem dia 2 in a dia 4 bushing -> **release bar** in the top plate (pivot near x -30, y 57 to 58, z about +10, below the rangefinder beam at y 65) -> its inner end near x -12 pushes a **trip rod** down behind the front wall -> trip pad on the shutter (5 mm long in z) -> blades open and close on the shutter's own spring and escapement. The same bar's tail lifts the transport lock, so the next stroke is free only after a release.
+**Release.** Button at (-47, +7), travel 1.3 to 1.5 -> stem dia 2 in a dia 4 bushing -> **release bar** in the top plate (pivot near x -30, y 57 to 58, z about +10, below the counter wheel and below the rangefinder beam at y 65) -> its inner end near x -12 pushes a **trip rod** down behind the front wall -> trip pad on the shutter -> blades open and close on the shutter's own spring and escapement. The first 0.5 mm of bar travel closes the **meter wake contact**. The bar's tail lifts the transport lock.
 
-**Rewind.** Base button -> dia 1.5 pin up the hollow sprocket shaft -> lifts the dog clutch off the sprocket, held by a detent until the next wind stroke. Crank -> dia 3 shaft in a dia 6 sleeve -> fork in the cartridge spool. About 30 turns for 36 exposures (calc, Assumed spool core). The take-up clutch slips backwards throughout.
+**Rewind.** Base button -> dia 1.5 pin up the hollow sprocket shaft -> lifts the dog clutch off the sprocket, held by a detent until the next wind stroke. Crank -> dia 3 shaft in a dia 6 sleeve -> fork in the cartridge spool. About 30 turns for 36 exposures (calc, Assumed spool core).
 
-**Focus and rangefinder.** Focus ring 90 degrees -> helicoid, lead 8.4 mm per turn (2.1 mm in a quarter turn, calc) -> the whole lens and shutter unit moves 2.1 mm. A roller rides the unit's rear rim at about (x -6.5, y 50) -> push rod, 2.1 mm -> **bell crank, 5 : 1 reduction** -> 0.42 mm at the tip of a **16.8 mm mirror arm** -> mirror turns 1.43 degrees (matches the model). The relation is close to linear because both the extension and the beam angle go as 1 / distance (calc: mirror angle = base x extension / (2 x f^2) = 40 x 2.1 / 3200 = 0.026 rad). Two adjusters are needed and should be drawn: an eccentric for infinity, a sliding pivot for close-range gain. 1 arc minute at the mirror is 4.9 um at the arm tip.
+**Focus and rangefinder.** Focus ring 90 degrees -> helicoid, lead 8.4 mm per turn (2.1 mm in a quarter turn, calc) -> the whole lens and shutter unit moves 2.1 mm. A roller rides the unit's rear rim at about (x -6.5, y 50) -> push rod, 2.1 mm -> **bell crank, 5 : 1 reduction** -> 0.42 mm at the tip of a **16.8 mm mirror arm** -> mirror turns 1.43 degrees (matches the model). Two adjusters are needed and should be drawn: an eccentric for infinity, a sliding pivot for close-range gain.
 
-**Aperture, speed, ISO.** All inside the lens unit: aperture ring -> iris cam ring; speed ring -> shutter speed cam; ISO window on the barrel. The meter needs the speed and ISO settings: simplest is a resistive track on the flex under the speed ring (Assumed; a Canonet-style mask over the cell is the all-mechanical alternative, Typical).
+**Aperture, speed, ISO.** Mechanically all inside the lens unit: aperture ring -> iris cam ring; speed ring -> shutter speed cam; ISO window on the barrel. **For the LED meter all three must be read electrically** (section 6): one resistive track under each ring, in series.
 
-**Counter reset.** Door closed: the striker holds a reset pin 1.5 mm in. Door open: the pin springs out, lifts the kick pawl and the jumper, and a hairspring returns the wheel to S against a stop.
+**Counter reset.** Door closed: the striker holds a reset pin 1.5 mm in. Door open: the pin springs out, lifts the kick pawl and the jumper, and a hairspring returns the wheel to S.
 
 ### 4.3 Fit check [estimate from preview positions]
 
 | Check | Result |
 |---|---|
-| Button stem (-47, +7) against the take-up at (-46, -2.65) | Centre distance 9.7, inside the full roll's radius of 10.35. **The stem cannot go down beside the spool.** It must end above the pocket ceiling (y 53) and hand to the release bar. 03 has about 20 mm of height there. **Pass.** |
-| Stack under the lever, y 53 to 75.4 | take-up pair 55 to 56.5, G layer 57 to 59.5, ratchet 60 to 62, upper plate 62.5 to 63.5, counter wheel above. About 10 of 20 mm used. **Pass.** |
-| G1 against the back wall | 0.6 mm. **Marginal pass.** If it fails, G1 goes to 32T with a 32 : 28 : 12 train and a 135 degree drive, which does not fit a 130 stroke, so the wall, not the gear, should give. |
+| Button stem (-47, +7) against the take-up at (-46, -2.65) | Centre distance 9.7, inside the full roll's radius of 10.35. The stem cannot go down beside the spool. It ends above the pocket ceiling (y 53) on the release bar. **Pass.** |
+| Counter wheel at (-26, 4.6) | Reaches x -31.5 to -20.5, z -0.9 to +10.1: inside the bridge (x to -19, z to +12) and 2.4 behind the top plate's inner front wall. Over G2 by height, 21 from the button. **Pass.** |
+| Stack under the lever, y 53 to 75.4 | take-up pair 55 to 56.5, G layer 57 to 59.5, ratchet 60 to 62, upper plate 62.5 to 63.5, counter wheel 64 to 65.2. About 12 of 22 mm used. The spline stub stops 1 mm under the 4.7 lever cap. **Pass.** |
+| G1 against the back wall | 0.6 mm. **Marginal pass.** If it fails, the wall, not the gear, should give. |
 | Rangefinder beam (y 65, x -6.5 to +25) against the bridge (x below -19) | No overlap. **Pass.** |
-| Aperture ring 4.0 to 5.2 (audit 3c) | Lens grows 1.2 mm. No effect on the couplings. Ring stack still unconfirmed (open since `model-03.md`). |
+| Two SR44 at (24, 6) | Section 6. **Pass on paper.** |
 
 ### 4.4 The blocking assumption (03)
 
-**The lens and shutter unit can come off and go back on its four screws and two dowels, and the camera is still in focus and the rangefinder still agrees, without a bench.** If not, unit 3 is a factory joint, and "built to be opened" on 03 means opened by a technician.
+**The lens and shutter unit can come off and go back on its four screws and two dowels, and the camera is still in focus and the rangefinder still agrees, without a bench.**
 
-**Bounded check, on paper (Nov 30).**
-- Input: focus tolerance at the film is about N x c = 1.7 x 0.03 = **+-0.05 mm** (calc; c = 0.03 mm, the usual 35 mm figure, Assumed).
-- Refit budget: machined seat flatness 0.02, dowel repeat 0.01, shim step 0.01 (all Assumed): **0.04 mm**. Marginal pass on focus.
-- Rangefinder: a 0.02 mm axial refit error is 0.02 / 5 / 16.8 = 0.24 mrad at the mirror, 0.48 mrad in the beam, about **1 arc minute at the eye** through the 0.6x finder. That is at the edge of what the eye can align (Assumed about 1 arc minute). **Marginal fail.**
-- Result: unit 3 is removable only if the **infinity eccentric is reachable after refit** (through a plugged hole under the hot shoe, Assumed position). Draw it. Do not claim owner-level lens removal in copy.
-- Unchanged: body size, lens, finder positions.
+**Bounded check, on paper (Nov 30, unchanged).** Focus tolerance at the film about +-0.05 mm (calc, c = 0.03 Assumed). Refit budget 0.04 mm (Assumed): marginal pass on focus. A 0.02 mm refit error is about 1 arc minute at the eye: **marginal fail** for the rangefinder. Result: unit 3 is removable only if the **infinity eccentric is reachable after refit** (through a plugged hole under the hot shoe, Assumed position). Draw it. Do not claim owner-level lens removal in copy.
 
 ---
 
-## 5. Model 04: units, chain, fit
+## 5. Model 04 with the blade shutter
 
-### 5.1 Units (8, plus the chassis) [estimate]
+### 5.1 What could be sourced about real units
 
-Chassis: CNC aluminium, black; x +-66.5, y 8 to 55, z -20.6 to +9. Holds rails, gate, cartridge chamber, open-topped take-up pocket, the bay (x +-28.2) with the seats for the shutter crate and the mirror box, tripod boss, hinge, lugs.
+Section 2 has the sourced facts. In short: performance, the drop-in nature of the unit, the three-or-more blades per curtain, the side-pivoted arms and the dial coupling of the FM are sourced. **No dimension of any unit was found, nor the blade count of a named unit, nor the charge lever's position and stroke, nor the travel direction.** So the unit below is a **Latent-designed unit sized from geometry**, checked against the bodies that are known to hold one. It is not a copy of a Copal part and must not be described as one.
+
+### 5.2 The bounded paper fit check (Nov 30)
+
+**Question.** Does a 4-blade-per-curtain vertical unit fit Model 04 as modelled: height against the 88 mm body and the base, thickness between the gate wall and the mirror, width in the bay?
+
+**The unit, sized from geometry [estimate].**
+- Aperture in the unit 25.0 x 37.0 (0.5 over the gate all round, because it stands 1.4 to 4.9 in front of the film; Assumed).
+- **4 blades per curtain** (Assumed; the patent shows 3 and allows more [10]). Blade height = (25.0 + 2 x 1.5 edge cover + 3 x 1.5 overlap) / 4 = **8.1**. Blade length 46.
+- Folded pack = 8.1 + 3 x 0.7 stagger = **10.2**. Frame edge 0.8.
+- Blade section thickness = rear cover 0.3 + chamber 1.2 + separator 0.2 + chamber 1.2 + base plate 0.6 = **3.5** (every figure Assumed).
+- Arms 20 between pivots, pivots at x -24.5, swing +-38.7 degrees for 25 mm of travel (calc); the blades shift 4.4 sideways mid-travel (calc), which the 46 length covers.
+- Travel **downward** (Assumed): the first curtain covers the gate when charged and folds into the bottom pack; the second waits folded in the top pack and comes down to close.
+
+**Height [estimate against preview].**
+
+| | y | Against |
+|---|---|---|
+| Top edge of the unit | 44.5 + 10.2 + 0.8 = **55.5** | Free space behind the prism up to about y 60 (deck 66). 0.3 into the lower edge of the eyepiece's sight line (eyepiece y 55.2 to 65.8). **Pass, about 4 spare.** |
+| Aperture | 19.5 to 44.5 | gate 20 to 44 |
+| Bottom edge of the unit | 19.5 - 10.2 - 0.8 = **8.5** | Chassis floor top is y 8.5 [preview]. **0.0 spare: marginal.** With a 1.0 mm pocket in the floor under the unit (floor 4.3 thick there; the M2 screw at (0, -17) keeps 3.3 of thread) **1.0 spare: pass.** |
+| Unit height | **47.0** | body 88; nothing reaches the base module (y 1.5 to 8.0), which is under the lever end, not under the bay |
+
+The chassis block under the mirror box (y 8.5 to 14.5) must be cut back at the rear from z -20.6 to z -15.6 to let the bottom pack down [preview of the block]. The four mirror-box screws and the tripod pocket are forward of that.
+
+Sensitivity: with **3 blades** the pack is 11.7, the bottom edge y 7.0, and the bottom **fails** by 0.5 even with the 1 mm pocket. With 5 blades the pack is 9.6 but each chamber grows about 0.15. Four is the choice.
+
+**Thickness [estimate against preview].**
+
+| | z |
+|---|---|
+| Film plane | -21.0 |
+| Gate wall (chassis) | -20.6 to -19.6 |
+| Blade section needs | -19.6 to **-16.1** (3.5) |
+| As drawn: mirror hinge arms and bar start at | **-17.6**, hinge at -17 |
+| Room as drawn | **2.0** |
+
+**Fail as drawn, by 1.5 mm.** The cloth curtains needed 1.4; the blade section needs 3.5.
+
+**Smallest change that passes (inside the body, envelope untouched):**
+- Mirror hinge from z -17 to **z -15.0**, same height y 44. Its arms then start at -15.6: 0.5 clear of the unit.
+- Mirror length from 34 to **32**. Swung up it reaches z +17.0 (was +16.9), so the **7 mm rear-lens limit is unchanged**. Down, its lower edge is at y 21.4: the finder loses the lowest 1.4 mm of the 24 (about 94 % vertical coverage, Typical for the class, Assumed).
+- The axis now meets the mirror at z -3.0, 18.0 in front of the film, so the focusing plane belongs at **y 50.0, centred z -3.0**. The drawn screen face is already at y 50.0 (with the old mirror it should have been 48: the current model is 2 mm out, [preview]). So: **screen, condenser, prism and strap move 2.0 forward as one block; no height change.**
+- Screen frame's rear rail trimmed from 1.5 to 0.9. Prism rear face lands at z -16.0, 0.1 from the unit: chamfer the prism's lower rear edge 0.5 x 4 (below the eyepiece's view). The eyepiece stays where it is.
+- Not checked: whether the prism's nose still clears the housing's front roof by 1 mm after moving 2.0. That is the 3d-designer's check in the model.
+
+Body 138 x 88 x 50, flange 46.0, lens axis y 32, eyepiece and all outside surfaces: **unchanged.**
+
+**Width [estimate against preview].**
+- Blade section x +-28 in the bay of +-28.2: the same slot the cloth frame used. Blades reach x +25.9 mid-travel; pivots at -24.5, 6.2 outside the aperture edge. **Pass, 0.2 a side.**
+- The timing mechanism does **not** fit beside the aperture in the blade plane (about 12 needed, 9.5 there). It goes where the drum was and on forward: a **pivot column** x -28 to -18.5, z -16.1 to -11.0 (5.1 deep: drive lever 1.0, spring 2.5, tension ratchet 1.0, 0.6 spare) and a **control block** x -28 to -20.8, z -11 to 0, beside the mirror box's -x cheek. Both y 9 to 55. **Pass, marginal in the 5.1.**
+
+**What the drums' removal frees [preview].** Each side: x 20.6 to 28, z -19.5 to -11.3, y 16 to 46.4, about 7.4 x 8.2 x 30. The -x one becomes the pivot column. The +x one carries the battery leads and the sync lead up the mirror box's cheek. It does **not** relieve the -x width budget, as the camera expert hoped: the bay edge at -28.2, not the drum, is what sits 0.95 from the sprocket pocket.
+
+**Verdict.**
+
+| | Result |
+|---|---|
+| Height | **Pass** (47.0 of the space y 7.5 to 60; needs a 1 mm floor pocket to be more than marginal) |
+| Thickness | **Fail as drawn** (2.0 of 3.5). **Pass after moving the mirror hinge and finder stack 2.0 forward and shortening the mirror to 32** |
+| Width | **Pass, marginal** (0.2 a side; mechanism folded forward along the cheek) |
+| Envelope | **No change.** A thicker unit never costs body depth, because the flange is fixed at 46.0 from the film. It costs mirror length or rear-lens room |
+| Precedent | Mechanical vertical-blade bodies exist at 136 x 90 x 45 [11], about 135 x 84 x 51 with 1/2000 [12] and 139 x 86 x 53 with 1/2000 [13]. 138 x 88 x 50 is inside that family. Their flanges are 40.5 [11] and, for [12] and [13], not read this pass |
+
+### 5.3 The blocking assumption (04)
+
+**A mechanically timed, 4-blade-per-curtain unit can be made with a blade section no thicker than 3.5 mm.** Every layer in that 3.5 is my assumption; no real unit's thickness was found.
+
+If it is 4.5: the hinge goes to z -14.0 and the mirror to 31 (about 90 % vertical coverage), or the rear-lens limit drops from 7 to 6. If it is 5.5 or more, the kit lens's rear group has to be redesigned. In no case does the body grow.
+
+**The one measurement that closes it:** calipers across the blade section of any scrap vertical-blade shutter (Nikon FM, FM10, Nikkormat, FX-3; a dead unit costs little). Thickness at the blades, height above and below the aperture, blade count. Only Caitlin or faculty can supply it.
+
+### 5.4 Units (8, plus the chassis) [estimate]
+
+Chassis: CNC aluminium, black; x +-66.5, y 8 to 55, z -20.6 to +9. Holds rails, gate, cartridge chamber, open-topped take-up pocket, the bay (x +-28.2) with the seats for the shutter unit and the mirror box, tripod boss, battery boss, hinge, lugs.
 
 | # | Unit | Inside | Envelope and position | Fastening | Interfaces |
 |---|---|---|---|---|---|
-| 1 | **Top cover with control caps** | cover and prism housing, lever, teal button and stem, hub cap with counter glass, speed dial knob with ISO ring, crank, shoe | 138 wide, y 55 to 88 | 3 x M2x4, hidden (Assumed route) | lever spline; button stem on the release bar; dial **D-socket** on the speed cam stub; crank shaft; shoe contact pad |
-| 2 | **Finder unit** | screen, condenser, pentaprism, eyepiece, meter flex (two photodiodes, op-amp, movement or LEDs) | x +-24, y 48 to 83, z -25 to +10 | prism strap, 4 x M2x4 | sits on the mirror box's screen seat; 4-way flex to battery and wake switch |
-| 3 | **Mirror box and mount** | front standard, bayonet, mirror and hinge, lift and return springs, mirror latch, damper, diaphragm actuator, lens release | 56 wide, y 16 to 55, z -17 to +25 | 4 x M2x8, 2 dowels (as drawn, plus dowels) | charge slide from the base (push); trip from the release bar (push); mirror-up lever to the first-curtain latch; return rod from the second curtain; actuator on the lens lever |
-| 4 | **Shutter crate** | frame, winding drum and ribbon pulleys (-x), two spring rollers (+x), two curtains, ribbons, both latches, slow-speed escapement, speed follower, X contact | x +-28, y 9 to 55, z -20.4 to -11 | 4 x M2x4, 2 dowels, from the front after the mirror box | **gear mesh at its -x lower corner** (its 18T idler on the base module's cocking gear); speed follower on the dial's cam; trip and return levers; sync lead |
-| 5 | **Wind bridge** | lever tube, ratchet, G1 G2 G3, transport lock, counter stack, speed cam stub, release bar, hanging sprocket and take-up | plates x -66 to -29, z -23 to +7, y 53 to 64.5; shafts hang to y 8 | 4 x M2x6, 2 dowels | spline, D-stub and stem (up); **D-ends of both shafts** (down, into the base module); speed cam (to unit 4); release bar (to unit 3); reset pin (door) |
-| 6 | **Base module** | bottom plate, base plate with take-up gears A B C, cocking gear, charge slide, SR44 holder, rewind button | 138 wide, y 0 to 8 | 3 x M2x8 through to the chassis (as drawn); 4 x M2x4 plate to bridge | D-sockets on the two shaft ends; cocking gear on unit 4's idler; charge slide on unit 3; battery contacts. Tripod bush in the chassis |
+| 1 | **Top cover with control caps** | cover and prism housing, lever, teal button and stem, hub cap with counter glass, speed dial knob with ISO ring, crank, shoe | 138 wide, y 55 to 88 | 3 x M2x4, hidden (Assumed route) | lever spline; button stem on the release bar; dial **D-socket** on the dial stub; crank shaft; shoe contact pad |
+| 2 | **Finder unit** | screen, condenser, pentaprism, eyepiece, two photodiodes, **meter board, three LEDs** | x +-24 (board out to +33), y 48 to 83, z -25 to +12 | prism strap, 4 x M2x4 | sits on the mirror box's screen seat; flex to the battery leads, the dial track, the mount track and the wake contact |
+| 3 | **Mirror box and mount** | front standard, bayonet, mirror (32) and hinge, lift and return springs, mirror latch, damper, diaphragm actuator, aperture follower ring, lens release | 56 wide, y 16 to 55, z -15.6 to +25 | 4 x M2x8, 2 dowels | **charge pad** from the shutter unit (push up); **release bar** on the mirror latch; **mirror-up finger** on the shutter's release lever; **return pad** from the shutter; actuator on the lens lever |
+| 4 | **Shutter unit** | blade section, 2 x 4 blades on 2 x 2 arms, two drive levers with springs and tension ratchets, two latches, charge crank and link, speed cam on a vertical shaft with a 16T gear on top, timing lever, slow-speed escapement, B lever, X contact | **56 x 47 x 3.5** at x +-28, y 8.5 to 55.5, z -19.6 to -16.1; pivot column and control block on the -x end out to z 0; cam gear standing to y 61.8 | 4 x M2x4 into corner pads at y 11 and 53, 2 dowels, from the front after the mirror box | **charge tail** hanging to y 7.8 (from the base slide); **16T cam gear** (from the bridge's idler); release lever, charge pad, return pad (mirror box); sync spring pad |
+| 5 | **Wind bridge** | lever tube, ratchet, G1 G2 G3, no-back pawl, transport lock, counter stack, **dial stub with 16T gear, click disc and track; 12T idler**, release bar with wake contact, hanging sprocket and take-up | plates x -66 to -27.5, z -23 to +7, y 53 to 64.5; shafts hang to y 8 | 4 x M2x6, 2 dowels | spline, D-stub and stem (up); **D-ends of both shafts** (down); **idler on the shutter's cam gear**; release bar (to unit 3); reset pin (door) |
+| 6 | **Base module** | bottom plate, base plate with take-up gears A B C, **charge cam and slide**, two-cell SR44 well and cap, rewind button | 138 wide, y 0 to 8 | 3 x M2x8 through to the chassis (as drawn); 4 x M2x4 plate to bridge | D-sockets on the two shaft ends; **slide notch on the shutter's charge tail**; battery contacts. Tripod bush in the chassis |
 | 7 | **Back door** | shell, pressure plate, hinge pin, 2.5 mm tongue (as drawn), reset striker | as drawn | hinge pin | striker; tongue and groove |
-| 8 | **Lens** | cells, iris, helicoid, rings, bayonet, diaphragm lever | as drawn | bayonet | three lugs; diaphragm lever |
+| 8 | **Lens** | cells, iris, helicoid, rings, bayonet, diaphragm lever, aperture lug | as drawn | bayonet | three lugs; diaphragm lever; lug on the follower ring |
 
-### 5.2 Kinematic chain [estimate unless marked]
+Against the cloth version the base module loses five parts (toothless cocking gear, idler, drum pinion, pulley pair) and gains two (cam, slide).
 
-**Wind (top).** Thumb, 24 mm arm, 30 degrees free then up to 135 -> lever tube dia 6 -> ratchet 24T -> G1 36T, 120 degrees -> G2 28T -> G3 12T -> **sprocket, one turn, 38.0 mm**. 04's spec asks for short strokes; the ratchet gives them, and the lock still drops at exactly one frame.
+### 5.5 Kinematic chain [estimate unless marked]
 
-**Take-up (base).** 04 has only 9 mm under the deck, and its film wraps the back of the spool [preview: both rotations have the same sign], so the spool must turn the same way as the sprocket. Sprocket shaft D-end -> **A 25T -> B 30T idler -> C 20T**, m 0.4 (pitch dia 10, 12, 8; B at about (-45.2, -8.9)) -> slip clutch -> spool. **1.25 turns per frame** at the gear, against 1.008 needed. The model's 0.8 turn is right for the spool itself at a roll of about dia 15, but nothing drives it.
+**Wind (top).** Thumb, 24 mm arm, 30 degrees free then up to 135 -> lever tube dia 6 -> ratchet 24T -> G1 36T, 120 degrees -> G2 28T -> G3 12T -> **sprocket, one turn, 38.0 mm**. Short strokes add up; the no-back pawl holds what has been charged; the lock drops at exactly one frame.
 
-**Shutter cocking (base).** A second gear on the sprocket shaft's D-end: **the twin of G1, 36T, with six teeth left out**. Its 30 teeth turn an 18T idler (on the crate, at about (-26.6, -9.6)) and a **12T pinion on the winding drum: 2.5 turns**, about 41 mm of curtain on the drawn 2.3 mm core plus cloth (calc; 36 mm gate plus overlap). At the end of the stroke the gap faces the idler, so the drum is free to run when released and the first-curtain latch holds it. A 1 : 1 pair carries the ribbon pulleys. Centre distances 10.8 and 6.0 span the 12.0 between the sprocket axis and a drum at x -24 (drum position from `model-04.md`; check it against the model).
+**Take-up (base).** 04's film wraps the back of the spool [preview], so the spool turns the same way as the sprocket. Sprocket shaft D-end -> **A 25T -> B 30T idler -> C 20T**, m 0.4 (pitch dia 10, 12, 8; B at about (-45.2, -8.9)) -> slip clutch -> spool. **1.25 turns per frame** at the gear, against 1.008 needed.
 
-**Mirror charge.** A pin on the cocking gear pushes a slide about 4 mm along the base to the mirror box's -x cheek, tensioning the lift spring.
+**Charging the shutter (base to unit).**
+- A **snail cam** on the sprocket shaft's D-end, in the base module: radius 3 rising to 7 over 300 degrees, then a drop. (A 7 mm lift would sweep through the back wall; 4 fits with 1.2 to spare.)
+- The cam pushes a **charge slide** (steel, 3 x 1 x 9) 4.0 mm toward +x through a slot in the floor at z about -13.
+- The slide's notch carries the unit's **charge tail**, the lower arm of a bell crank pivoted at about (x -25, y 11), ratio 1.75: the **charge link** rises 7.0 mm up the pivot column.
+- Two pins on the link turn both **drive levers** back about 77 degrees against their springs until each latch drops. Both curtains travel **up together, overlapped**: the first fans out over the gate as the second folds into the top pack, so no light passes.
+- A lug on the link lifts the **mirror charge lever** on the mirror box's cheek (the unit-to-mirror-box charge pad).
+- At 340 degrees the follower drops off the cam: slide, crank and link fall back. The shutter stays charged on its two latches with nothing leaning on it.
+- Energy, all Assumed: about 15 mJ per curtain in motion, 60 mJ stored at 50 % efficiency, plus 20 mJ for the mirror. That is about 20 N mean on the slide and 0.02 N m at the sprocket shaft, inside the 0.06 budget of section 3.
 
-**Release.** Button at (-52, +1), travel 1.5 -> stem dia 2 in a dia 4 bushing, ending at y 58 -> **release bar** (1 x 3 steel strip, lane z +1.5 to +4.5, y 57, running to x -24) -> mirror latch on the -x cheek. Then, in order:
-1. Mirror swings up on its lift spring; the actuator comes down and the lens stops down (as animated).
-2. At the top of its swing the mirror arm trips the **first-curtain latch**. The curtain runs to +x.
-3. The speed cam under the dial sets how far the first curtain travels before it releases the **second-curtain latch** (the slit). From 1/30 down, the escapement delays it. X contact closes when the first curtain arrives.
-4. The second curtain's drum, arriving, pushes the **return rod**: the mirror latch lets go, the mirror drops on its return spring into the damper, the lens reopens.
-5. A finger on the release bar lifts the transport lock, so the next stroke is free.
+**Release.** Button at (-52, +1), travel 1.5 -> stem dia 2 in a dia 4 bushing, ending at y 58 -> **release bar** (1 x 3 steel strip, lane z +1.5 to +4.5, y 57, running to x -24). Its first 0.5 mm closes the meter wake contact. Then:
+1. The bar trips the **mirror latch** at the front of the -x cheek. The mirror swings up on its lift spring; the actuator comes down and the lens stops down.
+2. At the top of its swing, a **finger on the end of the mirror's hinge shaft** strikes the shutter's **release lever** at the top of the pivot column. The first latch lets go. The first curtain folds **down** into the bottom pack in about 7 ms (Verified figure for the Copal Square [8]; Latent's own is unmeasured).
+3. The first drive lever, arriving, closes the **X contact** (gate fully open) and strikes the **timing lever**, which lets the second latch go.
+4. The second curtain fans down over the gate. Arriving, its drive lever pushes the **return pad**: the mirror latch lets go, the mirror drops on its return spring into the damper, the lens reopens.
+5. A finger on the release bar lifts the transport lock.
 
 Nothing happens if the button is pressed unwound: the mirror spring is not charged.
 
-**Counter in the hub.** Three coaxial members on the lever axis:
-- a **fixed post**, dia 2, pressed into the lower plate; the hub cap screws to its top, so the cap and its index tick do not turn;
-- a **counter tube**, dia 3.2, carrying the 40-tooth counter wheel (dia 11) below and the dial under the glass above;
-- the **lever tube**, dia 6, in a 6 x 10 bearing.
+**How the dial sets the time.**
+- The **cam is inside the shutter unit**, on a vertical shaft at about (-24.8, -1.8), so a unit is timed on a bench and stays timed when it is swapped. This is how the real ones are arranged: the FM's cam shaft is in its Copal unit and the dial only turns it, through a string [9].
+- Latent's coupling is gears, not string: **dial stub 16T -> 12T idler (both on the wind bridge) -> 16T on top of the cam shaft**, m 0.4, pitch dia 6.4, 4.8, 6.4, in line over 11.2 mm. Ratio 1 : 1, same direction. A dot on the idler and on the cam gear are the timing marks. The cam gear sits forward of the idler, so the unit pulls out toward the lens without the bridge coming off.
+- The cam has 13 stations (B, 1 to 1/2000) and does three jobs. **1/2000 to 1/125:** it sets where the timing lever meets the first drive lever, which is the slit width: 1.7 mm at 1/2000 (Verified relation [8]), the full 24 at 1/125. **1/60 to 1 s:** it swings the **escapement** (three wheels and a pallet in the foot of the control block) into the timing lever's path to delay it. **B:** a lever holds the second latch until the release bar comes back up.
+- The click is on the dial stub (13 detents), with a resistive track for the meter under it. Gear backlash is about 1 degree against 24 between stations (calc).
+- **X sync 1/125** needs the gate fully open for a moment: 7 ms of travel inside the 8 ms exposure. It holds only if Latent's curtain is as fast as the 1965 Square.
 
-Three pins on G1's underside (one per 120 degrees, so one per frame) rock a **kick lever** whose pawl moves the counter wheel one tooth, 9 degrees; a jumper holds it. Because the pins are on G1, after the ratchet, **the counter counts frames, not thumb strokes**. That is the answer to "does the counter-in-hub work with the lever ratchet": yes, on that condition. If the fixed cap is dropped, a clear cap that turns with the lever and an index on the collar ring also works and saves the post; the reading is then 4 mm from its index.
+**Counter in the hub.** Three coaxial members on the lever axis: a **fixed post**, dia 2, pressed into the lower plate, carrying the hub cap; a **counter tube**, dia 3.2, with the 40-tooth wheel (dia 11) below and the dial under the glass above; the **lever tube**, dia 6, in a 6 x 10 bearing. Three pins on G1's underside rock a **kick lever** whose pawl moves the wheel one tooth; a jumper holds it. Because the pins are on G1, after the ratchet, **the counter counts frames, not thumb strokes**.
 
-**Counter reset.** Door striker -> reset pin (10 mm from the hub) -> lifts the kick pawl and jumper -> hairspring returns the wheel to S.
+**Counter reset, rewind, focus and aperture.** As before: door striker -> reset pin -> hairspring returns the wheel; base button pin up the hollow sprocket shaft; crank lifts 6 mm for the door latch; focus ring 150 degrees for 7.3 mm; the aperture ring moves the pre-set stop and, new, a lug that turns the body's follower ring for the meter.
 
-**Rewind.** As 03. The button pin passes up through the base module's D-socket and the hollow sprocket shaft. Pulling the crank up 6 mm lifts the door latch (as drawn).
-
-**Focus and aperture.** As drawn: the ring turns 150 degrees, the unit moves 7.3 mm, held from turning by a key. The aperture ring only moves the pre-set stop; the iris closes at release.
-
-### 5.3 Fit check [estimate from preview positions]
+### 5.6 Fit check of the rest [estimate from preview positions]
 
 | Check | Result |
 |---|---|
-| **Release stem (-52, +1) against the take-up (-55, -10.65)** | Centre distance 12.03. Full roll radius 10.35, stem radius 1: **0.68 mm** of air and no room for a pocket wall. The stem **cannot** pass down beside the spool. It does not need to: it ends at y 58, above the pocket ceiling, on the release bar. **Pass, on that condition.** |
-| Stem against G1 | 14.56 between centres, less 7.6 (G1 tips) and 2.0 (bushing): 5.0 clear. **Pass.** |
-| Release bar lane (z +1.5 to +4.5) | Clears G1 (reaches z -5.4), G2 (z -5.7) and the speed cam (z +1 at most, dia 12). Front wall at z +7.5. **Pass, 0.5 mm to the cam.** |
-| Collar (dia 13) to hub (dia 13) | 1.6 (audit). The 6 x 10 bearing and the dia 4 bushing sit under them, 14.56 apart. **Pass.** |
-| Take-up top journal against the fixed post | 2.55 apart in plan. The journal is a blind hole from below, the post a press fit from above; the plate must be 2.5 thick there (y 53 to 55.5). The spool flange tops out near y 49.5. **Pass.** |
-| Base layers, y 1.5 to 8.0 | base plate 1.2, A B C layer 2.0, cocking layer 2.0, gaps: 6.0 of 6.5. **Pass.** |
-| Cocking gear, 15.2 across, on the sprocket axis | Reaches x -28.4 and z -22.6. Inside the pocket and the plate rim. **Pass.** |
-| Speed dial dia 18 at (-35.5, -5) | Its cam stub is on the wind bridge, 10 mm from the sprocket shaft, above the gear layer. See 5.4. |
-
-### 5.4 The blocking assumption (04)
-
-**Everything the lever-side shoulder now has to hold fits in the 9.0 mm between the pocket ceiling (y 55.5) and the underside of the deck (y 64.5): counter wheel, G1, ratchet, bearing plate, and beside them the speed cam.** If not, the deck rises or the counter leaves the hub.
-
-**Bounded check: section on the lever axis, on paper (Nov 30).**
-
-| Layer | y | Thickness |
-|---|---|---|
-| clearance | 55.5 to 55.8 | 0.3 |
-| counter wheel 40T | 55.8 to 57.0 | 1.2 |
-| kick lever and G1's pins | 57.0 to 57.5 | 0.5 |
-| G1 (with G2, G3) | 57.5 to 60.0 | 2.5 |
-| ratchet, pawls, return spring | 60.2 to 62.2 | 2.0 |
-| upper plate with the 6 x 10 x 2.5 bearing | 62.4 to 64.4 | 2.0 |
-
-- Used 8.9 of 9.0. **Marginal pass, 0.1 mm spare.**
-- Speed cam at the dial: 60.3 to 64.3 (cam 3.0, click disc 1.0). It overlaps G2 in plan (10.3 between centres, 12 needed) and clears it by **0.3 mm** in height.
-- Most sensitive input: gear face width. At 2.0 the stress on G3 rises to about 125 MPa, still fine for steel, and 0.5 mm comes back.
-- If it fails: raise the deck 1 mm (y 66 to 67). Overall height stays 88 because the shoe sets it.
-- Unchanged: lever, button and dial positions from the audit; body size.
+| Release stem (-52, +1) against the take-up (-55, -10.65) | 12.03 between centres; 0.68 of air to a full roll. The stem ends at y 58 on the release bar, above the pocket ceiling. **Pass, on that condition.** |
+| Release bar lane (z +1.5 to +4.5, y 57) | Clears G1, G2, the dial gear (now dia 7.2, was a dia 12 cam: 2.9 clear, was 0.5) and the cam shaft (reaches z -0.8). **Pass.** |
+| Lever-axis stack, y 55.5 to 64.5 | counter wheel 55.8 to 57.0, kick lever 57.0 to 57.5, G1 57.5 to 60.0, ratchet 60.2 to 62.2, upper plate and bearing 62.4 to 64.4. **8.9 of 9.0: marginal pass, 0.1 spare**, unchanged. If it fails, raise the deck 1 mm; height stays 88. |
+| Dial stub stack, y 60.3 to 64.3 | gear 1.5, click disc 1.0, track and wiper 1.0. Now **1.8** over G2 (was 0.3). **Pass.** |
+| Cam gear at (-24.8, -1.8), tips dia 7.2, y 60.3 to 61.8 | 1.6 from the prism strap (x -19.6). It stands where the needle movement was, which the LED decision frees. **Pass.** |
+| Base layers, y 1.5 to 8.0 | base plate 1.2, A B C layer 2.0, cam and slide layer 2.0, gaps: 6.0 of 6.5. Cam sweeps radius 7 about (-36, -15): to z -22 (wall -23.2). **Pass.** |
+| Two SR44 at (16, 11) | Section 6. **Fail as drawn; pass after moving two inside screws.** |
 
 ---
 
-## 6. Errors found in the current models (for the 3d-designer)
+## 6. The meter: three lights, both cameras
+
+Decided by Caitlin: three LEDs replace the needle on 03 and 04. One electrical design, two board outlines.
+
+**Circuit [estimate].** Silicon photodiode -> low-voltage op-amp -> two comparators against a reference set by the resistive tracks (speed, aperture, ISO in series) -> three LEDs. **No microcontroller, no firmware.** Five states as the camera expert specified: + alone, + and dot, dot alone (correct), dot and -, - alone.
+
+**Power.**
+- **Two SR44 in one stack**, 3.1 V. LEDs need about 1.8 to 2.1 V (Assumed), which one cell cannot give.
+- About 2.5 mA while lit (Assumed: 2 mA LED, the rest electronics). 15 s per wake is about 0.010 mAh, so 160 mAh is on the order of **15,000 wakes** (calc). The site should not quote a battery life from this.
+- **Wake:** the first 0.5 mm of the release bar closes a contact; an RC timer on the board holds the meter on for about 15 s (M6 14 s, FM2 30 s, per the camera expert). **Off at B:** the speed track has a dead segment at B. The lever stand-off stays the master switch.
+- **Low battery:** the dot blinks (camera expert's recommendation, Assumed). 03's battery-check button on the back then has no job; removing it is the camera expert's and Caitlin's call.
+
+**Colour: all three amber, about 590 to 605 nm, told apart by shape, not colour.**
+- Each LED sits behind a mask cut as **+**, a **dot**, and **-**.
+- Not teal, not green, not blue: green and cyan LEDs sit next to `accent/shutter` and would read as a second teal. Not a red/green pair either: that makes colour carry the meaning.
+- Amber is the warm opposite of the teal, reads on the dark finder border, and one colour means one part number. Deep red is the fallback. For `brand-ux-designer` and Caitlin to confirm; a token for it does not exist yet.
+
+**Where the two cells go [estimate against preview].**
+
+| | Model 03 | Model 04 |
+|---|---|---|
+| Position | (24, 6), as now | (16, 11), as now. **Cap does not move** |
+| Drawn | one cell, y 1.1 to 6.5; bore dia 12.2 through the floor to y 7 | one cell, y 1.1 to 6.5; bore dia 12.2 through the floor to y 8.5 |
+| Two cells need | y 1.1 to 11.9, contact spring to 13.1, bore to **13.3** | the same |
+| What is above | the solid +x tower below the gate (gate from y 18). 2.9 of wall to the cartridge chamber. **Pass**, if the tower is solid there, which I read from the outline but did not test point by point | the block under the mirror box, then open space inside the standard; mirror box floor at 14.5 (1.2 clear). **But the mirror-box screw at (13, 11) runs down to y 10, 3 mm from the cell's axis: fail as drawn** |
+| Change | deepen the bore 6.3 into the tower | deepen the bore and add a boss, dia 14 to y 13.3; **move the front pair of mirror-box screws from (+-13, 11) to (+-4, 11)** (4.9 from the cell, 4.1 from the tripod flange). Invisible from outside |
+| Engraving | "SR44 1.55V" becomes "2 x SR44" | the same |
+
+**Where the parts sit.**
+
+| | Model 03 | Model 04 |
+|---|---|---|
+| Photodiode | One, in the lens bezel, as drawn | Two small ones on the prism's exit face beside the eyepiece, **moved up and in**: about 2.4 x 3, at x +-8.5, y 57 to 60, so they clear the blade unit's top (y 55.5) and still fit under the roof |
+| Board | 12 x 15, standing in the place of the needle movement (x 11 to 23, y 56 to 71, z -13.5 to -5.5) | 12 x 20, flat on the chassis ceiling beside the prism on the **+x** side (x 21 to 33, z -13 to +7, y 55.5 to 58.5) |
+| LEDs | On a 5 mm flex finger through the wall slot the needle used (y 60 to 69): **x 27.9, z -10.2, y 67.5 (+), 65.0 (dot), 62.5 (-)**, just inside the -x edge of the frame mask. That is the photographer's right | On a flex strip standing at the screen's **+x** edge, in the 1 mm between the picture and the prism's side: **x +18.5, y 50.7, z 0 (+), -3.0 (dot), -6.0 (-)** after the 2.0 shift |
+| Why that side | Direct finder, nothing is flipped: -x is the photographer's right | A pentaprism's roof swaps left and right, so the **screen's +x edge is what the eye sees on the right**, and the screen's front edge is the top (calc from the light path; check it in the model). **The current needle enters from -x and would appear on the left** |
+| Settings read by | three tracks under the speed, aperture and ISO rings in the lens unit. **The aperture ring must become meter-coupled**: with a needle on an f-number scale it was not | a track under the dial stub (speed and ISO) and a **follower ring round the mount** turned by a lug on the lens's aperture ring (aperture, read at full aperture) |
+| Connections | 6-way ZIF flex from the lens unit (cell 2, tracks 2, 2 spare); 2 battery leads; wake contact | flex round the front of the screen frame to the dial track and wake contact; 2 battery leads and the mount track up the +x cheek, in the space the drum left |
+
+---
+
+## 7. Errors found in the current models (for the 3d-designer)
 
 1. **03 take-up ratio**: 0.78 turn per frame cannot take up 38 mm on a dia 12 core. Use 36T : 10T and a slip clutch (4.2). [preview and calc]
 2. **03 train**: 36 : 13 leaves no ratchet pick-up. Use 36 : 12 with the drive ending at 120 degrees (section 3).
-3. **04 has no train**: nothing drives the sprocket, take-up, counter or curtains from the lever [preview: `applyMechanisms` sets each directly]. Build 5.2.
-4. **04 release** is still in the lever hub; the audit's separate button needs the bar in 5.2.
+3. **04 has no train**: nothing drives the sprocket, take-up, counter or shutter from the lever [preview: `applyMechanisms` sets each directly]. Build 5.5.
+4. **04 release** is still in the lever hub; the audit's separate button needs the bar in 5.5.
 5. **Take-up animation, both**: the spool should turn 38 / (pi x roll dia) per frame, and its drive pinion 1.2 (03) or 1.25 (04). Two rates on one axis is what shows the clutch.
+6. **04 screen height**: with the mirror as drawn the focusing plane should be at y 48, but the screen face is at y 50.0. The 2.0 mm mirror move in 5.2 happens to make the drawn height right. [preview and calc]
+7. **04 finder readout side**: anything meant to be seen on the right of the finder belongs at the screen's +x edge (section 6). [calc]
+8. **04 battery**: two cells collide with the mirror-box screw at (13, 11) (section 6). [preview]
 
 ---
 
-## 7. Where newer technology helps, and where it does not
+## 8. Where newer technology helps, and where it does not
 
 | Item | Verdict | Why |
 |---|---|---|
-| **Chassis: CNC from billet, or die-cast and machined** | **Helps.** | One 5-axis setup cuts rails, mount seat and unit seats to each other, which is what makes removable units repeat. Die-casting only pays in the thousands (Assumed). Say "machined aluminium chassis". |
-| **MIM steel** for pawls, ratchet, latches, levers, sprocket | **Helps.** | Small 3D steel parts without stamping and filing. Shrinkage tolerance about 0.3 to 0.5 %, so stop faces need a finishing cut (Assumed). |
-| **Ball bearings** | **Helps in three places only.** | Lever tube, sprocket shaft, 04 curtain drums: less friction, and shielded bearings keep oil off the shutter and light out of the pocket. Slow rocking pivots (pawls, mirror, latches) stay on plain steel-in-brass; a bearing adds nothing there. |
-| **Polymer gears (POM, PEEK)** | **No for the wind train. Yes for the counter and meter coupling.** | About 100 MPa at the sprocket pinion is 3 to 5 times what POM carries in fatigue (Assumed 20 to 30 MPa), and PEEK is still short. Plainly: a buyer and a repairer would distrust them, with reason. Cracked nylon gears are a known failure of 1980s cameras (Typical), and the one new film camera torn down in public kept "metal gears" [7]. **Durable choice: brass wheels on steel pinions.** Polymer is right where there is no load. |
-| **04 shutter: vertical metal-blade unit instead of horizontal cloth** | **Better fit for the premise, not proven to fit the body, and not for this deadline.** | It was sold as a drop-in unit [6], it cannot pinhole, and it allows faster sync [6]. Against: Nikon's own history calls the early ones less durable than horizontal [6]; the blade-arm base has to fit the 9 to 10 mm between the gate and the bay edge, which I could not source; no merchant supplier of a mechanically timed one was found; and it changes an approved spec (1/1000, X 1/60, the sound) and a built shutter. **Recommendation: keep the cloth shutter, built as a crate. Record the blade unit as the production question.** |
-| **03 shutter** | **No improvement available.** | What newer makers do is an electronic leaf shutter (Pentax 17, `model-03.md` [11]), which breaks "works with a dead battery". It stays a Latent-made mechanical part with no supplier. |
-| **Silicon cell, op-amp, flex with ZIF connectors** | **Helps.** | Already decided for RoHS. A flex also solves the meter cell riding 2.1 mm on the 03 focusing unit. ZIF connectors are what makes a unit unpluggable [7]. |
-| **LED readout instead of a needle** | **Easier to build, not what was decided.** | The camera-sized needle movement is the one electrical part with no catalogue source (`model-03.md`). Three LEDs and a boost converter are catalogue parts. The needle is quieter in the finder and draws less. Caitlin's call; I would not change it now. |
-| **Torx T6** | **Helps repair, changes the look.** | No cam-out; every repairer has the driver. Three Torx heads on the base read as electronics. Slotted heads read as camera. Brand decision. |
-| **Light seals** | **Helps.** | Machined tongue-and-groove labyrinths (04's door already has a 2.5 mm tongue) need no foam, and foam turning to tar is the classic failure of 1970s bodies (Typical). Keep one moulded elastomer strip at the hinge and a microcellular urethane mirror bumper (Assumed materials). |
-| **Magnets** | **Marginal.** | Fine for holding the folded crank. Keep them 20 mm from a moving-coil needle (Assumed). Use ball detents, not magnets, for ring and dial clicks: detents are already the right answer. |
-| **Laser engraving** | **Helps consistency, still unproven here.** | Ablating through the coat to bare metal, then paint-fill, matches the decided finish. Crispness at 1 to 2 mm text is still the open sample-plate question. |
+| **Chassis: CNC from billet** | **Helps.** | One 5-axis setup cuts rails, mount seat and unit seats to each other, which is what makes removable units repeat. Say "machined aluminium chassis". |
+| **MIM steel** for pawls, ratchet, latches, levers, sprocket | **Helps.** | Small 3D steel parts without stamping and filing. Stop faces need a finishing cut (Assumed). |
+| **Ball bearings** | **Helps in two places only.** | Lever tube and sprocket shaft. Slow rocking pivots (pawls, mirror, latches, blade arms) stay on plain steel pins. |
+| **Polymer gears** | **No for the wind train. Yes for the counter.** | About 100 MPa at the sprocket pinion is 3 to 5 times what POM carries in fatigue (Assumed). **Brass wheels on steel pinions.** |
+| **04 shutter: vertical metal-blade unit** | **Decided. Fits, with the mirror change in 5.2. Thickness unproven.** | It is a real unit by nature, cannot pinhole, syncs at 1/125. It is still a Latent-made part with no supplier: no merchant source of a mechanically timed unit was found. Aluminium blades, as the camera expert specified; do not claim titanium. |
+| **03 shutter** | **No improvement available.** | Stays a Latent-made mechanical leaf shutter with no supplier. |
+| **Silicon cell, op-amp, comparators, three LEDs, ZIF connectors** | **Helps. Decided.** | All catalogue parts; removes the one electrical part with no catalogue source (the needle movement). Costs a second cell and, on 03, a coupled aperture ring. |
+| **Torx T6** | **Helps repair, changes the look.** | Three Torx heads on the base read as electronics; slotted heads read as camera. Brand decision. |
+| **Light seals** | **Helps.** | Machined tongue-and-groove labyrinths need no foam. One moulded strip at the hinge, a urethane mirror bumper (Assumed materials). |
+| **Magnets** | **Marginal.** | Fine for the folded crank. With the needle gone, the 20 mm keep-out no longer applies. Ball detents for clicks. |
+| **Laser engraving** | **Helps consistency, still unproven here.** | Crispness at 1 to 2 mm text is still the open sample-plate question. |
 
 ---
 
-## 8. Brief for the 3d-designer
+## 9. Definitive build brief for the 3d-designer: the working insides of both cameras
 
-One mesh per part is enough; nothing needs thread or tooth-accurate geometry beyond a toothed rim. Sizes in mm, all [estimate]. Finishes: **brass** = hobbed, bright; **steel** = satin grey; **MIM** = darker matt grey; **black** = anodised.
+**Rules for the whole brief.**
+- One mesh per part. No thread or tooth-accurate geometry beyond a toothed rim. Sizes in mm, all [estimate].
+- **Finishes:** **brass** = hobbed, bright (all wheels of the wind and take-up trains; Caitlin likes it visible). **Steel** = satin grey (shafts, pinions, levers, slides, arms). **MIM** = darker matt grey (pawls, latches, ratchet). **Black** = anodised plates and blades. **Amber** = flex and boards. One brass, one steel, one black: no other metals.
+- **Fasteners:** M2 Torx T6 only, pan head dia 3.8 (Assumed), lengths 4, 6, 8. Dowels dia 1.5 steel. Screw counts are in 4.1 and 5.4.
+- **Every unit ends in a coupling that is left standing when its neighbour lifts off.** Model the coupling on both sides.
+- Fewer, better parts: if a part is not in a table below, do not add it.
 
-### Shared: wind bridge (both cameras; 04 adds the starred parts)
+### 9.1 Wind bridge (both cameras; starred rows are one camera only)
+
 | Part | Size | Finish | Animates |
 |---|---|---|---|
 | Lower plate, upper plate, 3 pillars | 2.0 and 1.0 thick, pillars dia 3 | black | |
 | Lever tube with splined top | dia 6 | steel | `wind`: with the lever |
-| Ratchet wheel 24T, two pawls, pawl springs | dia 9 x 2 | MIM | `wind`: wheel with the lever; pawls flick on the return |
-| G1 36T with 3 lock notches | dia 15.2 x 2.5 | brass | `wind`: 0 for the first 5 degrees after the stand-off, then 120 degrees per frame, stays put on the return |
+| Ratchet wheel 24T, two pawls | dia 9 x 2 | MIM | `wind`: wheel with the lever; pawls flick on the return |
+| G1 36T with 3 lock notches; no-back pawl on its rim | dia 15.2 x 2.5 | brass; pawl MIM | `wind`: still for the first 5 degrees after the stand-off, then 120 degrees, stays put on the return |
 | G2 idler 28T on its post | dia 12 x 2.5 | brass | `wind`: -G1 x 36 / 28 |
 | G3 pinion on the sprocket shaft | dia 5.8 x 2.5 | steel | `wind`: G1 x 3 = one turn |
-| Transport lock pawl and spring | 8 long | MIM | drops at the end of `wind`; lifts at `fire` |
-| Sprocket: two toothed crowns on a hub; hollow shaft; dog clutch; rewind pin | tips 13.3, hub 11, shaft dia 4 | steel | `wind`: one turn |
-| Take-up: core, two flanges, clutch washer, wave spring, drive pinion | core dia 12 | bright steel, washer white | `wind`: spool 38 / (pi D); pinion 1.2 or 1.25 turns |
+| Transport lock pawl | 8 long | MIM | drops at the end of `wind`; lifts at `fire` |
+| Sprocket: two toothed crowns on a hub, hollow shaft, dog clutch, rewind pin | tips 13.3, hub 11, shaft dia 4 | steel | `wind`: one turn |
+| Take-up: core, two flanges, clutch washer, wave spring, drive pinion | core dia 12 | bright steel, washer white | `wind`: spool 38 / (pi D); pinion 1.2 (03) or 1.25 (04) turns |
 | Lever return spring | spiral, dia 12 | steel | |
-| Release bar with lock finger | 1 x 3 x 30 | steel | `fire`: rocks 2 degrees |
+| Release bar with lock finger and wake contact leaf | 1 x 3 x 30 | steel; leaf brass | `fire`: rocks 2 degrees |
 | Counter wheel 40T, dial, jumper, hairspring, reset pin | dia 11 | brass, dial Paper | `wind`: 9 degrees, as a kick mid-stroke |
-| 03 only: take-up gear 36T m 0.25 under G1; one-tooth cam; snail cam; cocking bar | dia 9.5; lift 4 | brass, steel | `wind`: bar moves, latches at the end; `fire`: returns |
-| *04: fixed post, counter tube, kick lever, bearing 6 x 10 | dia 2, 3.2 | steel | cap and tick never turn |
-| *04: speed cam stub with D-top, cam, click disc and ball | cam dia 12 x 3 | steel, MIM | (dial is not animated) |
+| *03: take-up gear 36T m 0.25 under G1 and its 10T pinion | dia 9.5, dia 3 | brass, steel | `wind`: with G1; pinion 1.2 turns |
+| *03: one-tooth finger (radius 6.6) on the sprocket shaft; counter wheel at **(-26, 4.6)** above the upper plate | | steel | `wind`: finger turns once |
+| *03: snail cam (lift 4) and cocking bar | | steel | `wind`: bar moves, latches at the end; `fire`: returns |
+| *04: fixed post, counter tube, kick lever, bearing 6 x 10; counter wheel under G1 | dia 2, 3.2 | steel | cap and tick never turn |
+| *04: dial stub with D-top, 16T gear, click disc and ball, track ring | gear dia 7.2 x 1.5 | brass gear, steel stub, amber track | (dial is not animated) |
+| *04: 12T idler at about (-30.2, -3.4), with a timing dot | dia 5.6 x 1.5 | brass | |
 
-### 03 lens and shutter unit
-Front cell and name ring with cell window; focus ring and tab; helicoid pair (greased aluminium look, as 04's); aperture ring; speed ring; shutter housing (black brass); 5 shutter blades; blade ring; mainspring; cocking ring with fork; trip arm with a long pad; iris, 5 blades; rear cell; mount flange with a thin brass shim and 4 screws; flex tail. `focus`: the whole unit moves 2.1, the fork and pad slide in their couplings without losing contact. `aperture`: ring and iris. `fire`: trip arm, blades. `wind`: cocking ring turns to its latch.
+### 9.2 Model 03: lens and shutter unit
+Front cell and name ring with the cell window; focus ring and tab; helicoid pair (greased aluminium look, as 04's); aperture ring; speed ring; **one amber track ring under each of the three setting rings**; shutter housing (black brass); 5 shutter blades; blade ring; mainspring; cocking ring with fork; trip arm with a long pad; iris, 5 blades; rear cell; mount flange with a thin brass shim and 4 screws; flex tail.
+`focus`: the whole unit moves 2.1; fork and pad slide in their couplings without losing contact. `aperture`: ring and iris. `fire`: trip arm, blades. `wind`: cocking ring turns to its latch.
 
-### 03 finder and meter unit
-Base casting; front and rear finder glass; beamsplitter; rangefinder mirror on a 16.8 mm arm; bell crank (5 : 1, arms 10 and 2); push rod dia 1.5 x 15 with a dia 3 roller; infinity eccentric and gain slide (two small brass screws); meter flex (12 x 20, amber) with a ZIF connector; needle; cover. `focus`: rod 2.1, crank, mirror 1.43 degrees. `wind` at the stand-off: nothing visible (the switch is a contact).
+### 9.3 Model 03: finder and meter unit
+Base casting; front and rear finder glass; beamsplitter; rangefinder mirror on a 16.8 mm arm; bell crank (5 : 1, arms 10 and 2); push rod dia 1.5 x 15 with a dia 3 roller; infinity eccentric and gain slide (two small brass screws); **meter board 12 x 15 (amber) in place of the movement, ZIF connector, 5 mm flex finger through the wall slot with three amber LEDs behind a +, dot, - mask at x 27.9, z -10.2, y 67.5, 65.0, 62.5**; cover. Remove the needle and the movement.
+`focus`: rod 2.1, crank, mirror 1.43 degrees. `wind`, `fire`: nothing (the LEDs are not animated unless Caitlin asks).
 
-### 04 base module
-Bottom plate; base plate 1.2 (black); A 25T, B 30T, C 20T (brass, 2.0 thick; dia 10.8, 12.8, 8.8); cocking gear 36T less six teeth (brass); charge slide (steel strip 3 x 1 x 20); two D-sockets (steel); SR44 holder and contacts; rewind button and pin; 4 small screws. `wind`: A and the cocking gear turn once with the sprocket; B -A x 25 / 30; C 1.25 turns; slide moves 4 and stays; `fire`: slide returns.
+### 9.4 Model 03: base and door
+Base: deepen the battery well to y 13.3 and show **two SR44 stacked** with a contact spring above; cap as drawn. Door: add the reset striker and the two pressure-plate springs.
 
-### 04 shutter crate
-Frame (black); winding drum with 12T pinion; ribbon pulleys with 1 : 1 pair; 18T idler; two spring rollers with tension ratchets at the foot; first and second curtain with laths; four ribbons; first-curtain latch; second-curtain latch; speed follower lever reaching up to the cam; escapement (three small wheels and a pallet in the lower -x corner); return rod; X contact blade. `wind`: idler and pinion turn 2.5 turns, curtains travel to -x overlapped (as now). `fire`: latches flick in order, curtains run (as now), return rod pushes at the end.
+### 9.5 Model 04: shutter unit (replaces the cloth shutter entirely)
 
-### 04 mirror box
-Standard and bayonet (as drawn); mirror and frame; hinge pin; lift spring; return spring; mirror latch on the -x cheek; mirror-up lever; diaphragm actuator (as drawn); damper strip; side plate carrying the levers; charge lever at the foot; lens release; 4 screws, 2 dowels. `wind`: charge lever moves with the slide. `fire`: as now, plus latch and levers.
+Delete: both drums, cloth rolls, ribbon rollers and pulleys, both curtains with laths and ribbons, the frame posts.
 
-### 04 finder unit; both top covers; doors
-Finder: as drawn, plus the prism strap, meter flex wrapped over the prism with its tail and ZIF connector. Top covers: as drawn, with a **visible socket under each control** (spline in the lever, D in the dial, the stem under the button) and the matching stub left standing on the bridge when the cover lifts. Doors: add the reset striker and the two pressure-plate springs.
+| Part | Size and place | Finish | Animates |
+|---|---|---|---|
+| Base plate (front) with aperture 25 x 37, two arc slots and four corner lugs | 56 x 47 x 0.6 at z -16.7 to -16.1, y 8.5 to 55.5 | black | |
+| Rear cover with the same aperture | 0.3 at z -19.6 to -19.3 | black | |
+| Separator between the two curtains | 0.2 at z about -18 | black | |
+| First curtain: 4 blades | each 46 x 8.1 x 0.1, in z -17.9 to -16.7 | black, slightly satin, each a touch different so the overlaps read | charged: fanned over y 19.5 to 44.5. `fire`: folds down to a pack at y 9.3 to 19.5. `wind`: fans back up |
+| Second curtain: 4 blades | the same, in z -19.3 to -18.1 | black | charged: folded at y 44.5 to 54.7. `fire`: fans down over the gate, after the first. `wind`: folds back up, overlapped with the first |
+| 2 arms per curtain (main and auxiliary, parallel) | 20 between pivots, 0.3 thick; pivots at x -24.5 | steel | swing +-38.7 degrees with their curtain; blades stay level |
+| 2 drive levers with pins through the arc slots | 8 long, on the pivot column, first at y about 26, second at y about 38 | MIM | turn 77 degrees with their curtain |
+| 2 drive springs with tension ratchets | dia 5 x 2.5 | steel, ratchets brass | |
+| First latch with release lever; second latch | top of the pivot column, y 44 to 47 | MIM | `fire`: flick in order |
+| Charge crank with tail, and charge link with two pins and a lug | tail to y 7.8; link 1 x 2 x 34 | steel | `wind`: link rises 7.0, falls back at the end |
+| Cam shaft with speed cam and 16T gear on top, timing dot | shaft dia 2 at (-24.8, -1.8), y 12 to 61.8; cam dia 8 x 2 at y 50 | steel, gear brass | (not animated) |
+| Timing lever and B lever | 12 long | MIM | `fire`: timing lever flicks between the curtains |
+| Escapement: 3 small wheels and a pallet on a plate | 8 x 12 in the foot of the control block, y 10 to 22 | brass wheels, steel pallet | (not animated) |
+| X contact blade and spring pad | 6 long | brass | closes when the first curtain lands |
+| Control block side plate | x -28 face, z -16 to 0, y 9 to 55, 0.8 thick | black | |
+| 4 screws M2x4, 2 dowels | corners, y 11 and 53 | steel | |
 
-### Explode order
-Step 1 (units separate): top cover up; base down; door back; lens (03: lens and shutter unit) forward; finder up; 04 mirror box forward, then the shutter crate forward through the bay; wind bridge up with its sprocket and spool. Step 2 (units open): upper plate off the bridge; 04 base plate off the bottom plate; curtains off the crate; mirror side plate off; lens into cells and rings; prism off the screen.
+Explode: forward (+z) through the bay, after the mirror box. Step 2: front plate off, the two curtains separate in z with their arms.
+
+### 9.6 Model 04: mirror box and finder (what moves for the blade unit)
+- Mirror hinge to **z -15.0** (y 44 unchanged); hinge arms and bar start at z -15.6. Mirror length **32**.
+- Screen, screen frame, condenser, prism and strap **+2.0 in z** as one block (screen centre z -3.0, face stays y 50.0). Screen frame's rear rail 0.9. Prism's lower rear edge chamfered 0.5 x 4. Eyepiece unchanged. Check the prism's nose against the housing.
+- Chassis block under the mirror box: rear cut back to z -15.6; 1.0 mm pocket in the floor under the unit; front screw pair to (+-4, 11); battery boss dia 14 to y 13.3.
+- Mirror box parts: standard and bayonet (as drawn); mirror and frame; hinge shaft with the **mirror-up finger** on its -x end; lift spring; return spring; **mirror latch at the front of the -x cheek**; mirror charge lever with its tail under the shutter's lug; return lever reaching back to the shutter's return pad; diaphragm actuator (as drawn); damper strip; **aperture follower ring** round the mount with an amber track; lens release; 4 screws, 2 dowels.
+- Finder: remove the needle and the movement. Photodiodes 2.4 x 3 at x +-8.5, y 57 to 60 on the exit face. **Meter board 12 x 20 at x 21 to 33, z -13 to +7, y 55.5 to 58.5. LED strip at x +18.5, y 50.7, z 0, -3.0, -6.0** with the +, dot, - mask. Flex round the front of the screen frame.
+- `wind`: mirror charge lever moves with the link. `fire`: mirror up, finger strikes the release lever, mirror down after the second curtain (timing as now: first curtain 0.30 to 0.52, second 0.40 to 0.62).
+
+### 9.7 Model 04: base module
+Bottom plate; base plate 1.2 (black); A 25T, B 30T, C 20T (brass, 2.0 thick; dia 10.8, 12.8, 8.8); **snail cam, radius 3 to 7 (steel); charge slide 3 x 1 x 9 with a notch (steel)**; two D-sockets (steel); two-cell SR44 well, contacts and cap; rewind button and pin; 4 small screws.
+`wind`: A and the cam turn once with the sprocket; B = -A x 25 / 30; C 1.25 turns; the slide moves 4.0 over the stroke and snaps back at the end. `fire`: nothing in the base.
+
+### 9.8 Top covers and doors (both)
+Top covers: as drawn, with a **visible socket under each control** (spline in the lever, D in the 04 dial, the stem under the button) and the matching stub left standing on the bridge. 04's dial gains 2000 and the X mark moves to 125 (camera expert's spec). Doors: reset striker and two pressure-plate springs.
+
+### 9.9 What each control animates
+
+| Control | Model 03 | Model 04 |
+|---|---|---|
+| `wind` | lever, tube, ratchet and pawls, G1 G2 G3, sprocket, film, take-up spool and its faster pinion, counter kick, snail cam and cocking bar, shutter cocking ring, transport lock drops | lever, tube, ratchet and pawls, G1 G2 G3, sprocket, film, A B C, spool and pinion, counter kick lever, cam and slide, charge crank and link, both curtains up, both drive levers, mirror charge lever, lock drops |
+| `fire` | button, stem, release bar, trip rod, trip arm, 5 blades open and close, lock lifts | button, stem, release bar, mirror latch, mirror up, actuator and iris, release lever, first curtain down, timing lever, second curtain down, return lever, mirror down, lock lifts |
+| `focus` | whole lens and shutter unit 2.1; roller, push rod, bell crank, rangefinder mirror 1.43 degrees | focus ring 150 degrees, inner barrel 7.3 on its key |
+| `aperture` | ring and iris | ring and pre-set stop only; the iris moves at `fire` |
+
+### 9.10 Explode order
+Step 1 (units separate): top cover up; base down; door back; lens (03: lens and shutter unit) forward; finder up; wind bridge up with its sprocket and spool; 04 mirror box forward, then the shutter unit forward through the bay.
+Step 2 (units open): upper plate off the bridge; 04 base plate off the bottom plate; shutter's front plate off and the two curtains apart; mirror side levers off; lens into cells and rings; prism off the screen.
 
 ---
 
-## 9. Still physically unvalidated
+## 10. Still physically unvalidated
 
-- Every gear size, module, load and stress here. No torque was measured on any camera.
-- The 04 shoulder stack (0.1 mm spare) and the 03 G1-to-wall gap (0.6 mm).
-- Whether a hanging sprocket and spool located by floor bushings hold the film path well enough. No precedent was found for a lift-out wind bridge; real cameras build these parts into the body casting (Typical).
-- Refit repeatability of the 03 lens unit and the 04 mirror box (flange 46.0 against rails in another part).
-- 04 curtain travel per drum turn, drum position, latch and escapement layout; the interlock sequence if the button is held during a stroke.
-- Rangefinder crank ratio and adjuster reach. Release bar and trip rod routes on 03.
+- **The blade unit: every dimension.** Blade section thickness (3.5), pack height (10.2), blade count, arm geometry, charge stroke and energy, curtain travel time, and so the 1/2000 and X 1/125 claims.
+- Whether a timing mechanism folded forward along the mirror box cheek can work; real units keep it in the blade plane.
+- The mirror at 32 mm and z -15.0: finder coverage, clearance to the kit lens's rear group (the 7 mm limit has never been measured against a real 50/1.8).
+- Whether the prism still fits its housing 2.0 forward.
+- Every gear size, module, load and stress. No torque was measured on any camera.
+- The 04 lever-axis stack (0.1 mm spare) and the 03 G1-to-wall gap (0.6 mm).
+- Whether a hanging sprocket and spool located by floor bushings hold the film path well enough.
+- Refit repeatability of the 03 lens unit and the 04 mirror box.
+- LED current, forward voltage, battery life, and the comparator design. That 03's tower is solid where the second cell goes.
+- The left-right and up-down sense of the 04 finder (reasoned, not seen).
 - The hidden top-cover screw route on both bodies. Tripod bush depth (open since Model 02).
 - Catalogue sizes quoted from memory: bearings, Torx T6 on M2, gear modules.
-- Vertical blade unit dimensions (not found).
 
-**Cheapest real test:** one caliper session on any lever-wind SLR with the top and bottom covers off (wind gear diameter and tooth count, hub stack height, drum pinion). It would replace most of the Assumed numbers in sections 3 and 5. Only Caitlin or faculty can supply it.
+**Cheapest real test:** one caliper session on any scrap mechanical vertical-blade SLR with the covers off (5.3 lists what to measure; add wind gear diameter and hub stack height). It would replace most of the Assumed numbers in sections 3 and 5.
 
-## 10. Decisions for Caitlin
+## 11. Decisions for Caitlin
 
-1. Accept the wording: "self-contained units on a machined chassis; one driver opens it" in place of "sealed modules, one screw type".
-2. 04 shutter: keep the horizontal cloth shutter as a crate (my recommendation for Dec 15), or reopen the spec for a vertical blade unit.
-3. 04 hub cap: fixed cap on a centre post (three coaxial parts), or a clear cap that turns with the lever.
-4. Torx or slotted heads on the three visible base screws.
-5. Whether the 03 infinity adjuster gets a plugged access hole under the shoe (it makes the removable lens unit honest).
-6. Needle or LEDs stays as decided unless you want it reopened.
+1. **Accept the mirror change that the blade shutter needs**: hinge and finder stack 2.0 forward, mirror 34 to 32, about 94 % vertical finder coverage. Body size, flange and outside are untouched.
+2. Accept that the blade unit's thickness is an assumption, and say "concept" wherever 1/2000 and X 1/125 appear next to a price.
+3. LED colour: amber for all three, shapes carry the meaning (my recommendation), or deep red.
+4. 04 finder: lights at the screen's +x edge so they are seen on the right.
+5. 03: the aperture ring becomes meter-coupled; the battery-check button goes (with the camera expert).
+6. Base engraving "2 x SR44" on both.
+7. Still open from the first pass: the wording ("self-contained units on a machined chassis; one driver opens it"); 04 hub cap fixed or turning; Torx or slotted heads on the visible base screws; a plugged access hole for the 03 infinity adjuster.
 
-Changes go to `3d-designer` after you decide; positions in `research/cameras/` are the camera expert's to update.
+Changes go to `3d-designer` after you decide; spec text in `research/cameras/` is the camera expert's to update.
 
 ## Sources
 1. Wikipedia, 135 film: https://en.wikipedia.org/wiki/135_film
@@ -330,4 +491,14 @@ Changes go to `3d-designer` after you decide; positions in `research/cameras/` a
 5. Olympus OM-1 instructions: https://manualmachine.com/olympus/om1/2062917-operating-instructions
 6. Nikon, History of the Nikon cameras and shutter mechanisms, Part II: https://imaging.nikon.com/history/chronicle/rhnc11shut2-e/index.htm
 7. PetaPixel, "This is What's Inside the New Pentax 17 Film Camera" (2024): https://petapixel.com/2024/08/15/this-is-whats-inside-the-new-pentax-17-film-camera/
-8. Earlier checks in this folder: `model-02.md` (section 8, transport), `model-03.md`, `model-04.md`. Camera specs and control positions: `research/cameras/model-03.md`, `model-04.md`, `ergonomics-audit.md`. Geometry: `Assets/09 Source code/Latent cameras (master).html`, `build03` and `build04`, read Nov 30, 2026 while under edit.
+8. Wikipedia, Focal-plane shutter: https://en.wikipedia.org/wiki/Focal-plane_shutter
+9. Nikon, Camera Chronicle part 9, "Nikon FM": https://imaging.nikon.com/history/chronicle/cousins09-e/index.htm
+10. US patent 4,141,638, "Focal plane shutter" (priority 1976): https://patents.google.com/patent/US4141638
+11. Buhl, Konica Autoreflex TC technical data: https://buhla.de/Foto/Konica/eTCDaten.html
+12. JyAM's Photography, Yashica FX-3 Super 2000 specifications: https://www.okayama-u.ac.jp/user/jyamrd/Personal/Photography/SecondCamera/FX-3.html
+13. Wikipedia, Nikon FM10: https://en.wikipedia.org/wiki/Nikon_FM10
+14. Wikipedia, Nikon FM: https://en.wikipedia.org/wiki/Nikon_FM
+15. Wikipedia, Pentax ME: https://en.wikipedia.org/wiki/Pentax_ME
+16. USCamera, Copal Square-S Shutter Service Manual (listing only; manual not read): https://uscamera.com/?p=34335
+17. Nikon, Camera Chronicle part 13, "Nikon FM2" (no unit dimensions): https://imaging.nikon.com/history/chronicle/cousins13-e/index.htm
+18. Earlier checks in this folder: `model-02.md` (section 8, transport), `model-03.md`, `model-04.md`. Camera specs and control positions: `research/cameras/model-03.md`, `model-04.md`, `ergonomics-audit.md`, `modern-architecture.md`. Geometry: `Assets/09 Source code/Latent cameras (master).html`, `build03` and `build04`, read Nov 30, 2026 while under edit.
