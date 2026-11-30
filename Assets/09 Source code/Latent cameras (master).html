@@ -271,7 +271,7 @@ body {
 <div class="caption">
   <h1>04</h1>
   <p class="kind">Manual mechanical SLR</p>
-  <p class="spec">50mm f/1.8 lens on a bayonet mount, cloth focal-plane shutter to 1/1000 that works without a battery, 35mm film</p>
+  <p class="spec">50mm f/1.8 lens on a bayonet mount, metal blade shutter to 1/2000 that works without a battery, three meter lights in the finder, 35mm film</p>
   <p class="price">$499, concept pricing</p>
 </div>
 
@@ -4679,7 +4679,13 @@ const M = {
   prismInside: new THREE.MeshPhysicalMaterial({ color: 0x9aa39f, roughness: 0.05, metalness: 1, envMap: envGlass, envMapIntensity: 2.4, side: THREE.BackSide }),
   prismPaint: new THREE.MeshPhysicalMaterial({ color: 0x0e0e0f, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4, normalMap: enamelN, normalScale: new THREE.Vector2(0.06, 0.06), envMapIntensity: 1.1 }),
   prismGlass: coated(140, 0.3, { env: 2.0, ior: 1.6, color: 0x07100d, film: 0.35, rough: 0.02, side: THREE.FrontSide }),
-  needle: new THREE.MeshStandardMaterial({ color: 0x1c1c1a, roughness: 0.6, side: DS }),   // Ink: teal is the only accent on this camera
+  mim: new THREE.MeshStandardMaterial({ color: 0x7c7d82, roughness: 0.58, metalness: 0.9, envMap: envMetal, envMapIntensity: 1.1, side: DS }),   // sintered steel: pawls, latches, levers, the ratchet. Darker and matt
+  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.32, metalness: 1, envMap: envMetal, envMapIntensity: 1.7, side: DS }),   // the shared brass of both wind trains, on a flat hobbed wheel
+  flex: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.5, metalness: 0.1, side: DS }),         // amber: flex and boards
+  washer: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7, metalness: 0 }),                   // the clutch's polymer washer
+  led: new THREE.MeshStandardMaterial({ color: 0x5a3a10, emissive: 0xffa028, emissiveIntensity: 0.9, roughness: 0.5 }),   // amber, never teal: teal means press
+  // shutter blades: black, slightly satin, each a touch different so that the overlaps read
+  blades: [0x2b2b2e, 0x3a3a3e, 0x323236, 0x424246].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, metalness: 0.75, envMap: envMetal, envMapIntensity: 1.5, side: DS })),
   card: new THREE.MeshStandardMaterial({ color: 0x151514, roughness: 0.8 }),
   glassFront: coated(135, 0.07, { env: 1.25 }),
   glassBack: coated(290, 0.05, { env: 1.2 }),
@@ -4809,7 +4815,18 @@ function wrapUV(g) {
 const core = group('Core');
 const S = (name, object, pos, info = {}) => part(name, object, pos, { parent: core, ...info });
 let sprocketObj, takeupObj;
-const BOX_SCREWS = [[-13, -4], [13, -4], [-13, 11], [13, 11]];   // mirror box floor to the chassis block
+const BOX_SCREWS = [[-13, -4], [13, -4], [-4, 11], [4, 11]];   // mirror box floor to the chassis block; the front pair moved in to clear the two-cell battery well
+// The wind bridge: the transport as one unit that lifts out of the top of the body, the sprocket and the take-up spool
+// hanging from it (research/hardware/architecture-03-04.md, sections 3, 5 and 9). brBase: lower plate and what stands
+// on it; brTop: the upper plate, which comes off it in the second half of the exploded view.
+const bridgeG = group('Wind bridge'), brBase = new THREE.Group(), brTop = new THREE.Group();
+bridgeG.add(brBase, brTop);
+// The base module's pocket in the body's floor (plan): take-up gears, charge cam and slide. And the speed train:
+// dial stub gear (16) -> idler (12), both on the bridge -> cam gear (16) on the shutter unit's cam shaft, in line.
+const POCKET = [[-60.5, -16.5], [-52, -22.3], [-28.5, -22.3], [-28.5, -17.2], [-18.8, -17.2], [-18.8, -12.8], [-28.5, -12.8], [-33, -4.5], [-47, -4.5], [-60.5, -6.5]];
+const CAM_SHAFT = [-24.8, -1.8], IDLER = [-30.15, -3.4];
+const Dp = (r, seg = 14) => arcP(0, 0, r, 40, 320, seg);   // a D: a round with one flat
+const TAB_X = -27.0;   // the charge slide's fork at rest
 const LUG = [48.5, -5.5], LUG_CUT = 3.2;   // strap lugs: height and z on the ends (on the flat, clear of the front corner, so the covering can be cut round them: estimate), and the cutout's radius (flange 3.3)
 
 /* ---------- body: one die casting with both film chambers, the gate wall and the floor ---------- */
@@ -4826,18 +4843,25 @@ const LUG = [48.5, -5.5], LUG_CUT = 3.2;   // strap lugs: height and z on the en
   const noseF = [[NI, ZF - CH], [NI, 15.2], [21.2, 20.3], [-21, 20.3], [-21, ZF - CH]];   // narrower on the -x side, where the lens release's plunger comes in
   const floorP = [[HW - CH, DOOR_Z], ...cFR(CH), ...noseF, ...cFL(CH), [-(HW - CH), DOOR_Z], [-(HW - 1.8), DOOR_Z],
     ...arcP(-CX, CZB, iR, 180, 270, 10), ...arcP(CX, CZB, iR, 270, 360, 10), [HW - 1.8, DOOR_Z]];
-  const bores = rb => [circ(0, 0, 5.1), circ(BATTERY[0], BATTERY[1], rb), circ(RELEASE[0], RELEASE[1], 2.0, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.8, 12))];
+  const bores = (rb, skin) => [circ(0, 0, 5.1), circ(BATTERY[0], BATTERY[1], rb), ...(skin ? [circ(SPR[0], SPR[1], 2.0, 16), circ(TAKE[0], TAKE[1], 1.9, 16), rectP(TAB_X - 1.15, TAB_X + 5.15, -16.15, -15.25)] : [POCKET]), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 0.8, 12))];
+  // the block under the mirror box: cut back to z -15.6 so the blade shutter unit drops in behind it, notched on the
+  // -x side for the unit's control block, and bored (to y 13.3) for the two-cell battery well, which crosses its front
+  const bA = Math.atan2(-2.5, 5.56) * 180 / Math.PI, bB = Math.atan2(3, 5.31) * 180 / Math.PI;
+  const blockR = well => [[-20.6, -15.6], [HALF, -15.6], [HALF, ZF - CH], ...(well ? arcP(BATTERY[0], BATTERY[1], 6.1, bA, -180 - bA, 12) : []), [-HALF, ZF - CH], [-HALF, 0.5], [-20.6, 0.5]];
   const g = merge(
     exY(planP(PLATE + 0.15), DECK + 0.1, 4.2, bores(7.0)),                   // the foot that sits in the bottom plate's tray; the battery cap screws into it
-    exY(floorP, 4.2, 8.5, bores(6.1)),                                       // floor: bored for the tripod bush, battery, rewind release pin; three threaded holes
+    exY(floorP, 4.2, 7.8, bores(6.1)),                                       // floor: bored for the tripod bush and the battery, pocketed for the base module; three threaded holes
+    exY(floorP, 7.8, 8.5, bores(6.1, true)),                                 // the skin over the pocket: the two shaft ends and the charge slide's fork come through it
     [2.7, 3.2, 3.7].map(y => latheY([[7.0, y - 0.2], [6.86, y], [7.0, y + 0.2]], 40).translate(BATTERY[0], 0, BATTERY[1])),   // the thread in the battery boss
     // the block under the mirror box: pocketed for the tripod bush's flange, tapped for the mirror box's four screws
-    exY(rectP(-HALF, HALF, CHB, ZF - CH), 8.5, 9.7, [circ(0, 0, 6.6, 24)]),
-    exY(rectP(-HALF, HALF, CHB, ZF - CH), 9.7, 14.5, BOX_SCREWS.slice(0, 2).map(p => circ(p[0], p[1], 1.0, 12))),
-    exY(rectP(-21, NI, ZF - CH, 14.0), 8.5, 14.5, BOX_SCREWS.slice(2).map(p => circ(p[0], p[1], 1.0, 12))),
+    exY(blockR(true), 8.5, 9.7, [circ(0, 0, 6.6, 24)]),
+    exY(blockR(true), 9.7, 13.3, BOX_SCREWS.slice(0, 2).map(p => circ(p[0], p[1], 1.0, 12))),
+    exY(blockR(false), 13.3, 14.5, BOX_SCREWS.slice(0, 2).map(p => circ(p[0], p[1], 1.0, 12))),
+    exY([[-21, ZF - CH], ...arcP(BATTERY[0], BATTERY[1], 6.1, 180 - bA, 180 - bB, 6), [-21, 14.0]], 8.5, 13.3, BOX_SCREWS.slice(2).map(p => circ(p[0], p[1], 1.0, 12))),
+    exY([[BATTERY[0] + 5.6, ZF - CH], [NI, ZF - CH], [NI, 14.0], ...arcP(BATTERY[0], BATTERY[1], 6.1, bB, bA + 0.5, 6)], 8.5, 13.3),
+    exY(rectP(-21, NI, ZF - CH, 14.0), 13.3, 14.5, BOX_SCREWS.slice(2).map(p => circ(p[0], p[1], 1.0, 12))),
     exY(right, 8.5, 54), exY(left, 8.5, 54),
-    exY([...endR, [HALF, CHB]], 54, Y_TOP0, [circ(CRANK[0], CRANK[1], 3.3, 20)]),   // ceilings; the rewind shaft comes down through the +x one
-    exY([[-HALF, CHB], ...endL], 54, Y_TOP0),
+    exY([...endR, [HALF, CHB]], 54, Y_TOP0, [circ(CRANK[0], CRANK[1], 3.3, 20)]),   // the +x ceiling; the rewind shaft comes down through it. The -x chambers are open-topped: the wind bridge's lower plate closes them
     exZ(rectP(-HALF, HALF, 8.5, Y_TOP0), CHB, -19.6, [rectP(-18, 18, 20, 44)]),    // gate wall: 24 x 36
   );
   // The casting is matt black anodised. What is machined after anodising is bright metal: the four film rails (the inner
@@ -4851,23 +4875,21 @@ const LUG = [48.5, -5.5], LUG_CUT = 3.2;   // strap lugs: height and z on the en
   ), M.rail));
   const COVER_PADS = [[-63, 2], [-31.5, 4.5], [31.5, 4.5], [63, 2]];
   body.add(mesh(turnedUV(merge(
-    COVER_PADS.map(p => latheY([[0.8, 0.25], [2.1, 0.25], [2.3, 0.05], [2.3, 0]], 28).translate(p[0], Y_TOP0, p[1])),
+    COVER_PADS.slice(2).map(p => latheY([[0.8, 0.25], [2.1, 0.25], [2.3, 0.05], [2.3, 0]], 28).translate(p[0], Y_TOP0, p[1])),
     BOX_SCREWS.map(p => new THREE.RingGeometry(1.0, 2.7, 28).rotateX(-Math.PI / 2).translate(p[0], 14.53, p[1])),
   ), 'y'), M.pad));
-  body.add(mesh(merge(COVER_PADS.map(p => new THREE.CircleGeometry(0.8, 16).rotateX(-Math.PI / 2).translate(p[0], Y_TOP0 + 0.06, p[1]))), M.pit));
+  body.add(mesh(merge(COVER_PADS.slice(2).map(p => new THREE.CircleGeometry(0.8, 16).rotateX(-Math.PI / 2).translate(p[0], Y_TOP0 + 0.06, p[1]))), M.pit));
+  // the battery well's contact: a brass spring over the upper cell
+  body.add(mesh(turnedUV(latheY([[0.6, 12.05], [2.2, 12.3], [3.4, 12.75], [4.4, 13.25], [4.4, 13.3], [0, 13.3]], 24).translate(BATTERY[0], 0, BATTERY[1]), 'y'), M.brass));
   // light seals: foam in the channels the door's tongue closes into, along the floor and under each chamber's ceiling
   body.add(noShadow(mesh(merge(box(-58, 58, 8.5, 9.1, -23.1, -20.9), box(HALF, 58, 53.65, 54, -23.1, -20.9), box(-58, -HALF, 53.65, 54, -23.1, -20.9)), M.foam)));
-  S('Body', body, [0, 0, 0], { spec: 'Die-cast aluminium body, matt black anodised: 24 x 36 gate, cassette chamber, sprocket pocket, take-up chamber, and an open bay for the mirror box and shutter. Machined bright after anodising: polished film rails, cover pads, mirror box lands. Foam light seals' });
+  S('Body', body, [0, 0, 0], { spec: 'Machined aluminium chassis, matt black anodised: 24 x 36 gate, cassette chamber, open-topped sprocket and take-up pockets that the wind bridge closes, an open bay for the blade shutter unit and the mirror box, a pocket in the floor for the base module and a two-cell battery well. Machined bright after anodising: polished film rails, cover pads, mirror box lands. Foam light seals' });
   const bush = new THREE.Group();
   bush.add(mesh(latheY([[3.1, 0.6], [3.5, 0.12], [5.0, 0.12], [5.0, 8.5], [6.4, 8.5], [6.4, 9.6], [0, 9.6]], 48), M.steelPlain));
   bush.add(mesh(latheY([[3.1, 0.6], [3.1, 7.2], [0, 7.2]], 48), M.pit));
   S('Tripod socket', bush, [0, 0, 0], { spec: '1/4 inch thread; steel insert, 10 mm across, its flange seated in the body, on the lens axis' });
-  // sprocket: eight teeth, one turn per frame. The film rides the hub (r 5.95) and the teeth (r 6.65) come through the perforations.
-  const teeth = []; for (let i = 0; i < 8; i++) { const a = -90 + i * 45; teeth.push(...arcP(0, 0, 5.9, a - 9, a - 8, 1), ...arcP(0, 0, 6.65, a - 3.2, a + 3.2, 1), ...arcP(0, 0, 5.9, a + 8, a + 9, 1)); }
-  const sp = mesh(merge(cylY(1.6, 9, 53.5), cylY(5.95, 15.4, 48.6), exY(teeth, 16.9, 18.9), exY(teeth, 45.1, 47.1)), M.steelFlat);
-  sprocketObj = sp;
-  S('Sprocket', sp, [SPR[0], 0, SPR[1]], { spec: 'Eight teeth, one turn per frame; the film rides the hub and the teeth engage the perforations' });
-  // (the take-up spool is built with the film: it comes out of the back with it)
+  // (the sprocket hangs from the wind bridge and is built with it)
+  // (the take-up spool is built with the film, and hangs from the bridge too)
   const ec = new THREE.Group();
   // the door's hinge on the -x end: one barrel along the seam with a pin head at each end. Style assumed.
   const hx = -HW - 0.3, hz = DOOR_Z + SEAM / 2;
@@ -4985,7 +5007,7 @@ let filmTex;
     spool.add(mesh(merge(exY(slotted, 11, 53), exY(circ(0, 0, 10.5, 48), 10, 11, [], 0.3, 2), exY(circ(0, 0, 10.5, 48), 53, 53.9, [], 0.3, 2), cylY(3.2, 9.4, 10, 0, 0, 20)), M.spool));
     spool.rotation.y = Math.PI / 2 - A_END + FRAMES_REST * TAKEUP_TURN * 2 * Math.PI;
     takeupObj = tu;
-    part('Take-up spool', tu, [TAKE[0], 0, TAKE[1]], { parent: filmG, spec: '12 mm slotted core, 21 mm flanges; a full 36-exposure roll is about 20.7 mm across. It leaves with the film in the exploded view' });
+    part('Take-up spool', tu, [TAKE[0], 0, TAKE[1]], { parent: brBase, spec: '12 mm slotted core, 21 mm flanges, hanging from the wind bridge and driven from the base module through a slip clutch; a full 36-exposure roll is about 20.7 mm across' });
   }
   const pos = [], uv = [], y0 = LENS_Y - 17.5, y1 = LENS_Y + 17.5; let s = 0;
   for (let i = 0; i < line.length - 1; i++) {
@@ -5017,7 +5039,7 @@ const bottomKids = [];
   const holes = () => [circ(0, 0, 5.2, 36), circ(BATTERY[0], BATTERY[1], 7.7, 36), circ(RELEASE[0], RELEASE[1], 2.2, 16), ...BOTTOM_SCREWS.map(p => circ(p[0], p[1], 1.75, 16))];
   const maps = engraveMaps(138 * SHEET, 47 * SHEET, x => {
     sheetText(x, 'R', RELEASE[0] + 69, 22 - (RELEASE[1] + 4.6), 2.3);
-    sheetText(x, 'SR44  1.55V', BATTERY[0] + 69, 22 - (BATTERY[1] - 10.6), 1.7, 0.06);
+    sheetText(x, '2 x SR44', BATTERY[0] + 69, 22 - (BATTERY[1] - 10.6), 1.7, 0.06);
     x.lineWidth = 0.3 * SHEET; x.beginPath(); x.arc((RELEASE[0] + 69) * SHEET, (22 - RELEASE[1]) * SHEET, 3.2 * SHEET, Math.PI * 1.2, Math.PI * 1.8); x.stroke();
   }, ON_INK);
   M.paintBottom = engraved(M.paint, maps);
@@ -5037,9 +5059,9 @@ const bottomKids = [];
   const skirt = [[6.0, 1.05], [6.0, 4.0], [6.9, 4.0]]; for (const y of [3.7, 3.2, 2.7]) skirt.push([6.76, y + 0.2], [6.9, y], [6.76, y - 0.2]); skirt.push([6.9, 2.2]);   // threaded skirt: it screws into the body's boss
   cap.add(mesh(latheY([[0, 0.05], [7.5, 0.05], [7.5, 2.2], ...skirt.reverse(), [0, 1.05]], 48), M.steelPlain));
   cap.add(mesh(box(-4.6, 4.6, 0.045, 0.5, -0.6, 0.6), M.pit));      // coin slot
-  bottomKids.push([part('Battery cap', cap, [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Coin-slot cap, threaded into a boss in the body' }), 19]);
-  bottomKids.push([part('Battery', mesh(cylY(5.8, 1.1, 6.5, 0, 0, 40), M.steelPlain), [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'One SR44, 11.6 x 5.4 mm, for the meter only' }), 12.5]);
-  bottomKids.push([part('Rewind release', mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 7.5], [0, 7.5]], 32), M.steelPlain), [RELEASE[0], 0, RELEASE[1]], { parent: bottomG, spec: 'Press before rewinding; under the sprocket' }), 15]);
+  bottomKids.push([part('Battery cap', cap, [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Coin-slot cap, threaded into a boss in the body' }), 30]);
+  bottomKids.push([part('Battery', mesh(merge(cylY(5.8, 1.1, 6.5, 0, 0, 40), cylY(5.8, 6.6, 12.0, 0, 0, 40), cylY(3.6, 6.5, 6.6, 0, 0, 24)), M.steelPlain), [BATTERY[0], 0, BATTERY[1]], { parent: bottomG, spec: 'Two SR44 stacked, 11.6 x 5.4 mm each, 3.1 V, for the meter and its three lights only; the shutter needs none' }), 19]);
+  bottomKids.push([part('Rewind release', mesh(latheY([[0, 0.55], [0.7, 0.58], [1.2, 0.68], [1.5, 0.82], [1.62, 1.0], [1.62, 1.35], [0.6, 1.35], [0.6, 15.0], [0, 15.0]], 32), M.steelPlain), [RELEASE[0], 0, RELEASE[1]], { parent: bottomG, spec: 'Press before rewinding: its pin runs up the hollow sprocket shaft and lifts the dog clutch' }), 22]);
   const heads = [], slots = [];
   BOTTOM_SCREWS.forEach((p, i) => {
     heads.push(latheY([[0, 0.15], [1.3, 0.15], [1.5, 0.3], [1.5, 0.6], [0.75, 0.6], [0.75, 7.0], [0, 7.0]], 20).translate(p[0], 0, p[1]));   // head on the counterbore floor, shank through the plate into the body's thread
@@ -5084,7 +5106,7 @@ const coverNose = t => [
   // the deck is two shoulders; the prism stands in the gap between them
   const deckP = (sx, i) => sx > 0 ? [[NOTCH + i, ZB + i], ...cBR(i), ...cFR(i), [NOTCH + i, ZF - i]] : [[-NOTCH - i, ZF - i], ...cFL(i), ...cBL(i), [-NOTCH - i, ZB + i]];
   // openings: the rewind shaft; the lever's shaft, the release stem and the dial's shaft (the frame counter is in the lever's hub now)
-  const deckHoles = sx => sx > 0 ? [circ(CRANK[0], CRANK[1], 3.2, 20)] : [circ(LEVER[0], LEVER[1], 2.6, 16), circ(SHUTTER[0], SHUTTER[1], 1.7, 16), circ(DIALP[0], DIALP[1], 2.2, 16)];
+  const deckHoles = sx => sx > 0 ? [circ(CRANK[0], CRANK[1], 3.2, 20)] : [circ(LEVER[0], LEVER[1], 4.0, 20), circ(SHUTTER[0], SHUTTER[1], 1.7, 16), circ(DIALP[0], DIALP[1], 2.2, 16)];
   const eyeHole = () => [rrP(11, 7.6, 1.4, 0, EYE_Y)];
   // the cover's wall line: from the +x side of the nose round the back to its -x side
   const cP = i => [[NOSE - PLATE, ZF - i], ...cFR(i).reverse(), ...cBR(i).reverse(), ...cBL(i).reverse(), ...cFL(i).reverse(), [-(NOSE - PLATE), ZF - i]];
@@ -5159,21 +5181,19 @@ let advance, release;
      12 mm; the dial is the only knurl; the lever's hub is plain and low and carries the frame counter. */
   // shutter release: the one teal part, 10 across, its top 5.5 above the deck, with a dish 7 across and 0.5 deep, in a
   // smooth fixed collar 13 across and 2 high. The button is the group's last child (the product page presses it).
-  // The stem ends on the release bar at y 58 (see below); travel 1.5.
+  // Its stem (2 mm) goes down with it and ends on the wind bridge's release bar at y 61.5; travel 1.5.
   const sh = new THREE.Group();
   sh.add(mesh(ty(latheY([[6.5, 0], [6.5, 1.6], [6.1, 2.0], [5.25, 2.0], [5.25, 0.6], [0, 0.6]], 64)), M.collar));
-  sh.add(mesh(cylY(1.2, 58 - Y_DECK, 0.7, 0, 0, 16), M.steelPlain));
   const btn = mesh(ty(latheY([[5.0, -1.4], [5.0, 4.4], [4.87, 4.72], [4.5, 4.9], [3.5, 4.9], [1.5, 4.4], [1.15, 4.4], [1.15, 2.8], [0, 2.8]], 64)), M.button);
+  btn.add(mesh(cylY(1.0, 61.5 - Y_DECK - 0.6, -1.3, 0, 0, 16), M.steelPlain));
   btn.position.y = 0.6; sh.add(btn); release = btn;
-  topKids.push([part('Shutter release', sh, [SHUTTER[0], Y_DECK, SHUTTER[1]], { parent: topG, spec: 'Teal, 10 mm, dished, in a fixed collar forward of the lever; threaded for a cable release' }), 15]);
-  // where the stem ends: a bar on a post over the take-up chamber's ceiling. A placeholder only: what it works is part
-  // of the mechanism redesign.
-  S('Release bar', mesh(merge(box(-1.4, 1.4, 57.3, 58, -8.6, 1.8), cylY(0.9, Y_TOP0, 57.3, 0, -7, 14)), M.steelFlat), [SHUTTER[0], 0, SHUTTER[1]], { spec: 'Placeholder: the release stem ends on this bar at y 58. The linkage beyond it comes with the mechanism redesign' });
+  topKids.push([part('Shutter release', sh, [SHUTTER[0], Y_DECK, SHUTTER[1]], { parent: topG, spec: 'Teal, 10 mm, dished, in a fixed collar forward of the lever; threaded for a cable release. Its stem bears on the release bar of the wind bridge' }), 15]);
 
   // advance lever: the group is the pivot. A plain hub 13 across, the arm 24 long folded along the back edge at 18
   // degrees, and a paddle 9 x 6 x 3.5 for the thumb.
   const adv = new THREE.Group(), HUB = 6.5;
-  adv.add(mesh(ty(merge(latheY([[2.1, 0.15], [HUB - 0.2, 0.15], [HUB, 0.35], [HUB, 2.9], [HUB - 0.3, 3.2], [2.1, 3.2], [2.1, 0.15]], 64), latheY([[1.6, -2.2], [2.0, -2.2], [2.0, 0.2], [1.6, 0.2], [1.6, -2.2]], 20))), M.turned));
+  adv.add(mesh(ty(latheY([[3.3, 0.15], [HUB - 0.2, 0.15], [HUB, 0.35], [HUB, 2.9], [HUB - 0.3, 3.2], [3.3, 3.2], [3.3, 0.15]], 64)), M.turned));
+  adv.add(mesh(exY(circ(0, 0, 3.85, 28), -2.2, 0.2, [gearP(12, 2.9, 0.25)]), M.steelPlain));   // the socket: twelve splines, on the wind tube's stub
   const Ln = 24, OFF = 3.4, HWID = 2.4, s = new THREE.Shape();
   const xb = Math.sqrt(HUB * HUB - (OFF + HWID) ** 2) - 0.3, xf = Math.sqrt(HUB * HUB - (OFF - HWID) ** 2) - 0.3;
   s.moveTo(xb, OFF + HWID); s.lineTo(Ln, OFF + HWID);
@@ -5186,7 +5206,7 @@ let advance, release;
   pad.rotateX(-Math.PI / 2); pad.translate(Ln, 0.9 + 0.8, -OFF);
   adv.add(mesh(crease(pad), M.black));
   adv.rotation.y = rad(18);   // rest: folded along the back edge, tip toward the prism (audit: 18 degrees)
-  topKids.push([part('Advance lever', adv, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, spec: 'Single stroke, 135 degrees, 30 degree stand-off that wakes the meter; plain hub, paddle tip' }), 9]);
+  topKids.push([part('Advance lever', adv, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, spec: 'Single stroke: 30 degree stand-off that wakes the meter, 5 degrees of pick-up, 120 degrees of drive; plain hub with a twelve-spline socket on the wind tube; paddle tip' }), 9]);
   advance = adv;
 
   // frame counter, in the lever's hub cap: a fixed cap 13 across (it stands on the post the lever turns on, so it does
@@ -5211,30 +5231,31 @@ let advance, release;
     counterDial.position.y = 3.6; fc.add(counterDial);
   }
   const dome = mesh(cap(4.0, 0.28, 0), M.clearGlass); dome.rotation.x = -Math.PI / 2; dome.position.y = 4.22; fc.add(dome);
-  topKids.push([part('Frame counter', fc, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, cast: false, spec: 'In the advance lever\'s hub cap, under a fixed clear cap; counts up, resets when the back opens' }), 14]);
+  topKids.push([part('Frame counter', fc, [LEVER[0], Y_DECK, LEVER[1]], { parent: topG, cast: false, spec: 'In the advance lever\'s hub cap, under a fixed clear cap on the bridge\'s fixed post; the counter tube inside the wind tube turns its dial one step a frame; counts frames, not thumb strokes' }), 14]);
 
   // shutter speed dial, 18 across: a Stone skirt with 64 straight teeth 0.3 deep between a flange and a plain 0.8
   // chamfer (lift it to set the film speed), and an Ink face at 5.0 with Paper numerals 1.4 high
   const sd = new THREE.Group(), RD = 9, RF = RD - 0.8;
-  sd.add(mesh(ty(latheY([[2.0, -2.2], [2.0, 0.3], [RD + 0.5, 0.3], [RD + 0.5, 0.65], [RD + 0.35, 0.8], [RD, 0.8], [RD, 4.2], [RF, 5.0], [0, 5.0]], 72)), M.stoneTurned));
+  sd.add(mesh(exY(circ(0, 0, 2.0, 24), -2.2, 0.3, [Dp(1.3)]), M.steelPlain));   // the D socket, on the dial stub of the wind bridge
+  sd.add(mesh(ty(latheY([[2.0, 0.3], [RD + 0.5, 0.3], [RD + 0.5, 0.65], [RD + 0.35, 0.8], [RD, 0.8], [RD, 4.2], [RF, 5.0], [0, 5.0]], 72)), M.stoneTurned));
   sd.add(mesh(gripZ(RD + 0.3, 0.8, 4.2, 64, 0.3, 'v', 0.18).rotateX(-Math.PI / 2), M.stoneKnurl));
   {
-    const Sz = 1024, k = Sz / (2 * RF), SPEEDS = ['B', '1', '2', '4', '8', '15', '30', '60', '125', '250', '500', '1000'], STEP = 27, AT = 8;   // 125 stands at the index
-    const ISO_AT = (11 - AT) * STEP + 31.5;   // the middle of the 63 degree gap between 1000 and B
+    const Sz = 1024, k = Sz / (2 * RF), SPEEDS = ['B', '1', '2', '4', '8', '15', '30', '60', '125', '250', '500', '1000', '2000'], STEP = 24, AT = 8;   // 125 stands at the index
+    const ISO_AT = (12 - AT) * STEP + 36;   // the middle of the 72 degree gap between 2000 and B
     const win = x => { x.beginPath(); x.roundRect(-1.8 * k, -0.85 * k, 3.6 * k, 1.7 * k, 0.25 * k); x.fill(); };
     const atGap = (x, fn) => { x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad(ISO_AT)); x.translate(0, -6.35 * k); fn(); x.restore(); };
     const draw = x => {
       SPEEDS.forEach((t, i) => {
         x.save(); x.translate(Sz / 2, Sz / 2); x.rotate(rad((i - AT) * STEP)); x.translate(0, -6.9 * k);
-        const px = (t.length > 3 ? 1.2 : 1.4) * k;
+        const px = (t.length > 3 ? 1.0 : 1.4) * k;
         x.font = `600 ${px}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.05 * k);
-        if (t === '60') {   // the X-sync speed is boxed, with a small X inside it on the dial
-          x.lineWidth = 0.13 * k; x.beginPath(); x.roundRect(-1.15 * k, -0.88 * k, 2.3 * k, 1.76 * k, 0.4 * k); x.stroke();
+        if (t === '125') {   // the X-sync speed is boxed, with a small X inside it on the dial
+          x.lineWidth = 0.13 * k; x.beginPath(); x.roundRect(-1.42 * k, -0.88 * k, 2.84 * k, 1.76 * k, 0.4 * k); x.stroke();
           x.font = `600 ${0.95 * k}px ${FONT}`; x.fillText('X', 0, 1.75 * k);
         }
         x.restore();
       });
-      // the film-speed window, in the gap between 1000 and B, and its label inside it
+      // the film-speed window, in the gap between 2000 and B, and its label inside it
       atGap(x, () => { win(x); x.font = `600 ${0.85 * k}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ISO', 0, 1.75 * k); });
       x.lineWidth = 0.1 * k; x.beginPath(); x.arc(Sz / 2, Sz / 2, 2.1 * k, 0, Math.PI * 2); x.stroke();   // a fine turned line round the centre screw
     };
@@ -5248,12 +5269,12 @@ let advance, release;
     face.position.y = 5.005; sd.add(face); noShadow(face);
     sd.add(mesh(ty(latheY([[1.4, 5.0], [1.4, 5.32], [1.2, 5.5], [0, 5.5]], 32)), M.turned), mesh(torxY(0.72, 0, 5.505, 0, 0.3), M.pit));
   }
-  topKids.push([part('Shutter speed dial', sd, [DIALP[0], Y_DECK, DIALP[1]], { parent: topG, spec: 'B, 1 to 1/1000 s, 1/60 boxed and marked X for flash; 18 mm, 64-tooth knurl; lift the Stone ring to set ISO 25 to 3200, shown in the window' }), 14]);
+  topKids.push([part('Shutter speed dial', sd, [DIALP[0], Y_DECK, DIALP[1]], { parent: topG, spec: 'B, 1 to 1/2000 s, 1/125 boxed and marked X for flash; 18 mm, 64-tooth knurl; a D socket on the bridge\'s dial stub, which turns the cam inside the shutter unit through three gears; lift the Stone ring to set ISO 25 to 3200, shown in the window' }), 14]);
 
   // hot shoe on the housing's plinth: the part models 02 and 03 share (a folded chrome channel with a spring plate, 18.6 mm
   // between the rails, X contact), here with Torx screws
   const shoe = accessoryShoe({ hw: 10.3, rail: 1.0, len: 17.5, env: envOnPlate, torx: true, envI: 0.5, rough: 0.3, color: 0xb4b4b2 });
-  topKids.push([part('Hot shoe', shoe, [0, TOP_Y + 1, SHOE_Z], { parent: topG, spec: 'X contact, synchronised at 1/60 s' }), 10]);
+  topKids.push([part('Hot shoe', shoe, [0, TOP_Y + 1, SHOE_Z], { parent: topG, spec: 'X contact, synchronised at 1/125 s' }), 10]);
 
   // rewind crank: a Stone knob 18 across with a fine straight knurl, and a real fold-out crank: a steel arm lying in a
   // slot milled across the knob's top, hinged at one end on a cross pin, with a knurled finger pip at the other.
@@ -5277,19 +5298,19 @@ let advance, release;
   topKids.push([part('Rewind crank', rw, [CRANK[0], Y_DECK, CRANK[1]], { parent: topG, spec: 'Stone knurled knob with a fold-out steel crank lying in a milled slot: hinge pin at one end, finger pip at the other. Coaxial with the cassette; the fork reaches into the spool. Pulled up, it unlatches the back' }), 22]);
 }
 
-/* ---------- finder: pentaprism, eyepiece, meter cells and needle ----------
+/* ---------- finder: pentaprism, eyepiece, meter cells (the three meter lights are with the screen) ----------
    A penta-roof prism: flat base over the condenser, a silvered front face leaning 22.5 degrees forward, two silvered
    roof faces meeting at 90 degrees along a ridge that rises 22.5 degrees toward the front (from y 71.8 at the back), a
    flat top at y 79.5, and the rear face the eyepiece looks into, so the eyepiece's axis leaves through that face. Its
    nose is cut off parallel to the housing's front roof, 1 mm inside it. Base x +-19, z -18 to +8, y 51.5 (hardware check). */
 const prismG = group('Prism assembly');
-let needleObj, prismClip, eyepiece, meterCells;
+let prismClip, eyepiece, meterCells;
 {
-  const a = rad(22.5), c = Math.cos(a), sn = Math.sin(a), E = [0, 71.8, -18];
+  const a = rad(22.5), c = Math.cos(a), sn = Math.sin(a), PZ = -16, E = [0, 71.8, PZ];   // PZ: the exit face. The whole finder block stands 2 mm further forward than it did, to clear the blade shutter unit
   const planes = [
-    planeAt([0, -1, 0], [0, 51.5, 0]), planeAt([0, 0, -1], [0, 0, -18]),       // 0: entry face (the base), 1: exit face (the eyepiece's): clear, polished
+    planeAt([0, -1, 0], [0, 51.5, 0]), planeAt([0, 0, -1], [0, 0, PZ]),       // 0: entry face (the base), 1: exit face (the eyepiece's): clear, polished
     planeAt([1, 0, 0], [19, 0, 0]), planeAt([-1, 0, 0], [-19, 0, 0]),
-    planeAt([0, -Math.sin(rad(22.5)), Math.cos(rad(22.5))], [0, 51.5, 8]),     // 4: front face, silvered
+    planeAt([0, -Math.sin(rad(22.5)), Math.cos(rad(22.5))], [0, 51.5, PZ + 26]),     // 4: front face, silvered
     planeAt([1, c, -sn], E), planeAt([-1, c, -sn], E),                         // 5, 6: the roof, silvered
     planeAt([0, 1, 0], [0, 79.5, 0]), planeAt(FR_N, FR_P, -(WALL + 1)),
   ];
@@ -5306,7 +5327,7 @@ let needleObj, prismClip, eyepiece, meterCells;
   pr.children[2].castShadow = false;
   // its clip: a seat frame round the base, and one spring-steel strap over the roof, screwed down at each side
   {
-    const z0 = -9, z1 = -4.4, X0 = 19.32, pts = [], roof = (x, z) => 71.8 + Math.tan(a) * (z + 18) - Math.abs(x) / c + 0.32;
+    const z0 = PZ + 9, z1 = PZ + 13.6, X0 = 19.32, pts = [], roof = (x, z) => 71.8 + Math.tan(a) * (z - PZ) - Math.abs(x) / c + 0.32;
     for (const x of [-X0, -X0, -12, -6, -1.2, 0, 1.2, 6, 12, X0, X0]) pts.push(x);
     const yOf = (i, z) => (i === 0 || i === pts.length - 1) ? 51.6 : roof(pts[i], z) - (Math.abs(pts[i]) < 1.3 ? 0.25 * (1.3 - Math.abs(pts[i])) : 0);
     const pos = [];
@@ -5317,7 +5338,7 @@ let needleObj, prismClip, eyepiece, meterCells;
     const strap = new THREE.BufferGeometry(); strap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); strap.computeVertexNormals();
     const clip = new THREE.Group();
     clip.add(mesh(merge(crease(plain(strap), 30), box(-23.2, -X0, 51.0, 51.6, z0, z1), box(X0, 23.2, 51.0, 51.6, z0, z1)), M.spring));
-    clip.add(mesh(exY(rectP(-20.2, 20.2, -19.0, 9.3), 51.0, 52.0, [rectP(-19.06, 19.06, -18.06, 8.3)]), M.black));
+    clip.add(mesh(exY(rectP(-20.2, 20.2, PZ - 0.09, PZ + 27.3), 51.0, 52.0, [rectP(-19.06, 19.06, PZ - 0.06, PZ + 26.3)]), M.black));   // no rear rail to speak of: the shutter unit stands there
     clip.add(mesh(merge([-1, 1].map(sx => latheY([[0, 0.45], [0.8, 0.45], [1.05, 0.25], [1.05, 0]], 16).translate(sx * 21.7, 51.6, (z0 + z1) / 2))), M.steelPlain));
     clip.add(mesh(merge([-1, 1].map(sx => torxY(0.6, sx * 21.7, 52.06, (z0 + z1) / 2, sx))), M.pit));
     prismClip = part('Prism clip', clip, [0, 0, 0], { parent: prismG, spec: 'Seat frame round the prism\'s base and a spring-steel strap over its roof, held by two Torx screws. Form assumed' });
@@ -5326,29 +5347,20 @@ let needleObj, prismClip, eyepiece, meterCells;
   ey.add(mesh(frameZ(13.6, 10.6, 1.6, 10.4, 7.4, 1.2, 3.6, 0.3).translate(0, EYE_Y, -23.3), M.black));
   const eg = mesh(exZ(rrP(10.36, 7.36, 1.18, 0, EYE_Y), -22.6, -21.2), M.finderGlass); ey.add(eg); noShadow(eg);
   eyepiece = part('Eyepiece', ey, [0, 0, 0], { parent: prismG, spec: 'Eyepiece lens, -1.0 dioptre' });
-  // two silicon cells, 4 x 4, on the prism's exit face either side of the eyepiece, at y 55 where that face is still wide enough
+  // two silicon cells, 2.4 x 3, on the prism's exit face either side of the eyepiece, at y 57 to 60, above the shutter unit
   const cells = new THREE.Group();
   for (const sx of [-1, 1]) {
-    cells.add(mesh(merge(box(sx * 11.6 - 2.0, sx * 11.6 + 2.0, 53, 57, -19.4, -18.06), box(sx * 11.6 - 0.6, sx * 11.6 + 0.6, 57, 58.4, -19.4, -19.0)), M.zinc));
-    cells.add(mesh(new THREE.PlaneGeometry(3.6, 3.6).translate(sx * 11.6, 55, -18.03), M.window));
+    cells.add(mesh(merge(box(sx * 8.5 - 1.2, sx * 8.5 + 1.2, 57, 60, PZ - 1.4, PZ - 0.06), box(sx * 8.5 - 0.5, sx * 8.5 + 0.5, 60, 61.2, PZ - 1.4, PZ - 1.0)), M.zinc));
+    cells.add(mesh(new THREE.PlaneGeometry(2.1, 2.7).translate(sx * 8.5, 58.5, PZ - 0.03), M.window));
   }
-  meterCells = part('Meter cells', cells, [0, 0, 0], { parent: prismG, cast: false, spec: 'Two silicon photodiodes, 4 x 4 mm, on the prism\'s exit face beside the eyepiece; they read the screen through the prism' });
-  // meter: a moving-coil movement, 12 across and 7 high, over the lever end of the body beside the prism. Its shaft comes
-  // down to screen height and the needle reaches in to the screen's edge on the photographer's right (-x): it shows in
-  // the strip between the 36 mm frame and the side of the prism's base, not over the picture.
-  const mv = new THREE.Group(), MV = [-27, -6];
-  mv.add(mesh(merge(cylY(6, 55.2, 62.2, MV[0], MV[1], 36), cylY(0.5, 50.9, 55.2, MV[0], MV[1], 12)), M.zinc));
-  mv.add(mesh(merge(cylY(4.4, 62.2, 62.5, MV[0], MV[1], 28), box(MV[0] - 6.6, MV[0] - 5.6, 56.5, 60.5, MV[1] - 1.6, MV[1] + 1.6)), M.gun));
-  needleObj = new THREE.Group(); needleObj.position.set(MV[0], 51.0, MV[1]);
-  needleObj.add(mesh(box(0, 8.7, -0.06, 0.06, -0.13, 0.13), M.needle)); needleObj.rotation.y = rad(-8);
-  mv.add(needleObj);
-  part('Meter needle', mv, [0, 0, 0], { parent: prismG, cast: false, spec: 'Match-needle on a 12 x 7 mm moving-coil movement: centre it between + and - by turning the aperture ring or the speed dial' });
+  meterCells = part('Meter cells', cells, [0, 0, 0], { parent: prismG, cast: false, spec: 'Two silicon photodiodes, 2.4 x 3 mm, on the prism\'s exit face beside the eyepiece; they read the screen through the prism and feed the meter board' });
+  // (no needle and no moving-coil movement: the meter shows as three amber lights at the screen's edge)
 }
 /* ---------- focusing screen and condenser ---------- */
 const screenG = group('Focusing screen assembly');
 let condenser;
 {
-  const sc = new THREE.Group(), ZC = -5, k = 40;   // screen centre z; drawing scale px per mm
+  const sc = new THREE.Group(), ZC = -3, k = 40;   // screen centre z (2 mm forward of where it was, for the blade shutter); drawing scale px per mm
   const draw = x => {
     const cx = 18 * k, cy = 12 * k;
     x.lineWidth = 0.05 * k; for (let r = 6.4; r < 22; r += 0.3) { x.beginPath(); x.arc(cx, cy, r * k, 0, Math.PI * 2); x.stroke(); }   // Fresnel rings
@@ -5364,7 +5376,7 @@ let condenser;
   const top = mesh(new THREE.PlaneGeometry(36, 24).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 50.0, ZC), engraved(glass, maps));
   sc.add(top, mesh(box(-18, 18, 48.05, 49.98, ZC - 12, ZC + 12), new THREE.MeshPhysicalMaterial({ color: 0x7e827d, roughness: 0.6, transparent: true, opacity: 0.9 })));
   // its frame sits on the mirror box
-  sc.add(mesh(exY(rectP(-20.5, 20.5, ZC - 13.5, ZC + 13.5), 48.0, 50.6, [rectP(-18.02, 18.02, ZC - 12.02, ZC + 12.02)]), M.black));
+  sc.add(mesh(exY(rectP(-20.5, 20.5, ZC - 12.92, ZC + 13.5), 48.0, 50.6, [rectP(-18.02, 18.02, ZC - 12.02, ZC + 12.02)]), M.black));
   part('Focusing screen', sc, [0, 0, 0], { parent: screenG, spec: 'Fixed: split-image centre, microprism collar, Fresnel field; 24 x 36 mm' });
   noShadow(top);
   // condenser: plano-convex, flat side down on the screen
@@ -5382,6 +5394,17 @@ let condenser;
   condenser = new THREE.Group();
   condenser.add(mesh(merge(g, skirt, new THREE.PlaneGeometry(35.6, 23.6).rotateX(Math.PI / 2).translate(0, 50.62, 0)).translate(0, 0, ZC), M.condenser));
   part('Condenser', condenser, [0, 0, 0], { parent: screenG, cast: false, spec: 'Plano-convex condenser between the screen and the prism' });
+  // The meter: three amber lights behind a +, dot, - mask on the screen frame's +x rail, seen through the prism beside
+  // the picture; a flex from them up to the meter board, which lies over the rewind shoulder beside the prism
+  // (12 x 20, with the comparator and the ZIF connector). Sizes: architecture-03-04.md section 6 and 9.6 (estimates).
+  const mb = new THREE.Group();
+  mb.add(mesh(merge(box(21, 33, 55.5, 56.3, -13, 7), box(18.95, 20.75, 50.62, 50.72, 1.8, 4.8), box(20.65, 20.75, 50.62, 55.5, 1.8, 4.8), box(20.65, 22, 55.4, 55.5, 1.8, 4.8),
+    box(18.0, 19.0, 50.6, 50.66, -7.6, 1.6)), M.flex));
+  mb.add(mesh(merge(box(24, 30, 56.3, 57.9, -9, -3), box(22, 24.2, 56.3, 57.5, 1.2, 5.4), box(26.5, 28.2, 56.3, 57.1, 2, 4), box(30, 31.6, 56.3, 57.0, -11.5, -9.5), box(18.05, 18.95, 50.66, 50.74, -7.5, 1.5)), M.blackSoft));
+  { const [h, r] = torxScrews([[31.4, 56.3, 5.2], [22.6, 56.3, -11.4]], 3); mb.add(mesh(h, M.steelPlain), mesh(r, M.pit)); }
+  const led = mesh(merge(box(18.1, 18.9, 50.74, 50.76, -0.13, 0.13), box(18.37, 18.63, 50.74, 50.76, -0.4, 0.4), cylY(0.3, 50.74, 50.76, 18.5, -3.0, 14), box(18.1, 18.9, 50.74, 50.76, -6.13, -5.87)), M.led);
+  noShadow(led); mb.add(led);
+  part('Meter board', mb, [0, 0, 0], { parent: screenG, cast: false, spec: 'Three amber lights (+, dot, -) at the screen\'s edge, seen through the prism; flex to a 12 x 20 mm board with the comparator. Centre the dot by turning the aperture ring or the speed dial. Two SR44' });
 }
 
 /* ---------- mirror box and front standard: one casting ----------
@@ -5391,7 +5414,7 @@ let condenser;
 const boxG = group('Mirror box assembly');
 const MOUNT_SCREWS = [45, 135, 225, 315].map(a => [24.15 * Math.cos(rad(a)), 24.15 * Math.sin(rad(a))]);   // M2, in 5 x 6 bosses behind the front
 const REL = [-(NOSE - NOSE_C / 2), 8.6, NOSE_Z - NOSE_C / 2], LOCK_PIN = [22.9 * Math.cos(rad(195)), 22.9 * Math.sin(rad(195))];   // lens release: low on the -x chamfer, clear of the mount bezel (r 27.8) and of the aperture ring (r 30.9) seen from the front. Position assumed.
-let mirrorObj, actuator, lockPin, lensRelease, boxScrews;
+let mirrorObj, actuator, lockPin, lensRelease, boxScrews, mirrorLatch, mirrorCharge, returnLever, mirrorLevers;
 const STD_T = Y_TOP0 - 0.3, STD_B = Y_BOT + 0.5;   // the standard stops 0.45 mm under the top cover and 0.65 mm over the bottom plate: two seams that read as dark lines
 {
   const mb = new THREE.Group();
@@ -5428,24 +5451,44 @@ const STD_T = Y_TOP0 - 0.3, STD_B = Y_BOT + 0.5;   // the standard stops 0.45 mm
   mb.add(mesh(merge(
     box(-20.5, -19, 14.5, 48, -11, 20.5), box(19, 20.5, 14.5, 48, -11, 20.5),
     exY(rectP(-19, 19, -11, 18.4), 14.5, 16, BOX_SCREWS.map(p => circ(p[0], p[1], 1.05, 12))),
-    box(-19, 19, 46.5, 48, 7.2, 20.5),                                         // the roof in front of the screen
+    box(-19, 19, 46.5, 48, 9.2, 20.5),                                         // the roof in front of the screen
     box(-19, -17.2, 44, 46.5, -11, 20.5), box(17.2, 19, 44, 46.5, -11, 20.5), box(-17.2, 17.2, 44, 46.5, 16.8, 20.5),   // the mirror's seat
-    box(-18.5, -17.8, 42.6, 46.5, -17.6, -11), box(17.8, 18.5, 42.6, 46.5, -17.6, -11),   // arms that carry the mirror's hinge back over the shutter
-    box(-20.5, -17.8, 46.5, 48, -17.6, -11), box(17.8, 20.5, 46.5, 48, -17.6, -11), box(-17.8, 17.8, 46.5, 48, -17.6, -17.0),
-    cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(-18, 43.7, -17.2), cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(18, 43.7, -17.2),   // hinge pins
+    box(-18.5, -17.8, 42.6, 46.5, -15.6, -11), box(17.8, 18.5, 42.6, 46.5, -15.6, -11),   // arms that carry the mirror's hinge back to the shutter unit's front plate
+    box(-20.5, -17.8, 46.5, 48, -15.6, -11), box(17.8, 20.5, 46.5, 48, -15.6, -11), box(-17.8, 17.8, 46.5, 48, -15.6, -15.05),
+    cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(-18, 43.7, -15.2), cylZ(0.35, -0.5, 0.5, 0, 0, 12).rotateY(Math.PI / 2).translate(18, 43.7, -15.2),   // hinge pins
   ), M.flock));
-  part('Mirror box', mb, [0, 0, 0], { parent: boxG, spec: 'Front standard and mirror box in one: 56 wide, 13 proud of the shoulders, chamfered; inner width 38, walls 1.5, floor y 16; carries the mount, the mirror and the lens release' });
+  part('Mirror box', mb, [0, 0, 0], { parent: boxG, spec: 'Front standard and mirror box in one: 56 wide, 13 proud of the shoulders, chamfered; inner width 38, walls 1.5, floor y 16; carries the mount, the mirror with its latch and levers, and the lens release' });
   // four screws through the box floor into the chassis block
   boxScrews = new THREE.Group();
   boxScrews.add(mesh(merge(BOX_SCREWS.map(p => latheY([[0, 16.6], [1.6, 16.6], [1.9, 16.3], [1.9, 16], [1.0, 16], [1.0, 10], [0, 10]], 16).translate(p[0], 0, p[1]))), M.steelPlain));
   boxScrews.add(mesh(merge(BOX_SCREWS.map((p, i) => torxY(1.0, p[0], 16.61, p[1], 0.5 + i * 1.1))), M.pit));
   part('Mirror box screws', boxScrews, [0, 0, 0], { parent: boxG, spec: 'Four M2 Torx screws from the mirror box floor into the chassis block' });
-  // reflex mirror, 34 long: the group is its hinge, at the upper rear edge (y 44, z -17). Down is 45 degrees; up is level, on its seat.
+  // reflex mirror, 32 long: the group is its hinge, at the upper rear edge (y 44, z -15). Down is 45 degrees; up is level, on its seat.
+  // Its hinge shaft comes out through the -x arm and ends in the mirror-up finger, which strikes the shutter's release
+  // lever at the top of the swing.
   const mir = new THREE.Group();
-  mir.add(mesh(box(-17.5, 17.5, -0.3, 0, 0.4, 34), M.mirror), mesh(box(-17.5, 17.5, -0.9, -0.3, 0.4, 34), M.core));
+  mir.add(mesh(box(-17.5, 17.5, -0.3, 0, 0.4, 32), M.mirror), mesh(box(-17.5, 17.5, -0.9, -0.3, 0.4, 32), M.core));
+  mir.add(mesh(cylZ(0.45, -22.4, -17.5, 0, -0.3, 10).rotateY(Math.PI / 2).translate(0, 0, 0), M.steelPlain), mesh(box(-22.4, -21.6, -0.5, 3.1, -0.9, -0.1), M.mim));
   mir.rotation.x = Math.PI / 4;
   mirrorObj = mir;
-  part('Reflex mirror', mir, [0, 44, -17], { parent: boxG, spec: 'Instant return; 34 mm long, hinged at its upper rear edge' });
+  part('Reflex mirror', mir, [0, 44, -15], { parent: boxG, spec: 'Instant return; 32 mm long, hinged at its upper rear edge; the finger on its hinge shaft trips the shutter when the mirror is up' });
+  // what works the mirror, on the outside of the -x cheek: the latch the release bar pushes down (a slider with a pad
+  // under the bar's tip), the charge lever (its tab lies under the lug of the shutter's charge link), the return lever
+  // (it reaches back to where the second curtain's drive lever lands); the lift spring on the hinge shaft, the return
+  // spring on the +x side, and the damper strip the mirror lands on. Forms: estimates, indicative.
+  const ml = new THREE.Group();
+  mirrorLatch = mesh(merge(box(-23.4, -22.6, 38, 60.5, 2.5, 3.9), box(-24.2, -21.8, 59.9, 60.5, 2.1, 4.5), box(-22.6, -20.65, 38, 38.8, 2.5, 3.9)), M.mim);
+  ml.add(mirrorLatch);
+  mirrorCharge = new THREE.Group(); mirrorCharge.position.set(0, 20, 3);
+  mirrorCharge.add(mesh(merge(box(-21.3, -20.7, -0.6, 0.6, -16.4, 5), box(-21.3, -18.0, -0.6, 0, -16.4, -15.6), cylZ(0.8, -21.4, -20.6, 0, 0, 12).rotateY(Math.PI / 2)), M.mim));
+  ml.add(mirrorCharge);
+  returnLever = new THREE.Group(); returnLever.position.set(0, 31.6, -4);
+  returnLever.add(mesh(merge(box(-21.3, -20.7, -0.5, 0.5, -11.2, 4), box(-23.6, -20.7, -0.5, 0.5, -11.2, -10.6), cylZ(0.8, -21.4, -20.6, 0, 0, 12).rotateY(Math.PI / 2)), M.mim));
+  ml.add(returnLever);
+  ml.add(mesh(merge(box(-21.5, -20.55, 36, 37.4, 1.4, 4.6), box(-21.5, -20.55, 47, 48, 1.4, 4.6)), M.black));   // the latch's two guides
+  ml.add(mesh(merge(cylZ(1.0, -20.6, -18.7, 0, 44, 12).rotateY(Math.PI / 2).translate(0, 0, -15), cylZ(1.0, 18.7, 20.6, 0, 44, 12).rotateY(Math.PI / 2).translate(0, 0, -15)), M.spring));
+  ml.add(mesh(box(-17, 17, 43.55, 44, 17.0, 17.7), M.foam));
+  mirrorLevers = part('Mirror levers', ml, [0, 0, 0], { parent: boxG, spec: 'On the mirror box\'s cheek: the mirror latch under the release bar\'s tip, the charge lever under the shutter\'s charge link, the return lever, lift and return springs, damper strip. Forms assumed' });
   // the lever that works the lens's diaphragm, on the -x wall just inside the throat: it rests on the lens's lever and pushes it down
   actuator = mesh(box(-18.95, -16.9, 28.05, 31.05, 18.6, 20.45), M.steelPlain);
   part('Diaphragm actuator', actuator, [0, 0, 0], { parent: boxG, spec: 'Comes down at release and pushes the lens\'s lever: the lens stops down to the set aperture' });
@@ -5479,44 +5522,263 @@ const mountRing = new THREE.Group();
 }
 part('Lens mount', mountRing, [0, LENS_Y, 0], { parent: boxG, spec: 'Latent bayonet, three lugs, flange 46.0 mm from the film; Stone bezel with an Ink alignment dot; four M2 screws into bosses behind the front' });
 
-/* ---------- shutter: horizontal cloth focal-plane shutter ----------
-   Two rubberised-cloth curtains run toward +x (the rewind end), in planes 0.6 mm apart (z -19.1 and -18.5). Each is a
-   cloth, a metal lath on its edge, and two ribbons. The first curtain's cloth winds onto the +x drum and its ribbons onto
-   pulleys on a thin roller at -x; the second's cloth winds onto the -x drum and its ribbons onto a roller at +x: two
-   rollers a side, each curtain lying on its own. Cocked, the first covers the gate and overlaps the second between
-   x -21 and -19; at release the first runs onto its drum and the second follows. Winding draws both back, overlapped. */
+/* ---------- shutter: a mechanically timed, vertical-travel metal blade unit (architecture-03-04.md, 5 and 9.5) ----------
+   One self-contained unit, 56 x 47 x 3.5, that drops into the bay behind the mirror box and is held by four screws.
+   Two curtains of four blades each, in two planes either side of a separator. Each curtain hangs on two parallel arms
+   pivoted at x -24.5, so its blades stay level as the arms swing 77 degrees. Charged, the first curtain is fanned out
+   over the gate and the second is folded above it; at release the first folds down into the bottom pack and the second
+   fans down after it: the gap between them is the exposure (B, 1 to 1/2000; X at 1/125, the fastest speed at which the
+   gate is fully open for a moment). Winding lifts both back up together, overlapped.
+   On the -x end, the control block: the two drive levers (each on its curtain's main arm, pin through an arc slot in the
+   front plate) with their spring barrels and tension ratchets; the charge crank, whose tail the base module's slide
+   pushes, and the charge link it lifts 7 mm under both drive pins; the release lever and the second latch; the cam
+   shaft with the speed cam and, on top, the 16-tooth gear the dial turns; timing lever, B lever, escapement, X contact.
+   All sizes are paper estimates; lever and latch forms are indicative. */
 const shutterG = group('Shutter unit');
-const CUR = { y0: 16.5, y1: 46.1, rib: 0.8, drum: 25.0, pulley: 20.6, core: 2.3, z1: -19.1, z2: -18.5, cocked: [-21, -19], fired: [19, 21] };   // [first curtain's edge, second curtain's edge], x
-let curtain1, curtain2, rollA, rollB, drumA, drumB;
+const SH = { piv: -24.5, arm: 20, p1: 27.95, p2: 36.05, pin: 5.2, fan: 25 / 3 - 2.7, pack: 0.7, h: 8.1, max: Math.asin(0.625) };
+const CRANK_P = [-25, 13], LINK_R = 6.2, TAIL_R = 3.5;   // charge crank: pivot [x, y]; link arm and tail arm (ratio 1.77: 4 mm at the tail, 7.1 at the link)
+const PH_IDLER = meshPhase(0, 16, DIALP, IDLER, 12), PH_CAMGEAR = meshPhase(PH_IDLER, 12, IDLER, CAM_SHAFT, 16);
+let curtain1, curtain2, shFront, shFrame, shSide, shArms1 = [], shArms2 = [], driveLever1, driveLever2, chargeCrank, chargeLink, latch1, latch2, timingLever;
+const shBlades1 = [], shBlades2 = [];
 {
+  const AP = () => rectP(-18.5, 18.5, 19.5, 44.5), ZL = [-16.05, -15.65];   // the gate opening; the plane the levers, crank and link work in, in front of the front plate
+  const atZ = (g, x, y) => g.translate(x, y, 0);
+  // frame: rear cover, separator and rim
   const fr = new THREE.Group();
   fr.add(mesh(merge(
-    box(-28, 28, 14.6, 16, -19.5, -11.3),                                                      // bottom plate
-    box(-28, -20.6, 46.4, 47.8, -19.5, -11.3), box(20.6, 28, 46.4, 47.8, -19.5, -11.3),        // top plates, clear of the light path to the screen
-    box(-20.6, 20.6, 46.4, 47.8, -19.5, -17.7),
-    box(-28, -26.9, 16, 46.4, -12.5, -11.3), box(26.9, 28, 16, 46.4, -12.5, -11.3),            // front posts
-    exZ(rectP(-22, 22, 16, 46.4), -19.5, -19.3, [rectP(-18.6, 18.6, 19.4, 44.6)]),             // aperture mask behind the curtains
-  ), M.gun));
-  // a drum's rear tangent is its curtain's front face, so the cloth lies on it
-  const drum = () => mesh(merge(cylY(CUR.core, 16, 46.4, 0, 0, 24), box(-0.4, 0.4, 16.02, 16.6, -CUR.core, CUR.core), box(-0.4, 0.4, 45.8, 46.38, -CUR.core, CUR.core)), M.steelFlat);
-  drumA = drum(); drumA.position.set(-CUR.drum, 0, CUR.z2 + 0.1 + CUR.core);   // second curtain's cloth
-  drumB = drum(); drumB.position.set(CUR.drum, 0, CUR.z1 + 0.1 + CUR.core);    // first curtain's cloth
-  rollA = mesh(cylY(1, CUR.y0 + 1, CUR.y1 - 1, 0, 0, 28), M.cloth); rollA.position.copy(drumA.position);
-  rollB = rollA.clone(); rollB.position.copy(drumB.position);
-  // ribbon rollers: a thin shaft with a pulley at the height of each ribbon
-  const roller = (x, z, d) => merge(cylY(0.45, 16, 46.4, x, z + 1.1, 12), cylY(1.1, CUR.y0 + d - 0.1, CUR.y0 + d + CUR.rib + 0.1, x, z + 1.1, 20), cylY(1.1, CUR.y1 - d - CUR.rib - 0.1, CUR.y1 - d + 0.1, x, z + 1.1, 20));
-  fr.add(drumA, drumB, rollA, rollB, mesh(merge(roller(-CUR.pulley, CUR.z1 + 0.13, 0), roller(CUR.pulley, CUR.z2 + 0.13, 1)), M.steelFlat));
-  part('Shutter frame', fr, [0, 0, 0], { parent: shutterG, spec: 'Latent-made mechanical cloth focal-plane shutter (concept): a drum and a ribbon roller each side, two curtain planes 0.6 mm apart' });
-  // a curtain: unit-length pieces along x, stretched by the mechanism. The cloth is narrower than the lath; the ribbons run outside it.
-  // The first curtain's lath and ribbons take the outer 1 mm; the second's keep inside it, so they pass the first's pulleys.
-  const curtain = (z, d, name, spec) => {
-    const c = new THREE.Group(), cloth = mesh(box(0, 1, CUR.y0 + 1, CUR.y1 - 1, z - 0.1, z + 0.1), M.cloth), lath = mesh(box(0, 1, CUR.y0 + d, CUR.y1 - d, z - 0.12, z + 0.12), M.steelFlat);
-    const rib = mesh(merge(box(0, 1, CUR.y0 + d, CUR.y0 + d + CUR.rib, z - 0.08, z + 0.08), box(0, 1, CUR.y1 - d - CUR.rib, CUR.y1 - d, z - 0.08, z + 0.08)), M.cloth);
-    c.add(cloth, lath, rib); c.userData = { cloth, lath, rib };
+    exZ(rectP(-28, 28, 8.5, 55.5), -19.6, -19.3, [AP()]), exZ(rectP(-27.4, 27.4, 9.1, 54.9), -18.05, -17.9, [AP()]),
+    box(-28, 28, 8.5, 9.1, -19.3, -16.7), box(-28, 28, 54.9, 55.5, -19.3, -16.7), box(27.4, 28, 9.1, 54.9, -19.3, -16.7), box(-28, -27.4, 9.1, 54.9, -19.3, -16.7),
+  ), M.plateBlack));
+  // the four arm pivots, standing on the rear cover
+  fr.add(mesh(merge([[0, SH.p1], [2.5, SH.p1 - 3], [0, SH.p2], [2.5, SH.p2 - 3]].map(q => cylZ(0.5, -19.3, -16.7, SH.piv + q[0], q[1], 10))), M.steelPlain));
+  shFrame = fr;
+  part('Shutter frame', fr, [0, 0, 0], { parent: shutterG, spec: 'Latent-made vertical-travel metal blade shutter, mechanically timed (concept): rear cover, separator and rim, 56 x 47 x 3.5 mm. B, 1 to 1/2000 s, X at 1/125; no battery' });
+  // front plate: the gate opening, an arc slot for each drive pin, four screws into the chassis's corner pads
+  const slot = y => [...arcP(SH.piv, y, SH.pin + 0.45, -40, 40, 10), ...arcP(SH.piv, y, SH.pin - 0.45, 40, -40, 10)];
+  shFront = new THREE.Group();
+  shFront.add(mesh(exZ(rectP(-28, 28, 8.5, 55.5), -16.7, -16.1, [AP(), slot(SH.p1), slot(SH.p2)]), M.plateBlack));
+  { const [h, r] = torxScrews([[-26.9, 17.6, -16.1], [26.6, 11, -16.1], [-26.6, 53, -16.1], [26.6, 53, -16.1]], 4, 'z'); shFront.add(mesh(h, M.steelPlain), mesh(r, M.pit)); }
+  shFront.add(mesh(merge(cylZ(0.75, -17.5, -15.6, 22, 10.2, 10), cylZ(0.75, -17.5, -15.6, 12, 53.6, 10)), M.steelPlain));   // dowels
+  part('Shutter front plate', shFront, [0, 0, 0], { parent: shutterG, spec: 'Black, 0.6 mm: 25 x 37 opening, two arc slots for the drive pins, four M2 Torx screws into the chassis and two dowels. The unit is timed on the bench and changed as one part' });
+
+  // a curtain: two parallel arms and four blades. Each blade is drawn at the arms' extreme; setShutter() places it.
+  const curtain = (name, spec, P, zArm, z0, blades, arms) => {
+    const c = new THREE.Group();
+    for (const q of [[0, 0], [2.5, -3]]) {
+      const a = new THREE.Group(); a.position.set(SH.piv + q[0], P + q[1], 0);
+      a.add(mesh(merge(box(-0.8, SH.arm + 0.8, -0.7, 0.7, zArm - 0.07, zArm + 0.07), cylZ(0.45, zArm - 0.12, zArm + 0.12, SH.arm, 0, 10), cylZ(1.1, zArm - 0.09, zArm + 0.09, 0, 0, 14)), M.steelFlat));
+      c.add(a); arms.push(a);
+    }
+    for (let i = 0; i < 4; i++) { const b = mesh(box(-23, 22.4, 0, SH.h, z0 - 0.22 * i - 0.05, z0 - 0.22 * i + 0.05), M.blades[i]); c.add(b); blades.push(b); }
     return part(name, c, [0, 0, 0], { parent: shutterG, cast: false, spec });
   };
-  curtain1 = curtain(CUR.z1, 0, 'First curtain', 'Opening curtain, rubberised cloth; covers the gate while the shutter is cocked');
-  curtain2 = curtain(CUR.z2, 1, 'Second curtain', 'Closing curtain; follows the first across the gate, the gap between them is the exposure');
+  curtain1 = curtain('First curtain', 'Opening curtain: four black steel blades, 0.1 mm, on two parallel arms. It covers the gate while the shutter is charged and folds down into the bottom pack at release', SH.p1, -16.85, -17.05, shBlades1, shArms1);
+  curtain2 = curtain('Second curtain', 'Closing curtain: four blades on two arms, folded above the gate while charged; it fans down after the first, and the gap between them is the exposure', SH.p2, -18.2, -18.35, shBlades2, shArms2);
+
+  // control block
+  const cb = new THREE.Group();
+  cb.add(mesh(merge(box(-27.6, -23.6, 11.2, 12, -2.9, -0.7), box(-27.6, -23.6, 54.2, 55, -2.9, -0.7)), M.plateBlack));   // the cam shaft's two bearings
+  shSide = part('Shutter side plate', mesh(box(-28.15, -27.6, 9, 55, -16, 0), M.plateBlack), [0, 0, 0], { parent: shutterG, spec: 'The control block\'s outer wall, black, 0.6 mm: it faces the take-up chamber' });
+  // pivot posts, spring barrels, the crank's pivot, the latches' posts
+  cb.add(mesh(merge(
+    [SH.p1, SH.p2].map(y => merge(cylZ(0.7, -16.1, -12.1, SH.piv, y, 12), cylZ(2.5, -15.3, -12.9, SH.piv, y, 24))),
+    cylZ(0.6, -16.1, -15.3, CRANK_P[0], CRANK_P[1], 10), cylZ(0.5, -16.1, -15.3, -26.5, 40, 10), cylZ(0.5, -16.1, -15.3, -26.5, 33.4, 10),
+    cylY(1.0, 12, 60.3, CAM_SHAFT[0], CAM_SHAFT[1], 14),
+    exY([...arcP(0, 0, 3.0, 20, 200, 12), ...arcP(0, 0, 2.2, 215, 365, 10)], 44, 46).translate(CAM_SHAFT[0], 0, CAM_SHAFT[1]),   // the speed cam
+    box(-27.6, -27.3, 10, 22, -12, -4), box(-27.3, -26.3, 19.2, 19.9, -10.6, -8.2),   // escapement plate and pallet
+  ), M.steelPlain));
+  // brass: the two tension ratchets, the cam gear with its timing dot, the escapement's three wheels, the X contact
+  const onSide = (g, y, z) => g.rotateZ(Math.PI / 2).translate(-26.7, y, z);
+  cb.add(mesh(merge(
+    [SH.p1, SH.p2].map(y => atZ(exZ(ratchetP(14, 2.9, 2.35), -12.85, -12.3), SH.piv, y)),
+    wheelY(gearP(16, 3.2, 0.4, PH_CAMGEAR), 60.3, 61.8, 0).translate(CAM_SHAFT[0], 0, CAM_SHAFT[1]),
+    onSide(wheelY(gearP(18, 2.2, 0.22), 0, 0.5, 0.4), 13, -9.5), onSide(wheelY(gearP(12, 1.5, 0.22), 0, 0.5, 0.4), 15.6, -6.5), onSide(wheelY(ratchetP(10, 1.4, 1.0), 0, 0.5, 0.3), 18.4, -7.6),
+    box(-27.4, -25.1, 29.95, 30.1, ZL[0], ZL[1]), box(-27.55, -27.1, 29.6, 31.4, ZL[0], ZL[1]),
+  ), M.brassFlat));
+  cb.add(mesh(cylY(0.45, 61.8, 61.82, CAM_SHAFT[0] + 2.2 * Math.cos(PH_CAMGEAR), CAM_SHAFT[1] + 2.2 * Math.sin(PH_CAMGEAR), 10), M.pit));
+  // B lever (static), and the moving parts: drive levers, crank, link, release lever, second latch, timing lever
+  cb.add(mesh(box(-25.9, -25.4, -0.45, 0.45, -5.2, 5.2).rotateX(-0.14).translate(0, 41.6, -9.6), M.mim));
+  const lever = y => { const g = new THREE.Group(); g.position.set(SH.piv, y, 0);
+    g.add(mesh(merge(box(-1.6, SH.pin + 0.6, -0.6, 0.6, ZL[0], ZL[1]), cylZ(0.45, -17.1, -15.2, SH.pin, 0, 10), cylZ(1.3, ZL[0], ZL[1], 0, 0, 14)), M.mim)); cb.add(g); return g; };
+  driveLever1 = lever(SH.p1); driveLever2 = lever(SH.p2);
+  chargeCrank = new THREE.Group(); chargeCrank.position.set(CRANK_P[0], CRANK_P[1], 0);
+  chargeCrank.add(mesh(merge(box(-0.6, 0.6, -TAIL_R, 0, ZL[0], ZL[1]), cylZ(0.4, ZL[0] - 0.05, ZL[1] + 0.05, 0, -TAIL_R, 10), box(0, LINK_R, -0.6, 0.6, ZL[0], ZL[1]), cylZ(0.45, ZL[0] - 0.05, ZL[1] + 0.45, LINK_R, 0, 10), cylZ(1.2, ZL[0], ZL[1], 0, 0, 14)), M.steelFlat));
+  cb.add(chargeCrank);
+  // the link: foot slotted on the crank's pin, a ledge under each drive pin, the lug that lifts the mirror's charge lever
+  chargeLink = new THREE.Group();
+  const L0 = CRANK_P[1] - LINK_R * Math.sin(Math.asin(2 / TAIL_R));   // the link's foot at rest
+  const ledge = P => P - SH.pin * 0.625 - 0.45 - L0;
+  chargeLink.add(mesh(merge(box(-18.7, -17.9, 0, 30, ZL[0], ZL[1]), box(-20.7, -17.9, -0.55, 0.55, ZL[1], ZL[1] + 0.4), box(-21.3, -17.9, ledge(SH.p1) - 0.5, ledge(SH.p1), ZL[1], ZL[1] + 0.4), box(-21.3, -17.9, ledge(SH.p2) - 1.09, ledge(SH.p2) - 0.59, ZL[1], ZL[1] + 0.4),   // the second ledge 0.6 lower: the second curtain starts later, so the two stay overlapped
+    box(-18.7, -17.9, 10.54, 11.3, ZL[1], -12.5)), M.steelFlat));
+  chargeLink.position.y = L0; cb.add(chargeLink);
+  latch1 = new THREE.Group(); latch1.position.set(-26.5, 40, 0);
+  latch1.add(mesh(merge(box(-0.35, 0.35, -12.6, 6.5, ZL[0], ZL[1]), box(-0.35, 1.0, -12.6, -11.9, ZL[0], ZL[1]), box(-0.35, 4.6, 5.6, 6.5, ZL[0], -14.4)), M.mim));
+  cb.add(latch1);
+  latch2 = new THREE.Group(); latch2.position.set(-26.5, 33.4, 0);
+  latch2.add(mesh(merge(box(-0.35, 0.35, -0.3, 2.8, ZL[0], ZL[1]), box(-0.35, 1.0, 2.1, 2.8, ZL[0], ZL[1])), M.mim));
+  cb.add(latch2);
+  timingLever = new THREE.Group(); timingLever.position.set(-26.6, 42, -9.25); timingLever.rotation.x = -Math.atan2(5, 10.5);
+  timingLever.add(mesh(merge(box(-0.3, 0.3, -0.5, 0.5, -5.8, 5.8), cylZ(0.9, -0.35, 0.35, 0, 0, 10).rotateY(Math.PI / 2)), M.mim));
+  cb.add(timingLever);
+  part('Shutter control block', cb, [0, 0, 0], { parent: shutterG, spec: 'On the unit\'s lever end: two drive levers with spring barrels and brass tension ratchets; charge crank and link; release lever and second latch; cam shaft with the speed cam and the 16-tooth gear the dial turns (timing dot); timing lever, B lever, slow-speed escapement, X contact. Forms indicative' });
+}
+// first curtain: c 1 fanned over the gate (charged), 0 packed below it. Second: c 0 folded above the gate (charged), 1 fanned over it.
+const bladeY1 = (i, c) => 9.3 + (3 - i) * SH.pack + c * (10.2 + (3 - i) * (SH.fan - SH.pack)), bladeY2 = (i, c) => 44.5 + i * SH.pack - c * (25 - i * (SH.fan - SH.pack));
+function setShutter(c1, c2) {
+  const t1 = Math.asin((bladeY1(0, c1) + SH.h / 2 - SH.p1) / SH.arm), t2 = Math.asin((bladeY2(0, c2) + SH.h / 2 - SH.p2) / SH.arm);
+  const x1 = SH.arm * (Math.cos(t1) - Math.cos(SH.max)), x2 = SH.arm * (Math.cos(t2) - Math.cos(SH.max));
+  shBlades1.forEach((b, i) => b.position.set(x1, bladeY1(i, c1), 0)); shBlades2.forEach((b, i) => b.position.set(x2, bladeY2(i, c2), 0));
+  for (const a of shArms1) a.rotation.z = t1; for (const a of shArms2) a.rotation.z = t2;
+  driveLever1.rotation.z = t1; driveLever2.rotation.z = t2;
+}
+
+/* ---------- wind bridge: lever tube, ratchet, three gears, sprocket and take-up, counter in the hub, dial stub, release bar ----------
+   The transport as one unit between a lower plate (black, 2 mm: the lid of the sprocket pocket and the take-up chamber)
+   and an upper plate (1 mm) on three pillars. From the thumb to the film:
+     lever -> its twelve-spline socket -> wind tube -> drive pin in the ratchet wheel's 35 degree gap (the stand-off and
+     the pick-up are this lost motion) -> ratchet wheel, 24 teeth -> two pawls on G1 -> G1, 36 teeth, 120 degrees a
+     frame -> G2, 28 teeth -> G3, 12 teeth, on the sprocket's shaft -> sprocket, one turn, 8 perforations, 38 mm.
+   Three pins under G1 do two jobs: one a frame rocks the kick lever, whose pawl moves the counter wheel one tooth (so
+   the counter counts frames, not strokes), and one a frame comes to rest against the transport lock.
+   Inside the wind tube, the counter tube (wheel below, dog on top for the dial in the hub cap), on a fixed post.
+   The sprocket's shaft and the take-up's drive shaft hang down through the body and end in D's for the base module.
+   The dial stub: D top for the speed dial, a 16-tooth gear, click disc and amber track; the 12-tooth idler beside it
+   meshes with the gear on the shutter unit's cam shaft.
+   The release: the button's stem pushes the release bar down 1.5 mm, 12 mm from its pivot; its tip, 41 mm out, drops
+   5 mm onto the mirror latch, on the mirror box's cheek. Sizes: architecture-03-04.md 3, 5.5, 9.1 (paper estimates). */
+const G2C = (() => { const d = Math.hypot(SPR[0] - LEVER[0], SPR[1] - LEVER[1]), a = (12.8 * 12.8 - 64 + d * d) / (2 * d), h = Math.sqrt(12.8 * 12.8 - a * a), u = [(SPR[0] - LEVER[0]) / d, (SPR[1] - LEVER[1]) / d]; return [LEVER[0] + a * u[0] - h * u[1], LEVER[1] + a * u[1] + h * u[0]]; })();
+const REL_PIVOT = [-64, 3.4], REL_Y = 61, REL_TIP = 41, REL_A = Math.asin(1.5 / 12);   // the bar rides high, so that its tip can drop 5 mm without meeting the lower plate
+const I1C = [-43.5, -10.0], I2C = [-48.94, -15.88];   // the two idlers of the take-up train in the base module
+let windTube, ratchetWheel, gear1, gear2, lockPawl, noBackPawl, releaseBar, counterTube, kickLever, takeupDrive, gearA, gearI1, gearI2, gearC, chargeSlide, baseG;
+const drivePawls = [];
+{
+  const brassY = g => mesh(g, M.brassFlat);
+  const put = (o, c, parent = brBase) => { o.position.set(c[0], 0, c[1]); parent.add(o); return o; };
+  const lowP = [[-28.5, ZF - 2.6], ...cFL(2.6), ...cBL(2.6), [-28.5, ZB + 2.6]];
+  const PILLARS = [[-61, -5], [-31, -19], [-30, -9.5]], BR_SCREWS = [[-64.5, -8], [-31.5, 3.2], [-40, -20.2], [-52.5, 3.9]], DOWELS = [[-58.5, 3.0], [-31, -14.5]];
+  const KICK_P = [-62.6, -10.2], LOCK_P = [-47.53, -12.26], NOBACK_P = [-63.5, -17.6];
+  const lowHoles = () => [circ(LEVER[0], LEVER[1], 1.0, 16), circ(SPR[0], SPR[1], 1.75, 16), circ(TAKE[0], TAKE[1], 1.3, 14), ...BR_SCREWS.map(p => circ(p[0], p[1], 1.05, 12))];
+  const base = new THREE.Group();
+  base.add(mesh(merge(exY(lowP, 54, 56, lowHoles()), PILLARS.map(p => cylY(1.5, 56, 62.4, p[0], p[1], 20))), M.plateBlack));
+  base.add(mesh(merge(
+    cylY(1.0, 54.5, 69.0, LEVER[0], LEVER[1], 14),                                              // the fixed post the hub cap stands on
+    latheY([[3.05, 55.9], [4.2, 55.9], [4.2, 56.15], [3.05, 56.15], [3.05, 55.9]], 24).translate(LEVER[0], 0, LEVER[1]),
+    cylY(0.9, 56, 62.4, G2C[0], G2C[1], 14), cylY(1.6, 56, 57.6, G2C[0], G2C[1], 16),            // G2's post
+    cylY(0.55, 56, 57.0, KICK_P[0], KICK_P[1], 10), cylY(0.55, 56, 57.0, LOCK_P[0], LOCK_P[1], 10), cylY(0.6, 56, 59.7, NOBACK_P[0], NOBACK_P[1], 10),
+    cylY(1.0, 56, 63.6, DIALP[0], DIALP[1], 14), exY(Dp(1.25), 63.6, 66.0).translate(DIALP[0], 0, DIALP[1]),   // the dial stub and its D
+    cylY(3.3, 58.9, 59.9, DIALP[0], DIALP[1], 13),                                               // click disc: 13 detents
+    cylY(1.2, 53.4, 54, TAKE[0], TAKE[1], 12),                                                   // the take-up spool's top pivot
+    box(REL_PIVOT[0] - 1.0, REL_PIVOT[0] + 1.0, 56, REL_Y + 1.2, REL_PIVOT[1] - 2.0, REL_PIVOT[1] - 1.3), box(REL_PIVOT[0] - 1.0, REL_PIVOT[0] + 1.0, 56, REL_Y + 1.2, REL_PIVOT[1] + 1.3, REL_PIVOT[1] + 2.0),
+    cylZ(0.45, REL_PIVOT[1] - 2.2, REL_PIVOT[1] + 2.2, REL_PIVOT[0], REL_Y, 10),
+    DOWELS.map(p => cylY(0.75, 53, 56.1, p[0], p[1], 10)),
+  ), M.steelPlain));
+  // brass: the dial stub's gear; the meter's wake contact leaf under the release bar
+  base.add(brassY(merge(wheelY(gearP(16, 3.2, 0.4, 0), 60.3, 61.8, 0).translate(DIALP[0], 0, DIALP[1]), box(-55, -50.4, REL_Y - 0.75, REL_Y - 0.6, 2.5, 4.3), box(-55.6, -54.6, 56, REL_Y - 0.6, 2.5, 4.3))));
+  base.add(mesh(latheY([[2.0, 61.9], [3.4, 61.9], [3.4, 62.3], [2.0, 62.3], [2.0, 61.9]], 24).translate(DIALP[0], 0, DIALP[1]), M.flex));   // the dial's resistive track
+  { const [h, r] = torxScrews(BR_SCREWS.map(p => [p[0], 56, p[1]]), 6); base.add(mesh(h, M.steelPlain), mesh(r, M.pit)); }
+  part('Wind bridge', base, [0, 0, 0], { parent: brBase, spec: 'The transport as one unit: lower plate, pillars and posts in black and steel, the dial stub with its 16-tooth gear, click disc and track. Four M2 Torx screws and two dowels; it lifts out of the top of the body with the sprocket and the take-up spool hanging from it' });
+
+  // upper plate: the top bearings, the idler of the speed train hanging under it, the lever's return spring on top
+  const upper = [[-62.5, -19], [-29, -21], [-27.5, -8], [-27.5, -0.5], [-40, 0.2], [-62.5, -3]];
+  const up = new THREE.Group();
+  up.add(mesh(exY(upper, 62.4, 63.4, [circ(LEVER[0], LEVER[1], 3.1, 24), circ(SPR[0], SPR[1], 1.0, 12), circ(DIALP[0], DIALP[1], 1.1, 12), ...PILLARS.map(p => circ(p[0], p[1], 1.05, 12))]), M.plateBlack));
+  { const [h, r] = torxScrews(PILLARS.map(p => [p[0], 63.4, p[1]]), 4); up.add(mesh(h, M.steelPlain), mesh(r, M.pit)); }
+  up.add(mesh(merge(spiralY(4.1, 6.0, 2.2, 63.5, 64.5, 0.22).translate(LEVER[0], 0, LEVER[1]), cylY(0.5, 63.4, 64.6, LEVER[0] + 6.2, LEVER[1], 10), cylY(0.6, 60.0, 62.4, IDLER[0], IDLER[1], 10)), M.steelPlain));
+  up.add(brassY(wheelY(gearP(12, 2.4, 0.4, PH_IDLER), 60.3, 61.8, 0.6).translate(IDLER[0], 0, IDLER[1])));
+  up.add(mesh(cylY(0.4, 61.8, 61.82, IDLER[0] + 1.5 * Math.cos(PH_IDLER + Math.PI), IDLER[1] + 1.5 * Math.sin(PH_IDLER + Math.PI), 10), M.pit));   // timing dot, facing the cam gear's
+  part('Bridge upper plate', up, [0, 0, 0], { parent: brTop, spec: 'Black, 1 mm, on three pillars: the top bearings of the wind tube and the sprocket shaft, the 12-tooth idler that carries the dial\'s setting to the shutter unit (timing dot), the lever\'s return spring' });
+
+  // wind tube: 6 mm steel, a twelve-spline stub for the lever's socket, and the drive pin that works the ratchet wheel
+  const PIN_A = 250, PIN_HALF = 6.5, LOST = 35;
+  windTube = new THREE.Group();
+  windTube.add(mesh(merge(exY(circ(0, 0, 3.0, 28), 57.65, 63.6, [circ(0, 0, 1.75, 16)]), exY(gearP(12, 2.85, 0.25), 63.6, 66.2, [circ(0, 0, 1.75, 16)]), box(2.9, 4.05, 61.5, 62.1, -0.4, 0.4).rotateY(-rad(PIN_A))), M.steelPlain));
+  put(windTube, LEVER);
+  ratchetWheel = new THREE.Group();
+  ratchetWheel.add(mesh(merge(wheelY(ratchetP(24, 4.5, 3.85, -1), 60.2, 61.4, 3.08), exY([...arcP(0, 0, 4.1, PIN_A + PIN_HALF, PIN_A - LOST - PIN_HALF + 360, 30), ...arcP(0, 0, 3.08, PIN_A - LOST - PIN_HALF + 360, PIN_A + PIN_HALF, 30)], 61.4, 62.2)), M.mim));
+  put(ratchetWheel, LEVER);
+  // G1, with the two drive pawls on its top face (half a tooth apart) and the three pins under it
+  gear1 = new THREE.Group();
+  gear1.add(brassY(wheelY(gearP(36, 7.2, 0.4), 57.7, 60.0, 3.08, 3, [4.2, 5.6], 22)));
+  gear1.add(mesh(merge([60, 180, 300].map(a => cylY(0.45, 57.0, 57.7, 6.3 * Math.cos(rad(a)), 6.3 * Math.sin(rad(a)), 10))), M.steelPlain));
+  [0, 1].forEach(i => {
+    const t = i ? Math.PI + 0.44 * 2 * Math.PI / 24 : -0.06 * 2 * Math.PI / 24, tip = [(i ? 4.3 : 4.02) * Math.cos(t), (i ? 4.3 : 4.02) * Math.sin(t)], pv = [6.15 * Math.cos(t - 0.72), 6.15 * Math.sin(t - 0.72)];
+    const g = new THREE.Group(); g.position.set(pv[0], 0, pv[1]);
+    g.add(mesh(merge(exY(barP([[0, 0], [tip[0] - pv[0], tip[1] - pv[1]]], 0.95), 60.25, 61.3), cylY(0.55, 60.0, 61.4, 0, 0, 10)), M.mim));
+    gear1.add(g); drivePawls.push(g);
+  });
+  put(gear1, LEVER);
+  const PH2 = meshPhase(0, 36, LEVER, G2C, 28), PH3 = meshPhase(PH2, 28, G2C, SPR, 12);
+  gear2 = new THREE.Group(); gear2.add(brassY(wheelY(gearP(28, 5.6, 0.4, PH2), 57.7, 60.0, 0.95, 4, [2.3, 4.3], 14)));
+  put(gear2, G2C);
+  // no-back pawl on G1's rim; transport lock, whose nose a pin comes to rest against and whose tail lies under the release bar's finger
+  noBackPawl = new THREE.Group();
+  { const d = Math.hypot(LEVER[0] - NOBACK_P[0], LEVER[1] - NOBACK_P[1]), k = (d - 7.3) / d; noBackPawl.add(mesh(exY(barP([[0, 0], [(LEVER[0] - NOBACK_P[0]) * k + 0.4, (LEVER[1] - NOBACK_P[1]) * k - 0.4]], 0.9), 57.9, 59.6), M.mim)); }
+  put(noBackPawl, NOBACK_P);
+  lockPawl = new THREE.Group();
+  { const nose = [LEVER[0] + 6.3 * Math.cos(rad(51)) - LOCK_P[0], LEVER[1] + 6.3 * Math.sin(rad(51)) - LOCK_P[1]]; lockPawl.add(mesh(merge(exY(barP([nose, [0, 0]], 0.9), 56.3, 56.9), exY(barP([[0, 0], [0.53, 15.66]], 0.9), 56.3, 56.9), cylY(0.9, 56.3, 56.9, 0, 0, 12), cylY(0.45, 56.9, 57.5, nose[0], nose[1], 10), cylY(0.45, 56.9, 60.0, 0.53, 15.66, 10)), M.mim)); }
+  put(lockPawl, LOCK_P);
+  // counter: tube inside the wind tube, 40-tooth wheel under G1, slotted dog on top for the dial in the hub cap; kick lever and jumper
+  counterTube = new THREE.Group();
+  counterTube.add(mesh(merge(exY(circ(0, 0, 1.6, 16), 56.2, 68.6, [circ(0, 0, 1.05, 12)]), box(-1.6, -1.05, 68.6, 69.0, -0.35, 0.35), box(1.05, 1.6, 68.6, 69.0, -0.35, 0.35)), M.steelPlain));
+  counterTube.add(brassY(wheelY(ratchetP(40, 5.6, 5.15, 1), 56.2, 57.2, 1.6, 4, [2.4, 4.3], 14)));
+  put(counterTube, LEVER);
+  kickLever = new THREE.Group();
+  { const tip = [LEVER[0] + 6.9 * Math.cos(rad(122)) - KICK_P[0], LEVER[1] + 6.9 * Math.sin(rad(122)) - KICK_P[1]];
+    kickLever.add(mesh(merge(exY(barP([tip, [0, 0], [LEVER[0] + 5.75 * Math.cos(rad(171)) - KICK_P[0], LEVER[1] + 5.75 * Math.sin(rad(171)) - KICK_P[1]]], 0.8), 56.3, 56.9), cylY(0.4, 56.9, 57.5, tip[0], tip[1], 10)), M.mim)); }
+  put(kickLever, KICK_P);
+  base.add(mesh(merge(cylY(0.5, 56, 57.2, -50.2, -17.6, 10), exY(barP([[-50.2, -17.6], [-51.6, -15.6], [-52.0, -16.2]], 0.4), 56.4, 57.0)), M.steelPlain));   // the counter's jumper
+
+  // sprocket, on its hollow shaft: two toothed crowns on a hub, the rewind dog clutch, G3 above the lower plate, a D below the body's floor
+  const teeth = []; for (let i = 0; i < 8; i++) { const a = -90 + i * 45; teeth.push(...arcP(0, 0, 5.9, a - 9, a - 8, 1), ...arcP(0, 0, 6.65, a - 3.2, a + 3.2, 1), ...arcP(0, 0, 5.9, a + 8, a + 9, 1)); }
+  const sp = new THREE.Group();
+  sp.add(mesh(merge(cylY(1.6, 8.2, 62.4), exY(Dp(1.6), 5.4, 8.2), cylY(5.95, 15.4, 48.6), exY(teeth, 16.9, 18.9), exY(teeth, 45.1, 47.1), wheelY(ratchetP(6, 3.4, 2.6), 48.6, 50.2), cylY(2.6, 50.5, 52.0, 0, 0, 20),
+    wheelY(gearP(12, 2.4, 0.4, PH3), 57.7, 60.0)), M.steelFlat));
+  sprocketObj = part('Sprocket', sp, [SPR[0], 0, SPR[1]], { parent: brBase, spec: 'Eight teeth, one turn per frame; the film rides the hub. On its shaft: the 12-tooth pinion the wind train drives, the dog clutch the rewind pin lifts, and a D end that turns the base module\'s gear and charge cam' });
+  // take-up drive: a shaft from the base module's last gear up into the spool's slip clutch (steel flange, white friction washer)
+  takeupDrive = new THREE.Group();
+  takeupDrive.add(mesh(merge(exY(Dp(1.5), 5.4, 8.3), cylY(1.5, 8.3, 8.7, 0, 0, 14), cylY(3.2, 8.6, 8.95, 0, 0, 20)), M.steelPlain));
+  takeupDrive.add(mesh(cylY(3.2, 8.95, 9.4, 0, 0, 20), M.washer));
+  put(takeupDrive, TAKE);
+
+  // release bar: a steel strip, pivoted at the lever end, under the stem 12 mm along, its tip over the mirror latch;
+  // the finger under it wedges the transport lock's tail aside
+  releaseBar = new THREE.Group(); releaseBar.position.set(REL_PIVOT[0], REL_Y, REL_PIVOT[1]);
+  releaseBar.add(mesh(merge(box(-1.2, REL_TIP, -0.5, 0.5, -1.1, 1.1), box(16.4, 17.6, -0.9, -0.5, -1.1, 1.1)), M.steelFlat));
+  S('Release bar', releaseBar, [REL_PIVOT[0], REL_Y, REL_PIVOT[1]], { parent: brBase, spec: 'Steel strip on the wind bridge: the release stem pushes it down 12 mm from its pivot; its tip pushes the mirror latch down, its finger frees the transport lock, and its first half millimetre closes the meter\'s wake contact' });
+}
+
+/* ---------- base module: on the bottom plate, in the pocket of the body's floor ----------
+   A black base plate carrying the take-up train and the shutter's charge. The sprocket shaft's D turns gear A (25 teeth)
+   and, on it, the snail cam (radius 3 rising to 7 in 300 degrees, then a drop). A drives the take-up shaft's gear C (20)
+   through two 20-tooth idlers: 1.25 turns a frame into the spool's slip clutch. Two idlers and not one, because the film
+   as it is drawn winds onto the front of the spool, so the spool has to turn against the sprocket (a deviation from the
+   brief's A, B, C: for the hardware check). The cam pushes the charge slide 4 mm toward the shutter unit; the slide's
+   fork stands up through the floor and carries the unit's charge tail. All estimates. */
+{
+  const brassY = g => mesh(g, M.brassFlat);
+  baseG = new THREE.Group();
+  const inP = POCKET.map(p => [-40 + (p[0] + 40) * 0.975, -13.4 + (p[1] + 13.4) * 0.955]);
+  baseG.add(mesh(exY(inP, 1.4, 2.6), M.plateBlack));
+  baseG.add(mesh(merge(cylY(0.75, 2.6, 5.0, I1C[0], I1C[1], 12), cylY(0.75, 2.6, 5.0, I2C[0], I2C[1], 12), cylY(1.6, 2.6, 2.9, SPR[0], SPR[1], 14), cylY(1.6, 2.6, 2.9, TAKE[0], TAKE[1], 14),
+    box(-34, -20, 2.6, 5.7, -17.0, -16.6), box(-34, -20, 2.6, 5.7, -13.4, -13.0)), M.steelPlain));   // idler posts, thrust pads, the slide's two guide rails
+  { const [h, r] = torxScrews([[-21, 2.6, -15], [-30.6, 2.6, -20.2]], 2); baseG.add(mesh(h, M.steelPlain), mesh(r, M.pit)); }
+  const at = (g, c) => { g.position.set(c[0], 0, c[1]); baseG.add(g); return g; };
+  const cam = []; for (let a = 0; a <= 300; a += 6) cam.push([(3 + 4 * a / 300) * Math.cos(rad(a)), (3 + 4 * a / 300) * Math.sin(rad(a))]);
+  cam.push(...arcP(0, 0, 3, 304, 356, 8));
+  gearA = new THREE.Group();
+  gearA.add(brassY(wheelY(gearP(25, 5, 0.4, 0), 2.9, 4.9, 1.7, 5, [2.5, 3.9], 14)));
+  gearA.add(mesh(merge(exY(cam, 5.2, 7.2, [Dp(1.68)]), exY(circ(0, 0, 2.3, 18), 4.9, 5.2, [Dp(1.68)])), M.steelFlat));
+  at(gearA, SPR);
+  const PH1 = meshPhase(0, 25, SPR, I1C, 20), PHI2 = meshPhase(PH1, 20, I1C, I2C, 20), PHC = meshPhase(PHI2, 20, I2C, TAKE, 20);
+  gearI1 = new THREE.Group(); gearI1.add(brassY(wheelY(gearP(20, 4, 0.4, PH1), 2.9, 4.9, 0.8, 4, [1.7, 3.0], 14))); at(gearI1, I1C);
+  gearI2 = new THREE.Group(); gearI2.add(brassY(wheelY(gearP(20, 4, 0.4, PHI2), 2.9, 4.9, 0.8, 4, [1.7, 3.0], 14))); at(gearI2, I2C);
+  gearC = new THREE.Group();
+  gearC.add(brassY(wheelY(gearP(20, 4, 0.4, PHC), 2.9, 4.9, 1.6)));
+  gearC.add(mesh(exY(circ(0, 0, 2.4, 18), 2.9, 7.2, [Dp(1.58)]), M.steelFlat));   // its hub: the D socket for the take-up shaft
+  at(gearC, TAKE);
+  chargeSlide = mesh(merge(box(-33, -24, 5.7, 6.7, -16.5, -13.5), box(TAB_X - 1.05, TAB_X - 0.45, 6.7, 10.9, -16.0, -15.4), box(TAB_X + 0.45, TAB_X + 1.05, 6.7, 10.9, -16.0, -15.4)), M.steelFlat);
+  baseG.add(chargeSlide);
+  part('Base module', baseG, [0, 0, 0], { parent: bottomG, spec: 'On the bottom plate: black base plate, the take-up train in brass (25 teeth on the sprocket shaft, two 20-tooth idlers, 20 teeth on the take-up shaft: 1.25 turns a frame into the slip clutch), the steel snail cam and the charge slide whose fork carries the shutter unit\'s charge tail. D sockets for the two shaft ends' });
 }
 
 /* ---------- lens: 50 mm f/1.8, unit focusing ----------
@@ -5638,43 +5900,61 @@ lensG.traverse(m => {
 
 /* ---------- mechanisms: wind, focus, aperture, fire ----------
    Each is 0..1 in the state, set with cam04.set({ wind, focus, aperture, fire }), at any explode value.
-   wind      0..0.6 the lever swings out (30 degree stand-off, then the 135 degree stroke: film, sprocket, take-up and
-             counter move one frame, and both curtains are drawn back toward -x together, overlapped, to the cocked
-             position), 0.6..0.7 it dwells, 0.7..1 it returns. Winding starts from a fired shutter.
+   wind      0..0.6 the lever swings out 165 degrees: 35 of lost motion (stand-off and pick-up), then 120 of drive:
+             ratchet, G1, G2, G3 and the sprocket (one turn), film, the base module's four gears and the take-up, the
+             counter's kick in mid-stroke; the snail cam pushes the charge slide, the crank lifts the link, and both
+             curtains go up together, overlapped, onto their latches; the mirror's charge lever follows the link; the cam
+             drops, slide and link fall back, the transport lock comes in. 0.6..0.7 dwell, 0.7..1 the lever returns
+             (the ratchet runs back under its pawls). Winding starts from a fired shutter.
    focus     0 = infinity, 1 = 0.45 m: the focus ring turns 150 degrees in place and the whole optical unit moves out 7.3 mm.
    aperture  0 = f/1.8, 1 = f/22: the ring turns 9 degrees a stop and the pre-set pin moves; the iris stays wide open.
-   fire      0..0.12 the button goes down; 0.10..0.30 the mirror swings up about its hinge and the actuator comes down on
-             the lens's lever, so the iris stops down to the set aperture; 0.30..0.52 the first curtain runs toward +x; 0.40..0.62 the second follows (the slit);
+   fire      0..0.12 button, stem, release bar; its tip pushes the mirror latch down and its finger frees the lock;
+             0.10..0.30 the mirror swings up, the actuator stops the lens down, the hinge finger meets the release lever;
+             0.30..0.52 the first curtain folds down; 0.40..0.62 the second fans down after it (the slit);
              0.68..0.90 the mirror comes down and the iris reopens; 0.85..1 the button comes back. */
-const LEVER_REST = advance.rotation.y, RELEASE_Y = release.position.y, AP_REST = stopsOf(5.6) / AP_STOPS;
+const LEVER_REST = advance.rotation.y, RELEASE_Y = release.position.y, AP_REST = stopsOf(5.6) / AP_STOPS, TIMING_REST = timingLever.rotation.x;
 let lastFire = 0;
 const smooth = k => { k = clamp01(k); return k * k * (3 - 2 * k); };
 const num = (v, d) => (v == null || isNaN(+v) ? d : clamp01(+v));
 const mix = (a, b, k) => a + (b - a) * k;
-function setCurtains(e1, e2) {
-  const a = curtain1.userData, b = curtain2.userData, D = CUR.drum, P = CUR.pulley, c = CUR.core + 0.05;
-  // each cloth runs to its own drum; each pair of ribbons to the pulleys on the far side
-  a.cloth.position.x = e1; a.cloth.scale.x = Math.max(0.01, D - e1); a.lath.position.x = e1; a.rib.position.x = -P; a.rib.scale.x = Math.max(0.01, e1 + P);
-  b.cloth.position.x = -D; b.cloth.scale.x = Math.max(0.01, e2 + D); b.lath.position.x = e2 - 1; b.rib.position.x = e2; b.rib.scale.x = Math.max(0.01, P - e2);
-  // what is wound on each drum: 0.2 mm cloth on a 2.3 mm core
-  const rA = Math.sqrt(c * c + 0.2 * (D - e2) / Math.PI), rB = Math.sqrt(c * c + 0.2 * (e1 + D) / Math.PI);
-  rollA.scale.set(rA, 1, rA); rollB.scale.set(rB, 1, rB);
-  drumA.rotation.y = -(e2 - CUR.cocked[1]) / (c + 0.25); drumB.rotation.y = -(e1 - CUR.cocked[0]) / (c + 0.25);
-}
 // The pose is a function of the state alone (wind, focus, aperture, fire, frames, cocked): the same values always give
 // the same camera, whatever came before. state.frames is the number of frames wound so far; state.cocked says where the
-// curtains rest when wind and fire are both 0 (true: cocked, at -x; false: fired, at +x).
+// curtains rest when wind and fire are both 0 (true: charged, the first over the gate; false: fired, the second over it).
 function applyMechanisms() {
   const w = num(state.wind, 0), fo = num(state.focus, 0), ap = num(state.aperture, AP_REST), fi = num(state.fire, 0);
   const frames = Number(state.frames) || 0, cocked = !!state.cocked;
-  // wind
+  // wind: 30 degrees of stand-off and 5 of pick-up are the drive pin's lost motion in the ratchet wheel; then 120 degrees
+  // of drive (G1 120, sprocket one turn), 10 of over-travel, and back
   const out = w < 0.6 ? smooth(w / 0.6) : w < 0.7 ? 1 : 1 - smooth((w - 0.7) / 0.3), swing = out * 165;
-  const moved = w <= 0 ? 0 : w < 0.6 ? clamp01((swing - 30) / 135) : 1, fr = frames + moved;
+  const ratchet = w <= 0 ? 0 : w < 0.6 ? Math.min(120, Math.max(0, swing - 35)) : Math.min(120, swing);
+  const moved = w <= 0 ? 0 : w < 0.6 ? ratchet / 120 : 1, fr = frames + moved, g1 = fr * 120, turn = fr * 2 * Math.PI;
   advance.rotation.y = LEVER_REST + rad(swing);
-  counterDial.rotation.y = rad(fr * 9);
-  sprocketObj.rotation.y = fr * 2 * Math.PI;
-  takeupObj.rotation.y = -fr * 2 * Math.PI * TAKEUP_TURN;   // wound emulsion out: it turns against the sprocket
+  windTube.rotation.y = rad(swing);
+  ratchetWheel.rotation.y = rad(ratchet);
+  gear1.rotation.y = rad(g1);
+  gear2.rotation.y = -rad(g1 * 36 / 28);
+  sprocketObj.rotation.y = turn;                     // G3, 12 teeth: one turn a frame
+  const slip = moved * 120 - ratchet, click = (deg, pitch) => Math.abs(Math.sin(Math.PI * deg / pitch));
+  drivePawls.forEach((p, i) => { p.rotation.y = -rad(7) * click(slip + i * 7.5, 15); });
+  noBackPawl.rotation.y = rad(5) * click(moved * 120, 10);
+  // counter: a pin under G1 rocks the kick lever in mid-stroke, and the wheel, its tube and the dial in the hub cap go one step
+  const step = smooth((moved - 0.43) / 0.14);
+  kickLever.rotation.y = rad(9) * Math.sin(Math.PI * clamp01((moved - 0.4) / 0.2));
+  counterTube.rotation.y = rad(9 * (frames + step));
+  counterDial.rotation.y = rad(9 * (frames + step));
+  // base module: A and the cam with the sprocket, two idlers, C 1.25 turns into the clutch; the spool itself takes up 38 mm
+  gearA.rotation.y = turn; gearI1.rotation.y = -turn * 1.25; gearI2.rotation.y = turn * 1.25; gearC.rotation.y = -turn * 1.25; takeupDrive.rotation.y = -turn * 1.25;
+  takeupObj.rotation.y = -fr * 2 * Math.PI * TAKEUP_TURN;   // wound onto the front of the spool: it turns against the sprocket
   filmTex.offset.x = FILM_PHASE - fr;                // one tile is one frame, 38 mm
+  // charge: the snail cam lifts the slide 4 mm over 300 degrees and drops it; the crank turns that into 7.1 mm at the link
+  const lift = moved <= 0 || moved >= 1 ? 0 : moved < 5 / 6 ? 4 * moved * 6 / 5 : 4 * (1 - smooth((moved - 5 / 6) / 0.03));
+  const charge = moved < 5 / 6 ? moved * 6 / 5 : 1;
+  chargeSlide.position.x = lift;
+  const ca = Math.asin((lift - 2) / TAIL_R);
+  chargeCrank.rotation.z = ca;
+  chargeLink.position.y = CRANK_P[1] + LINK_R * Math.sin(ca);
+  const linkUp = LINK_R * (Math.sin(ca) + 2 / TAIL_R);
+  mirrorCharge.rotation.x = Math.asin(Math.min(0.5, linkUp / 16));
   // focus: the ring turns in place; the unit (inner barrel, iris, rear cell) rides out on the helicoid, held from turning by the key
   const e = EXT * fo;
   focusTurn.rotation.z = -rad(FOCUS_DEG) * fo;
@@ -5683,18 +5963,28 @@ function applyMechanisms() {
   const stops = ap * AP_STOPS;
   apertureRing.rotation.z = -rad(stops * AP_DEG);
   apPin.rotation.z = -rad(stops * 4);
-  // fire
+  // fire: button and stem, release bar, mirror latch; the mirror goes up and its finger trips the release lever; first
+  // curtain down, timing lever, second curtain down, return lever, mirror down
   const press = smooth(fi / 0.12) * (1 - smooth((fi - 0.85) / 0.15));
   const up = smooth((fi - 0.10) / 0.20) * (1 - smooth((fi - 0.68) / 0.22));
   if (fi !== lastFire) { release.position.y = RELEASE_Y - 1.5 * press; lastFire = fi; }
+  releaseBar.rotation.z = -REL_A * press;
+  mirrorLatch.position.y = -REL_TIP * Math.sin(REL_A * press);
   mirrorObj.rotation.x = Math.PI / 4 * (1 - up);
   irisSet.set(mix(STOP_R + 0.3, STOP_R * Math.pow(2, -stops / 2), up));
   dLever.rotation.z = rad(9) * up; actuator.position.y = -2.65 * up;   // the actuator comes down, the lever turns under it: they stay in contact
-  let e1, e2;
-  if (fi > 0) { e1 = mix(CUR.cocked[0], CUR.fired[0], smooth((fi - 0.30) / 0.22)); e2 = mix(CUR.cocked[1], CUR.fired[1], smooth((fi - 0.40) / 0.22)); }
-  else if (w > 0) { e1 = mix(CUR.fired[0], CUR.cocked[0], moved); e2 = e1 + 2; }
-  else [e1, e2] = cocked ? CUR.cocked : CUR.fired;
-  setCurtains(e1, e2);
+  let c1, c2;
+  if (fi > 0) { c1 = 1 - smooth((fi - 0.30) / 0.22); c2 = smooth((fi - 0.40) / 0.22); }
+  else if (w > 0) { const peak = LINK_R * 4 * charge / TAIL_R; c1 = clamp01(peak / (2 * SH.pin * 0.625)); c2 = 1 - clamp01((peak - 0.59) / (2 * SH.pin * 0.625)); }   // each drive pin rides its ledge on the link: both up together, the first leading, so they stay overlapped
+  else [c1, c2] = cocked ? [1, 0] : [0, 1];
+  setShutter(c1, c2);
+  // the latches stand in only while their curtain is charged; each is knocked out just before its curtain runs
+  latch1.rotation.z = rad(7) * Math.max(c1 < 0.97 ? 1 : 0, fi > 0 ? smooth((fi - 0.26) / 0.04) : 0);
+  latch2.rotation.z = rad(7) * Math.max(c2 > 0.03 ? 1 : 0, fi > 0 ? smooth((fi - 0.37) / 0.03) : 0);
+  timingLever.rotation.x = TIMING_REST + rad(6) * (fi > 0 ? smooth((fi - 0.36) / 0.04) * (1 - smooth((fi - 0.6) / 0.1)) : 0);
+  returnLever.rotation.x = -rad(5) * (fi > 0 ? smooth((fi - 0.6) / 0.05) * (1 - smooth((fi - 0.8) / 0.1)) : 0);
+  // transport lock: in behind a pin once the frame is wound; the release bar's finger wedges it out
+  lockPawl.rotation.y = rad(9) * (1 - Math.max(smooth((moved - 0.96) / 0.04), w <= 0 && cocked ? 1 : 0) * (1 - smooth(press / 0.6)));
 }
 
 /* ---------- "Wind on": fire the shutter if it is cocked, then one stroke of the lever ----------
@@ -5726,7 +6016,9 @@ function onSet(rest) {
 
 /* ---------- exploded view: two axes, in teardown order ----------
    Lens +z (it first turns 60 degrees to unlock, as the lock pin drops), door and film -z (the latch lifts first),
-   bottom -y, top cover, prism and screen +y, leatherette, standard with the mirror box, and shutter +z. On each axis
+   bottom -y, top cover, prism, screen and wind bridge +y, leatherette, standard with the mirror box, and shutter +z.
+   Two steps: up to about 0.65 the units leave the chassis whole; after that each opens (the bridge's upper plate, the
+   base module off the bottom plate, the shutter's front plate and curtains, the mirror's levers, the lens, the prism). On each axis
    the part that travels further never trails. The standard stands between the two leatherette panels and is no wider
    than the bay between the film chambers, so it, the mirror box behind it and the shutter all leave forward. */
 function explode(X) {
@@ -5738,10 +6030,13 @@ function explode(X) {
   // the film is its own step, once the rewind fork has lifted out of the cassette: the cassette, the strip and the take-up
   // spool with its turns of film slide out of their chambers. The sprocket follows out of its pocket and stops short.
   X.add(filmG, { dir: [0, 0, -1], dist: 31, t: [0.26, 0.6] });
-  X.add(sprocketObj, { dir: [0, 0, -1], dist: 17, t: [0.26, 0.6], name: 'Sprocket' });
-  X.add(bottomG, { dir: [0, -1, 0], dist: 24, t: [0.1, 0.55] });
+  // the wind bridge lifts out as one unit, the sprocket and the take-up spool hanging from it; then its upper plate comes off
+  X.add(bridgeG, { dir: [0, 1, 0], dist: 52, t: [0.28, 0.66] });
+  X.add(brTop, { dir: [0, 1, 0], dist: 14, t: [0.68, 1], name: 'Bridge upper plate' });
+  X.add(baseG, { dir: [0, 1, 0], dist: 11, t: [0.62, 1], name: 'Base module' });   // it stays nearer the body than the plate it sits on
+  X.add(bottomG, { dir: [0, -1, 0], dist: 32, t: [0.1, 0.55] });
   for (const [o, d] of bottomKids) X.add(o, { dir: [0, -1, 0], dist: d, t: [0.55, 1] });
-  X.add(topG, { dir: [0, 1, 0], dist: 74, t: [0.14, 0.62] });
+  X.add(topG, { dir: [0, 1, 0], dist: 96, t: [0.14, 0.62] });
   for (const [o, d] of topKids) X.add(o, { dir: [0, 1, 0], dist: d, t: [0.6, 1] });
   X.add(prismG, { dir: [0, 1, 0], dist: 44, t: [0.2, 0.64] });
   // the finder stack comes apart in small steps inside its own move: the clip lifts off the prism, and the eyepiece and
@@ -5753,6 +6048,13 @@ function explode(X) {
   X.add(condenser, { dir: [0, 1, 0], dist: 7, t: [0.62, 1] });
   X.add(frontLeather, { dir: [0, 0, 1], dist: PEEL_TRAVEL, t: [0.3, 0.7] });
   X.add(shutterG, { dir: [0, 0, 1], dist: 46, t: [0.3, 0.7] });
+  // the unit opens toward the film: rear cover and separator furthest, then the second curtain, then the first; the
+  // front plate stays with the control block
+  X.add(shFrame, { dir: [0, 0, -1], dist: 12, t: [0.7, 1], name: 'Shutter frame' });
+  X.add(shSide, { dir: [-1, 0, 0], dist: 10, t: [0.7, 1], name: 'Shutter side plate' });
+  X.add(curtain2, { dir: [0, 0, -1], dist: 8, t: [0.7, 1], name: 'Second curtain' });
+  X.add(curtain1, { dir: [0, 0, -1], dist: 4, t: [0.7, 1], name: 'First curtain' });
+  X.add(mirrorLevers, { dir: [-1, 0, 0], dist: 9, t: [0.7, 1], name: 'Mirror levers' });
   X.add(boxG, { dir: [0, 0, 1], dist: 72, t: [0.3, 0.7] });
   X.add(mountRing, { dir: [0, 0, 1], dist: 8, t: [0.66, 1], name: 'Lens mount' });
   X.add(lensRelease, { dir: [-S45, 0, S45], dist: 6, t: [0.66, 1], name: 'Lens release' });   // out along its own axis, square to the chamfer
