@@ -450,6 +450,10 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 29 | film-camera-expert, hardware-engineer, 3d-designer, brand-ux-designer | Read-only review of the 03 and 04 specs before any modelling; all four asked for a two-axis explode (section 20) | Accepted all the recommendations, including ISO 25 to 800; rejected leader lines; asked for the build in one go instead of a day-by-day schedule |
 | Nov 29–30 | 3d-designer (with Claude) | Restructured the master (shared core, one model per page, explode engine), then built Models 03 and 04 with exploded views, mechanisms and a blueprint look (section 21) | Not yet reviewed by Caitlin |
 | Nov 29–30 | film-camera-expert, hardware-engineer, code-reviewer | Reviewed the 03 and 04 builds from stills and the shared code; each returned "pass with fixes", and the fixes were applied (section 21) | Not yet reviewed by Caitlin |
+| Nov 30 | 3d-designer (with Claude) | Applied Caitlin's review edits to 03 and 04 (surface, layout, then working insides, section 22) | Chose the logo treatments, kept brass, asked for the finder to explode; said the build had not considered how the cameras work |
+| Nov 30 | film-camera-expert | Ergonomics audit of all four cameras; research on how new film cameras are built (Pentax 17, Rollei 35AF, Leica); updated the 03 and 04 spec files | Asked for the audit to cover all cameras; chose to raise 02's button; chose the metal blade shutter and the three meter lights |
+| Nov 30 | hardware-engineer | Unit architecture, wind train, blade shutter fit check and the build brief for the insides (paper estimates) | Decisions as above |
+| Nov 30 | brand-ux-designer | Film cassette label spec with more clear space around the wordmark | Asked for it ("Ask brand"); not yet reviewed |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -719,3 +723,28 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    - The spec files in `research/cameras/` do not yet describe the separate iris, the shutter drums or 04's moved controls. film-camera-expert owns that update.
    - The product pages for 03 and 04 in `site/` are not started.
    **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-final/`, `model-04-final/`, `phone/`); the `_v2` files in `model-04-final/` are the current ones.
+
+---
+
+## 22. Caitlin's review of Models 03 and 04, and how the cameras work (Nov 30)
+
+1. **Request:** two lists of edits, one per camera, after seeing the first build (section 21). Among them: "I like the frame logo", "The top piece and bottom pieces (metal?) don't look realistic", "The parts on the top of the camera also look fake and cartoonish", "The capture button looks hard to press", "The top right part of the camera is really busy", and, on the film label, "designed too tightly (Ask brand)".
+   **Choice:** fix all of them. Claude had shipped 03 and 04 with the wordmark only; that was a miss, not a decision.
+   **Outcome:** thin 0.8 mm plates, a rebuilt accessory shoe (shared with 02), real lens threads, film wound on a take-up spool, leatherette that peels as a front wrap and a door panel, the pentaprism drawn as black-painted glass, the colour picker removed where a model has one colour, a new film label (`film-label-spec.md`, brand-ux-designer).
+2. **Request:** "From an ergonomics perspective (is there any agent that can speak to that) it seems difficult to use", then "have them do a bigger audit on that for all cameras".
+   **Choice:** film-camera-expert audited all four (`research/cameras/ergonomics-audit.md`). 04's capture button comes out of the lever hub to a separate position further forward. Rejected: the button-in-hub layout Claude had defended as Leica-style, because the button stood 0.5 mm above a collar that turns with the lever. 04's speed dial slims from 22 to 18 mm and the frame counter moves into the lever hub. 03's button moves inboard and its counter window moves out of the corner. 02's button top rises from 4.3 to 5.5 mm (Caitlin, decision card). 01: no change.
+   **Note:** every size in the audit is an estimate fitted to the model; no maker publishes control dimensions.
+3. **Request:** "from what i can tell there is nothing driving that counter right now", "Seems like wind lever isn't connected to anything either", then: "I do need you to think about how we've designed these cameras to work - how to stick to our premise of clean aesthetic and thoughtful design, and know that many of the reference images are from older cameras so if we are thinking about newer products - there are likely better ways to design these cameras with newer technology. How the camera works is clearly not something you've considered so here is your chance to consider it."
+   **Choice:** a design premise for 03 and 04, "built to be opened": a few self-contained units on a machined chassis, opened with one Torx driver, each unit ending in a visible coupling to the next. The film transport lifts out as one bridge. Proposed by Claude, corrected by both experts. Rejected from Claude's first proposal: "sealed modules" (contradicts opening), "one screw type" (one driver is honest), and plastic gears (a buyer would distrust them; the wind train is brass on steel).
+   **Choice (Caitlin, decision cards):** Model 04's shutter becomes a mechanically timed metal blade shutter, B and 1 to 1/2000, X at 1/125, replacing the cloth shutter at 1/1000. Rejected: keeping cloth, the hardware engineer's lower-risk option. The meter needle on 03 and 04 becomes three amber lights in the finder, on two SR44 cells in place of one. Rejected: the needle, which needed a custom movement no source was found for.
+   **Choice (Caitlin, in words):** keep the brass ("it just aesthetically looks cool"), drawn as real machined brass. The finder optics explode too.
+   **Choice (Caitlin, decision cards):** 03 carries a large empty frame in line with its two windows, like 02, with LATENT only on the lens ring. 04 keeps LATENT on the prism and adds the frame under the capture button.
+   **Outcome:** `research/hardware/architecture-03-04.md` (units, wind train 24T ratchet, 36T, 28T, 12T at module 0.4, blade shutter fit check, build brief), `research/cameras/modern-architecture.md`, updated `research/cameras/model-03.md` and `model-04.md`. The master now has a working wind train, counter drive, release path, 03 rangefinder linkage and 04 mirror and blade shutter, moved by the wind, fire and focus values.
+4. **Assumptions and gaps, logged on purpose:**
+   - Every internal dimension, tooth count and position is a paper estimate. The blade shutter's 3.5 mm thickness has no source.
+   - As first built, 04's shutter arms cross the picture area while the shutter is open. Sent to hardware-engineer; not yet fixed.
+   - The counter's step and 04's small latches are animated, not truly geared. Rewind does not animate.
+   - Caitlin's reference links (teardown photos) could not be viewed: the image hosts are blocked in the build environment. Only article text was read.
+   - Section 4.4 still describes button-in-hub as "K1000 / OM-1". That is wrong (those cameras have separate buttons) and is left for Caitlin to correct.
+   - Reviews after the insides build (camera expert, hardware, code) have not been run yet.
+   **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-edits/`, `model-04-edits/`, `insides/`).
