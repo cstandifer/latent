@@ -2839,14 +2839,14 @@ const circ = (cx, cy, r, n = 28) => arcP(cx, cy, r, 0, 360 - 360 / n, n - 1);
 const rectP = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const rrP = (w, h, r, cx = 0, cy = 0) => rrShape(w, h, r).getPoints().map(p => [p.x + cx, p.y + cy]);
 // plan outline [x, z] extruded up from y0 to y1, with real holes; bev rounds the top and bottom edges (and countersinks the holes)
-function exY(pts, y0, y1, holes = [], bev = 0, seg = 4) {
+function exY(pts, y0, y1, holes = [], bev = 0, seg = 4, soft = false) {
   const sh = new THREE.Shape(dedupe(pts).map(p => new THREE.Vector2(p[0], -p[1])));
   for (const h of holes) sh.holes.push(new THREE.Path(dedupe(h).map(p => new THREE.Vector2(p[0], -p[1]))));
   const g = new THREE.ExtrudeGeometry(sh, bev
     ? { depth: y1 - y0 - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: seg }
     : { depth: y1 - y0, bevelEnabled: false });
   g.rotateX(-Math.PI / 2); g.translate(0, y0 + bev, 0);
-  return crease(g);
+  return soft && bev ? edgeBreakY(crease(g), y0, y1) : crease(g);   // soft: the bevel is an edge break (works parts; see edgeBreakY)
 }
 // front outline [x, y] extruded from z0 to z1, with real holes
 function exZ(pts, z0, z1, holes = []) {
@@ -4325,14 +4325,14 @@ const circ = (cx, cy, r, n = 28) => arcP(cx, cy, r, 0, 360 - 360 / n, n - 1);
 const rectP = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const rrP = (w, h, r, cx = 0, cy = 0) => rrShape(w, h, r).getPoints().map(p => [p.x + cx, p.y + cy]);
 // plan outline [x, z] extruded up from y0 to y1, with real holes; bev rounds the top and bottom edges (and countersinks the holes)
-function exY(pts, y0, y1, holes = [], bev = 0, seg = 4) {
+function exY(pts, y0, y1, holes = [], bev = 0, seg = 4, soft = false) {
   const sh = new THREE.Shape(dedupe(pts).map(p => new THREE.Vector2(p[0], -p[1])));
   for (const h of holes) sh.holes.push(new THREE.Path(dedupe(h).map(p => new THREE.Vector2(p[0], -p[1]))));
   const g = new THREE.ExtrudeGeometry(sh, bev
     ? { depth: y1 - y0 - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: seg }
     : { depth: y1 - y0, bevelEnabled: false });
   g.rotateX(-Math.PI / 2); g.translate(0, y0 + bev, 0);
-  return crease(g);
+  return soft && bev ? edgeBreakY(crease(g), y0, y1) : crease(g);   // soft: the bevel is an edge break (works parts; see edgeBreakY)
 }
 // front outline [x, y] extruded from z0 to z1, with real holes
 function exZ(pts, z0, z1, holes = []) {
@@ -4680,6 +4680,47 @@ function roundP(poly, r = 0.5, n = 5) {
   });
   return out;
 }
+/* Edge breaks on the works (models 03 and 04). No made part has a knife edge: a stamping is tumbled, a plate is chamfered
+   before it is anodised, a casting has its radius. The flat parts of the works (flatY, leverY, cbox and their turns into
+   the other planes) carry a bevel of one flat each side; edgeBreakY gives that flat the normals of a round, so it costs
+   no triangle and shades as a soft radius that catches a thin line of light: at the face's edge the face's own normal,
+   at the wall's edge the wall's. The faces themselves keep flat normals (no dark seam, no pillowing). The flat is also
+   marked in wkFin (half), so the works' finish makes an edge a little finer than the face it bounds.
+   Sizes: a part's own chamfer times EDGE_BREAK, 0.1 to 0.3 mm on most parts and never over 0.45 of the thickness: assumed. */
+const EDGE_BREAK = 2;
+function edgeBreakY(g, y0, y1, fin = 0.5) {
+  const p = g.attributes.position, n = g.attributes.normal, f = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const ny = n.getY(i);
+    if (Math.abs(ny) < 0.15 || Math.abs(ny) > 0.98) continue;   // a wall, or a face
+    f[i] = fin;
+    if (Math.abs(p.getY(i) - y1) < 1e-3 || Math.abs(p.getY(i) - y0) < 1e-3) n.setXYZ(i, 0, Math.sign(ny), 0);
+    else { const l = Math.hypot(n.getX(i), n.getZ(i)) || 1; n.setXYZ(i, n.getX(i) / l, 0, n.getZ(i) / l); }
+  }
+  g.setAttribute('wkFin', new THREE.BufferAttribute(f, 1));
+  return g;
+}
+// The way a flat part's grain runs (the brushed finish of a stamping lies along its length), kept in the tangent: dir
+// laid into each face, and where a face is square to it (an end), a direction of that face's own. It follows the part
+// through later turns. longAxis: the long way of a plan outline.
+function grainT(g, dir) {
+  const n = g.attributes.normal, t = new Float32Array(n.count * 4), l = Math.hypot(dir[0], dir[1], dir[2]) || 1, d = [dir[0] / l, dir[1] / l, dir[2] / l];
+  for (let i = 0; i < n.count; i++) {
+    const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i), k = d[0] * nx + d[1] * ny + d[2] * nz;
+    let a = [d[0] - nx * k, d[1] - ny * k, d[2] - nz * k], m = Math.hypot(a[0], a[1], a[2]);
+    if (m < 0.35) { a = Math.abs(ny) > 0.9 ? [1, 0, 0] : [nz, 0, -nx]; m = Math.hypot(a[0], a[1], a[2]) || 1; }
+    t[i * 4] = a[0] / m; t[i * 4 + 1] = a[1] / m; t[i * 4 + 2] = a[2] / m; t[i * 4 + 3] = 1;
+  }
+  g.setAttribute('tangent', new THREE.BufferAttribute(t, 4));
+  return g;
+}
+function longAxis(pts) {
+  let cx = 0, cz = 0, xx = 0, zz = 0, xz = 0;
+  for (const q of pts) { cx += q[0] / pts.length; cz += q[1] / pts.length; }
+  for (const q of pts) { xx += (q[0] - cx) ** 2; zz += (q[1] - cz) ** 2; xz += (q[0] - cx) * (q[1] - cz); }
+  const a = 0.5 * Math.atan2(2 * xz, xx - zz);
+  return [Math.cos(a), 0, Math.sin(a)];
+}
 // outline of two circles and their outer tangents (a tapered link); n points on each half round
 function capsuleP(c1, r1, c2, r2, n = 8) {
   const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) || 1e-6, ang = Math.atan2(c2[1] - c1[1], c2[0] - c1[0]), a = Math.acos(Math.max(-1, Math.min(1, (r1 - r2) / d)));
@@ -4690,19 +4731,33 @@ function capsuleP(c1, r1, c2, r2, n = 8) {
 }
 // a stamped lever in plan: a chain of nodes [x, z, r] joined by tapered links, y0 to y1, chamfered all round
 function leverY(nodes, y0, y1, ch = 0.1) {
-  const c = Math.min(ch, (y1 - y0) * 0.45, ...nodes.map(q => q[2] * 0.45));
-  if (nodes.length === 1) return exY(circ(nodes[0][0], nodes[0][1], nodes[0][2], 20), y0, y1, [], c, 1);
-  return merge(nodes.slice(1).map((q, i) => exY(capsuleP(nodes[i], nodes[i][2], q, q[2]), y0, y1, [], c, 1)));
+  const c = Math.min(ch * EDGE_BREAK, (y1 - y0) * 0.45, ...nodes.map(q => q[2] * 0.45));
+  if (nodes.length === 1) return grainT(exY(circ(nodes[0][0], nodes[0][1], nodes[0][2], 20), y0, y1, [], c, 1, true), [1, 0, 0]);
+  return mergeT(nodes.slice(1).map((q, i) => grainT(exY(capsuleP(nodes[i], nodes[i][2], q, q[2]), y0, y1, [], c, 1, true), [q[0] - nodes[i][0], 0, q[1] - nodes[i][1]])));
 }
 // the same things standing in other planes. inZ: plan [x, y], thickness z0..z1 (give exY heights -z1..-z0); inX: plan [y, z], thickness x0..x1
 const inZ = g => g.rotateX(-Math.PI / 2), inX = g => g.rotateZ(Math.PI / 2);
 const leverZ = (nodes, z0, z1, ch) => inZ(leverY(nodes, -z1, -z0, ch));
 const leverX = (nodes, x0, x1, ch) => inX(leverY(nodes, -x1, -x0, ch));
-const flatY = (pts, y0, y1, holes = [], ch = 0.1) => exY(pts, y0, y1, holes, Math.min(ch, (y1 - y0) * 0.45), 1);
+const flatY = (pts, y0, y1, holes = [], ch = 0.1) => grainT(exY(pts, y0, y1, holes, Math.min(ch * EDGE_BREAK, (y1 - y0) * 0.45), 1, true), longAxis(pts));
 const flatZ = (pts, z0, z1, holes = [], ch = 0.1) => inZ(flatY(pts, -z1, -z0, holes, ch));
 const flatX = (pts, x0, x1, holes = [], ch = 0.1) => inX(flatY(pts, -x1, -x0, holes, ch));
 // a chamfered block (r rounds its plan corners)
-const cbox = (x0, x1, y0, y1, z0, z1, c = 0.1, r = 0) => flatY(r ? roundP(rectP(x0, x1, z0, z1), r, 4) : rectP(x0, x1, z0, z1), y0, y1, [], Math.min(c, (x1 - x0) * 0.45, (z1 - z0) * 0.45));
+// (a block with square plan corners has those broken too, when it is large enough to show them: the same small radius,
+// three flats to the corner, and its four walls keep their own flat normals)
+function cbox(x0, x1, y0, y1, z0, z1, c = 0.1, r = 0) {
+  const k = Math.min(c, (x1 - x0) * 0.45 / EDGE_BREAK, (z1 - z0) * 0.45 / EDGE_BREAK), e = k * EDGE_BREAK, own = !r && Math.min(x1 - x0, z1 - z0) > 5 * e && y1 - y0 > 2.5 * e;
+  const g = flatY(r ? roundP(rectP(x0, x1, z0, z1), r, 4) : own ? roundP(rectP(x0, x1, z0, z1), e, 3) : rectP(x0, x1, z0, z1), y0, y1, [], k);
+  if (!own) return g;
+  const p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i += 3) {
+    if (Math.abs(n.getY(i)) > 0.1 || Math.abs(n.getY(i + 1)) > 0.1 || Math.abs(n.getY(i + 2)) > 0.1) continue;
+    const ax = Math.abs(p.getX(i) - p.getX(i + 1)) + Math.abs(p.getX(i) - p.getX(i + 2)) < 1e-4 ? 0 : Math.abs(p.getZ(i) - p.getZ(i + 1)) + Math.abs(p.getZ(i) - p.getZ(i + 2)) < 1e-4 ? 2 : -1;
+    if (ax < 0) continue;
+    for (let j = i; j < i + 3; j++) n.setXYZ(j, ax === 0 ? Math.sign(n.getX(j)) : 0, 0, ax === 2 ? Math.sign(n.getZ(j)) : 0);
+  }
+  return g;
+}
 // a turned part about the y axis: sections [r, y0, y1] from the bottom up, a small chamfer at both ends of each (so a
 // shoulder gets its relief groove); turnedZ and turnedX lay it along the other axes (sections then run along z or x)
 function turnedY(secs, x = 0, z = 0, seg = 18, c = 0.08) {
@@ -6107,7 +6162,7 @@ const drivePawls = [];
   const KICK_P = [-62.6, -10.2], LOCK_P = [-47.53, -12.26], NOBACK_P = [-63.5, -17.6];
   const lowHoles = () => [circ(LEVER[0], LEVER[1], 1.0, 16), circ(SPR[0], SPR[1], 1.75, 16), circ(TAKE[0], TAKE[1], 1.3, 14), ...BR_SCREWS.map(p => circ(p[0], p[1], 1.05, 12))];
   const base = new THREE.Group();
-  base.add(mesh(mergeT(exY(lowP, 54, 55.5, lowHoles()), exY(lowP, 55.5, 56, [...lowHoles().slice(0, 3), ...BR_SCREWS.map(p => circ(p[0], p[1], 2.1, 20))]), BR_SCREWS.map(p => cboreY(p[0], p[1], 56))), M.wPlate));   // black, 2 mm; a counterbored seat for each screw
+  base.add(mesh(mergeT(exY(lowP, 54, 55.5, lowHoles()), flatY(lowP, 55.2, 56, [...lowHoles().slice(0, 3), ...BR_SCREWS.map(p => circ(p[0], p[1], 2.1, 20))], 0.12), BR_SCREWS.map(p => cboreY(p[0], p[1], 56))), M.wPlate));   // black, 2 mm; a counterbored seat for each screw
   base.add(mesh(mergeT(PILLARS.map(p => turnedY([[2.0, 56, 56.6], [1.5, 56.6, 62.4]], p[0], p[1], 14)), ringY(1.0, 1.9, 56, 56.25, LEVER[0], LEVER[1])), M.wSteel));
   base.add(mesh(mergeT(ringY(1.75, 2.5, 56, 56.3, SPR[0], SPR[1]), ringY(0.55, 1.1, 56, 56.2, LOCK_P[0], LOCK_P[1]), ringY(0.55, 1.1, 56, 56.2, KICK_P[0], KICK_P[1])), M.wBrass));   // pressed-in bushes
   base.add(mesh(mergeT(wireG([[-50.2, 57.0, -17.6], [-51.1, 56.8, -16.4], [-51.6, 56.7, -15.6]], 0.12), wireG([[NOBACK_P[0] - 1.2, 58.6, NOBACK_P[1] + 1.6], [NOBACK_P[0] - 0.8, 58.6, NOBACK_P[1] + 0.3], [NOBACK_P[0], 58.6, NOBACK_P[1] - 0.75], [NOBACK_P[0] + 0.8, 58.6, NOBACK_P[1] + 0.2], [NOBACK_P[0] + 2.6, 58.6, NOBACK_P[1] + 1.5]], 0.1),
