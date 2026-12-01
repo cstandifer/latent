@@ -455,6 +455,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 30 | hardware-engineer | Unit architecture, wind train, blade shutter fit check and the build brief for the insides (paper estimates) | Decisions as above |
 | Nov 30 | brand-ux-designer | Film cassette label spec with more clear space around the wordmark | Asked for it ("Ask brand"); not yet reviewed |
 | Nov 30 | 3d-designer | Finish pass on the insides of 03 and 04, 04 blade shutter rebuilt, frame mark centred under the capture button (section 22.5) | Set the direction ("doesn't look finished", logo under the button); review pending |
+| Nov 30 | 3d-designer | Matte pass on the insides of 03 and 04: satin metals, matte black plates, contact shade (section 22.6) | Set the direction ("very rendered and shiny"); review pending |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -755,3 +756,8 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    **Outcome:** master commits 5995662 (03) and 6ce9177 (04). Models 01 and 02 render pixel-identical to before. Before and after stills in `latent-03-04-build/insides-finish/`. The preview follows the camera page's own 01 to 04 switch and hides its controls on 01 and 02.
    **Still short, logged on purpose:** 03's trip rod is a plain strip; 04's shutter control block is cramped and dark; 04's mirror levers were only restyled; 04's counter step is still eased, not geared; some turned faces blow out to white; nothing is merged for speed (04 draws about 190 to 210 objects, about 170k triangles exploded) and no phone test has been run. The expert, hardware and code reviews are still to run.
    **For code-builder:** the hidden works use `layers.mask = 0` while explode is exactly 0, set from `scene.onBeforeRender`. Picking and export code must allow for it.
+6. **Matte pass on the insides (Nov 30, evening).**
+   **Request (Caitlin):** "the insides still look very rendered and shiny."
+   **Choice (AI, 3d-designer, within her direction):** materials and light only, no geometry. Every works metal had been set as polished metal mirroring the studio. Steels and brass are now satin (roughness about 0.5 to 0.66), black plates are non-metallic matte anodise (0.76), and only gear tooth flanks, faced shaft ends and screw heads stay bright. Roughness varies slightly across each part, and parts darken where they meet (a contact shade baked once at build, no extra render pass). All finish values are judged by eye: assumptions, not measured.
+   **Outcome:** master commit 92f06e3. Models 01 and 02 and both blueprint views are pixel-identical; draw calls and triangles are unchanged. Before and after stills in `latent-03-04-build/insides-matte/`.
+   **Still short:** the inner faces of the lens rings still blow out white when the lens is apart (they share a mesh with the lens exterior); flat plates and levers have knife-sharp edges with no edge break, which is now the main reason they read as rendered. An edge-break pass (about 5 to 10k triangles) is proposed and is Caitlin's call.
