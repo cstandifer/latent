@@ -2747,6 +2747,7 @@ Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK, buildStudi
 WK.finish(M.zinc, { vary: 0.25, contact: 0.6, grain: [6, 0.16, 0.12] });      // the bench: die-cast and blasted, a fine even grain
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.08, 0.12] });      // sintered: a coarser matt grain
 WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });   // the bench, the trip tang and the spool sit in the same shade as the works
+lensBrassApart(WK, M);
 WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the plates: shaded into its own rim
 WK.finish(M.core, { vary: 0, contact: 0, bake: false, grain: [6, 0.14, 0.1] });   // the chassis: the casting's blasted grain, and nothing else changed
 let sprocketObj, takeupObj, mirrorObj, frontScrews;   // moving parts the mechanisms reach into
@@ -4522,6 +4523,12 @@ function turnedNormal(strength = 3.2, bands = [[3, 0.3], [7, 0.3], [19, 0.25], [
 // fully metallic, satin (it is seen only with the camera apart: inside the lens, inside the plates), with the tool's fine lines and a highlight drawn out across them. kind 'turned'
 // (lens parts: needs turnedUV), 'sheet' (the inside of a pressed plate: brushed along x, needs sheetGrainUV) or 'thread'
 // (takes the thread's vertex colours: bright crests, darker roots).
+// With the camera apart the lens brass is the gears' brass (wBrass): its colour, its finish and the room it mirrors, keyed
+// to kit.open like every apart-only value, so the closed camera keeps the made material to the last bit.
+function lensBrassApart(kit, M) {
+  kit.apart(M.brass, { color: 0xcdb680, roughness: 0.36, anisotropy: 0.15, ns: 0.3, envMapIntensity: 1.0 });
+  kit.apart(M.brassThread, { color: 0xcdb680, roughness: 0.4, envMapIntensity: 1.0 });
+}
 function brassMaterial(kind, env, turnN) {
   const o = { color: kind === 'sheet' ? 0xc0aa78 : 0xc6b58b, metalness: 1, envMap: env, side: DS };
   if (kind === 'sheet') return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.52, anisotropy: 0.5, normalMap: turnN, normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.95 });
@@ -4885,6 +4892,10 @@ if (lnK > 0.0) {
               board's solder mask (0.4 mm to a thread). All of it is a few hundredths of a millimetre across: it shows in a close view and
               the texture's own mip levels take it away at hero distance. `clean` takes the turning lines of the
               material's normal map off the faces marked bright (a hobbed flank is cleaner than a faced web);
+     stamping a brushed finish also takes `bow` (a slow wander of the face's normal, about 70 mm to a wave, so a long flat
+              lever samples a spread of the room and carries a soft gradient along its length; the third brush value is
+              how fine the brush lies across the part) and `edge` (the tumbled edge break is that much brighter). Both
+              come in with `open`, like the surface;
      soften   the key light falls on the works as a larger, softer source: the highlight of the direct lights is spread
               (their lobe is widened by this much roughness, which keeps its energy and lowers its peak), so a flat
               plate carries a broad sheen and no hot spot. Only these materials;
@@ -4927,14 +4938,14 @@ function worksKit(smudge, scene = null) {
   kit.finish = (mat, o = {}) => {
     const k = { value: new THREE.Vector3(o.vary ?? 0.3, o.bright ?? 0.62, o.contact ?? 0.6) };
     const g = o.grain || [6, 0, 0], b = o.brush || [0, 0];
-    const kg = { value: new THREE.Vector4(1 / g[0], g[1], g[2], o.clean ?? 0) }, kh = { value: new THREE.Vector4(b[0], b[1], o.weave ?? 0, o.soften ?? kit.soften) };
+    const kg = { value: new THREE.Vector4(1 / g[0], g[1], g[2], o.clean ?? 0) }, kh = { value: new THREE.Vector4(b[0], b[1], o.weave ?? 0, o.soften ?? kit.soften) }, ke = { value: new THREE.Vector4(o.bow ?? 0, 0.09, o.edge ?? 0, b[2] ?? 0.16) };
     mat.userData.wk = k; mat.userData.wkBake = o.bake !== false; kit.mats.add(mat);
     if (o.apart) kit.tune.push([mat, { color: mat.color.clone(), roughness: mat.roughness, envMapIntensity: mat.envMapIntensity, anisotropy: mat.anisotropy, ns: mat.normalScale ? mat.normalScale.x : 0, envMap: mat.envMap, bright: k.value.y, contact: k.value.z }, { ...o.apart, color: new THREE.Color(o.apart.color ?? mat.color) }]);
     mat.defines = { ...mat.defines };
     if (o.brush) mat.defines.WK_BRUSH = '';
     if (o.weave) mat.defines.WK_WEAVE = '';
     mat.onBeforeCompile = sh => {
-      sh.uniforms.wkVol = kit.vol; sh.uniforms.wkMap = kit.map; sh.uniforms.wkTex = kit.tex; sh.uniforms.wkK = k; sh.uniforms.wkG = kg; sh.uniforms.wkH = kh; sh.uniforms.wkO = kit.open;
+      sh.uniforms.wkVol = kit.vol; sh.uniforms.wkMap = kit.map; sh.uniforms.wkTex = kit.tex; sh.uniforms.wkK = k; sh.uniforms.wkG = kg; sh.uniforms.wkH = kh; sh.uniforms.wkE = ke; sh.uniforms.wkO = kit.open;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nattribute vec3 wkP; attribute float wkFin; varying vec3 vWkP; varying vec4 vWkQ; varying vec3 vWkN; varying vec3 vWkT;\n#ifndef USE_TANGENT\nattribute vec4 tangent;\n#endif')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWkP = wkP; vWkQ = vec4(position, wkFin); vWkN = normal; vWkT = tangent.xyz;');
@@ -4943,6 +4954,9 @@ function worksKit(smudge, scene = null) {
 uniform highp sampler3D wkVol; uniform sampler2D wkMap; uniform sampler2D wkTex; uniform vec3 wkK; uniform vec4 wkG; uniform vec4 wkH; uniform float wkO; varying vec3 vWkP; varying vec4 vWkQ; varying vec3 vWkN; varying vec3 vWkT;
 #ifndef USE_NORMALMAP_OBJECTSPACE
 uniform mat3 normalMatrix;
+#endif
+#ifdef WK_BRUSH
+uniform vec4 wkE;
 #endif`)
         // the surface: the part's own millimetres, seen along the axis its face looks down most (no texture coordinates needed)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -4954,8 +4968,10 @@ vec3 wkD = (wkU * (wkS.r - 0.5) + wkV * (wkS.g - 0.5)) * wkG.y;
 float wkR = (wkS.a - 0.5) * wkG.z;
 #ifdef WK_BRUSH
 vec3 wkT = dot(vWkT, vWkT) > 0.25 ? normalize(vWkT) : wkU, wkC = cross(wkN, wkT);
-float wkB = texture2D(wkTex, vec2(dot(vWkQ.xyz, wkT) * 0.023, dot(vWkQ.xyz, wkC) * 0.16)).b - 0.5;
+float wkB = texture2D(wkTex, vec2(dot(vWkQ.xyz, wkT) * 0.023, dot(vWkQ.xyz, wkC) * wkE.w)).b - 0.5;
 wkD += wkC * wkB * wkH.x; wkR += wkB * wkH.y;
+vec3 wkW = sin(vWkQ.xyz * wkE.y + vWkQ.yzx * (wkE.y * 0.6) + vec3(0.0, 2.1, 4.2)) * wkE.x;   // a stamping is never dead flat: a slow bow
+wkD += wkW - wkN * dot(wkW, wkN);
 #endif
 #ifdef WK_WEAVE
 vec2 wkW = wkUV * 15.7;
@@ -4975,9 +4991,9 @@ material.roughness = wkR0;
 #ifdef USE_ANISOTROPY
 material.alphaT = wkT0;
 #endif`)
-        .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * mix(1.0, 0.4, vWkQ.w) * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * mix(1.0, 0.4, vWkQ.w) * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#ifdef WK_BRUSH\noutgoingLight *= 1.0 + wkE.z * wkO * (1.0 - abs(vWkQ.w - 0.5) * 2.0);\n#endif\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'wk3';
+    mat.customProgramCacheKey = () => 'wk4';
     return mat;
   };
   // the camera apart (k 0 to 1 over the first of the exploded view): the works' metals take their own room (kit.env) and
@@ -4992,12 +5008,14 @@ material.alphaT = wkT0;
       if (a.ns && b.ns != null) mat.normalScale.setScalar(L(a.ns, b.ns));
       if (b.bright != null) mat.userData.wk.value.y = L(a.bright, b.bright);
       if (b.contact != null) mat.userData.wk.value.z = L(a.contact, b.contact);
-      if (a.envMap) mat.envMap = k > 0 && kit.env ? kit.env : a.envMap;
+      if (a.envMap && b.room !== false) mat.envMap = k > 0 && kit.env ? kit.env : a.envMap;
     }
     // the key's shadows sit tight under small parts: the offset that keeps a camera body free of shadow acne (half a
     // millimetre) is wider than a wheel is thick
     if (scene) for (const l of scene.children) if (l.isSpotLight && l.castShadow) { l.userData.nb0 ??= l.shadow.normalBias; l.shadow.normalBias = L(l.userData.nb0, 0.012); }
   };
+  // a material that is not one of the works' finishes, but changes with the camera apart in the same way (the lens brass)
+  kit.apart = (mat, b) => { kit.tune.push([mat, { color: mat.color.clone(), roughness: mat.roughness, envMapIntensity: mat.envMapIntensity, anisotropy: mat.anisotropy || 0, ns: mat.normalMap ? mat.normalScale.x : 0, envMap: mat.envMap }, { ...b, color: new THREE.Color(b.color ?? mat.color) }]); return mat; };
   kit.bake = (cam, entries) => worksContact(kit, cam, entries);
   return kit;
 }
@@ -5094,7 +5112,8 @@ function worksContact(kit, cam, entries, H = 0.5) {
 // deeper, warmer machined CuZn, 0xcdb680, chosen by eye: assumed),
 // faced and hobbed (wBrass); plated turned steel for shafts, posts and screws (wSteel); tumbled steel for stamped levers
 // and bars (wSatin); sintered and hardened steel for pawls, ratchets and cams, nearly matt (wDark); bright spring wire
-// (wWire); bead-blasted black anodised plates, not metallic to the eye (wPlate); a matt black circuit board with its
+// (wArm: the 04 shutter's thin arms, the same satin steel, kept in the camera's own pale room (`room: false`) because they
+// lie flat behind the front plate and would mirror only the dark room's floor); (wWire); bead-blasted black anodised plates, not metallic to the eye (wPlate); a matt black circuit board with its
 // small parts (wBoard, wChip, wPad). Only the faces marked bright and the wire shine. Each has its surface (see the
 // works' finish): fine turning lines on the turned brass and steel, a brushed grain along the stampings, a coarser matt
 // grain on the sintered parts, a very fine one on the anodising, the cloth's weave under the board's mask. Values are
@@ -5121,7 +5140,8 @@ function worksMaterials(env, turnN, blastN, kit, envApart = null) {
   return {
     wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.5), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65, clean: 1, grain: [5, 0, 0.05], apart: { color: 0xcdb680, bright: 0.85, contact: 0.8, roughness: 0.36, anisotropy: 0.15, ns: 0.3, envMapIntensity: 1.0 } }),
     wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.16), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6, clean: 0.5, grain: [5, 0, 0.05], apart: { bright: 0.85, contact: 0.8, color: 0xc4c4c2, roughness: 0.34, anisotropy: 0.04, ns: 0.1, envMapIntensity: 1.0 } }),
-    wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.03, 0.05], brush: [0.05, 0.06], apart: { color: 0xb4b5b6, contact: 0.75, roughness: 0.45, envMapIntensity: 1.0 } }),
+    wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.012, 0.04], brush: [0.022, 0.03, 0.34], bow: 0.1, edge: 0.3, apart: { color: 0xc0c4c9, bright: 0.5, contact: 0.75, roughness: 0.48, envMapIntensity: 1.15 } }),
+    wArm: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.012, 0.04], brush: [0.022, 0.03, 0.34], bow: 0.1, edge: 0.3, apart: { color: 0xa9adb3, bright: 0.5, contact: 0.4, roughness: 0.55, envMapIntensity: 0.62, room: false } }),
     wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6, grain: [2.5, 0.04, 0.08], apart: { color: 0x77787c, contact: 0.75, roughness: 0.56, envMapIntensity: 1.0 } }),
     wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4, apart: { envMapIntensity: 1.0 } }),
     wPlate: kit.finish(new P({ color: 0x202022, metalness: 0, roughness: 0.76, envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.3, contact: 0.7, grain: [4, 0.1, 0.1] }),
@@ -5337,6 +5357,7 @@ const WK = worksKit(smudge, scene);
 Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK, buildStudio(0.95, null, WORKS_RIG)));   // the finishes of the works, shared with model 03
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.08, 0.12] });      // sintered: a coarser matt grain
 WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });
+lensBrassApart(WK, M);
 WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the covers: shaded into its own rim
 WK.finish(M.core, { vary: 0, contact: 0, bake: false, grain: [6, 0.14, 0.1] });   // the chassis: the casting's blasted grain, and nothing else changed
 M.mirror.envMap = envOnPlate; M.mirror.envMapIntensity = 0.22;
@@ -6225,7 +6246,7 @@ const shBlades1 = [], shBlades2 = [];
     const c = new THREE.Group(), P = flip ? SH.p2 : SH.p1, fy = y => flip ? SH.h - y : y;
     for (const q of [0, flip ? SH.post : -SH.post]) {
       const a = new THREE.Group(); a.position.set(SH.piv, P + q, 0);
-      a.add(mesh(mergeT(leverZ([[0, 0, 1.1], [3.2, 0, 0.7], [SH.arm, 0, 0.7]], zArm - 0.1, zArm + 0.1, 0.04), SH.d.map(d => cylZ(0.42, zArm + 0.1, zArm + 0.15, d, 0, 10)), cylZ(0.75, zArm + 0.1, zArm + 0.16, 0, 0, 12)), M.wDark));
+      a.add(mesh(mergeT(leverZ([[0, 0, 1.1], [3.2, 0, 0.7], [SH.arm, 0, 0.7]], zArm - 0.1, zArm + 0.1, 0.04), SH.d.map(d => cylZ(0.42, zArm + 0.1, zArm + 0.15, d, 0, 10)), cylZ(0.75, zArm + 0.1, zArm + 0.16, 0, 0, 12)), M.wArm));
       c.add(a); arms.push(a);
     }
     for (let i = 0; i < 4; i++) {
