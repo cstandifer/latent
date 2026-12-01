@@ -2690,7 +2690,7 @@ const M = {
   plateInner: brassMaterial('sheet', envMetal, turnN),   // the plates are bare brass inside: brushed sheet
   band: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1a, roughness: 0.66, metalness: 0, map: grainShade, normalMap: grainN, normalScale: new THREE.Vector2(1.1, 1.1), sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }),
   alu: new THREE.MeshPhysicalMaterial({ color: 0xb1b1af, roughness: 0.5, roughnessMap: smudge, metalness: 1, normalMap: blastN, normalScale: new THREE.Vector2(0.28, 0.28), envMap: envMetal, envMapIntensity: 0.95 }),   // the front shell: pressed aluminium, fine blasted
-  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.36, metalness: 1, envMap: envMetal, envMapIntensity: 0.95, side: DS }),   // take-up spool: bright plated
+  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.85, side: DS }),   // take-up spool: satin plated
   core: new THREE.MeshStandardMaterial({ color: 0x2c2c2d, roughness: 0.74, metalness: 0.4 }),
   zinc: new THREE.MeshStandardMaterial({ color: 0x77777a, roughness: 0.62, metalness: 0.6 }),
   black: new THREE.MeshPhysicalMaterial({ color: 0x131313, roughness: 0.4, metalness: 0.55, side: DS }),
@@ -2698,7 +2698,7 @@ const M = {
   blackSoft: new THREE.MeshStandardMaterial({ color: 0x0e0e0e, roughness: 0.7, metalness: 0.1, side: DS }),
   baffle: new THREE.MeshStandardMaterial({ color: 0x09090a, roughness: 0.96, metalness: 0, side: DS }),   // matte black: it must not shine
   // black-finished brass of the shutter and iris housings: a soft sheen that follows the turning
-  housing: new THREE.MeshPhysicalMaterial({ color: 0x18181b, roughness: 0.34, metalness: 0.75, anisotropy: 0.6, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.25, 0.25), envMap: envMetal, envMapIntensity: 1.3, side: DS }),
+  housing: new THREE.MeshPhysicalMaterial({ color: 0x18181b, roughness: 0.6, metalness: 0.3, anisotropy: 0.2, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.25, 0.25), envMap: envMetal, envMapIntensity: 1.0, side: DS }),
   pit: new THREE.MeshStandardMaterial({ color: 0x040404, roughness: 0.85, side: DS }),
   steel: new THREE.MeshPhysicalMaterial({ color: 0xa3a3a1, roughness: 0.5, roughnessMap: smudge, metalness: 1, anisotropy: 0.5, anisotropyRotation: Math.PI / 2, side: DS }),
   steelPlain: new THREE.MeshPhysicalMaterial({ color: 0xc2c2c0, roughness: 0.42, metalness: 1, side: DS }),
@@ -2718,9 +2718,9 @@ const M = {
   mirror: new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.04, metalness: 1, side: DS }),
   splitter: new THREE.MeshPhysicalMaterial({ color: 0xd9c79a, roughness: 0.05, metalness: 0.85, transparent: true, opacity: 0.55, side: DS }),
   // the works: one brass (M.brass), one steel (steelPlain / steelFlat), one black, and three quiet extras
-  mim: new THREE.MeshStandardMaterial({ color: 0x7c7d82, roughness: 0.58, metalness: 0.9, envMap: envMetal, envMapIntensity: 1.1, side: DS }),   // sintered steel: pawls, latches, the ratchet. Darker and matt
-  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.32, metalness: 1, envMap: envMetal, envMapIntensity: 1.7, side: DS }),   // the shared brass on a flat hobbed wheel: the same pale satin gold, without the turning's drawn-out highlight
-  plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x17171a, roughness: 0.46, metalness: 0.3, envMapIntensity: 1.2, side: DS }),   // black anodised plates
+  mim: new THREE.MeshStandardMaterial({ color: 0x85868a, roughness: 0.7, metalness: 0.9, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // sintered steel: pawls, latches, the ratchet. Darker and matt
+  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass on a flat hobbed wheel: the same pale satin gold, without the turning's drawn-out highlight
+  plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x17171a, roughness: 0.76, metalness: 0, envMapIntensity: 1.0, side: DS }),   // black anodised plates
   flex: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.5, metalness: 0.1, side: DS }),         // amber: flex and boards
   washer: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7, metalness: 0 }),                   // the clutch's polymer washer
   led: new THREE.MeshStandardMaterial({ color: 0x5a3a10, emissive: 0xffa028, emissiveIntensity: 0.9, roughness: 0.5 }),   // amber, never teal: teal means press
@@ -2740,7 +2740,9 @@ const M = {
   }),
 };
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'steelKnurl', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
-Object.assign(M, worksMaterials(envMetal, turnN, blastN));   // the finishes of the works, shared with model 04
+const WK = worksKit(smudge);
+Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 04
+for (const k of ['zinc', 'mim', 'spool']) WK.finish(M[k], { vary: 0.25, contact: 0.6 });   // the bench, the trip tang and the spool sit in the same shade
 let sprocketObj, takeupObj, mirrorObj, frontScrews;   // moving parts the mechanisms reach into
 
 /* ---------- engraving ----------
@@ -4218,6 +4220,7 @@ function explode(X) {
   X.add(frontScrews, { dir: [0, 0, 1], dist: 8, t: [0.66, 1] });             // the four screws back out once the leatherette is clear
   X.add(lensG, { dir: [0, 0, 1], dist: 30, t: [0.3, 0.7] });
   for (const k of lensKids) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.6, 1] });
+  WK.bake(cam, X.entries);   // the works' contact shade, once, unit by unit as registered above
 }
 
 /* ---------- options ---------- */
@@ -4509,14 +4512,14 @@ function turnedNormal(strength = 3.2) {
   return normalFromHeight(c, strength);
 }
 // Machined satin brass, as one recipe for both cameras: a pale warm gold (a real 60/40 brass, not a yellow paint),
-// fully metallic, moderately rough, with the tool's fine lines and a highlight drawn out across them. kind 'turned'
+// fully metallic, satin (it is seen only with the camera apart: inside the lens, inside the plates), with the tool's fine lines and a highlight drawn out across them. kind 'turned'
 // (lens parts: needs turnedUV), 'sheet' (the inside of a pressed plate: brushed along x, needs sheetGrainUV) or 'thread'
 // (takes the thread's vertex colours: bright crests, darker roots).
 function brassMaterial(kind, env, turnN) {
   const o = { color: kind === 'sheet' ? 0xc0aa78 : 0xc6b58b, metalness: 1, envMap: env, side: DS };
-  if (kind === 'sheet') return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.3, anisotropy: 0.75, normalMap: turnN, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 1.7 });
-  if (kind === 'thread') return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.36, vertexColors: true, envMapIntensity: 1.0 });
-  return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.36, anisotropy: 0.7, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.45, 0.45), envMapIntensity: 1.0 });
+  if (kind === 'sheet') return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.52, anisotropy: 0.5, normalMap: turnN, normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.95 });
+  if (kind === 'thread') return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.48, vertexColors: true, envMapIntensity: 1.0 });
+  return new THREE.MeshPhysicalMaterial({ ...o, roughness: 0.5, anisotropy: 0.45, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 0.9 });
 }
 // Texture coordinates for a part turned about an axis ('z': the lens axis; 'y': a dial or knob on the deck): u runs once
 // round the axis, v along it and across a face (one tile to 4 mm). So on every surface of the part the tangent runs
@@ -4617,9 +4620,10 @@ function turnT(g, axis = 'y') {
 }
 function plainT(g) {
   if (g.index) g = g.toNonIndexed();
-  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'tangent') g.deleteAttribute(k);
+  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'tangent' && k !== 'wkFin') g.deleteAttribute(k);
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+  if (!g.attributes.wkFin) g.setAttribute('wkFin', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
   if (!g.attributes.tangent) {
     const n = g.attributes.normal, t = new Float32Array(n.count * 4);
     for (let i = 0; i < n.count; i++) { const up = Math.abs(n.getY(i)) > 0.9, a = up ? [1, 0, 0] : [n.getZ(i), 0, -n.getX(i)], l = Math.hypot(a[0], a[2]) || 1; t[i * 4] = a[0] / l; t[i * 4 + 2] = a[2] / l; t[i * 4 + 3] = 1; }
@@ -4628,6 +4632,22 @@ function plainT(g) {
   return g;
 }
 const mergeT = (...gs) => mergeGeometries(gs.flat().map(plainT));
+// The few faces of the works that are cut bright (a wheel's tooth flanks, the end of a shaft, a screw's head) are marked
+// face by face in wkFin; the works' finish (worksKit) gives those a finer finish than the satin of the rest. test gets a
+// face's centre [x, y, z] and its unit normal [x, y, z]. Call it on a part still standing on the y axis, before it is
+// laid over or moved; the mark stays with the faces. (Wrapping the part in turnT or merge afterwards drops it.)
+function brightFaces(g, test) {
+  g = plainT(g);
+  const p = g.attributes.position, f = g.attributes.wkFin, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i + 2 < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+    n.subVectors(b, a).cross(c.sub(a)); c.add(a);
+    if (n.lengthSq() < 1e-12) continue;
+    n.normalize();
+    if (test([(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3], [n.x, n.y, n.z])) { f.setX(i, 1); f.setX(i + 1, 1); f.setX(i + 2, 1); }
+  }
+  return g;
+}
 // a finished wheel about the y axis, y0 to y1, with turned faces (turnedUV). bore; with hub and rim radii it gets a web
 // recessed `rec` on both faces between them, `holes` round lightening holes of radius hr in it, and a hub hubH proud.
 function gearY(N, rp, m, y0, y1, o = {}) {
@@ -4640,7 +4660,7 @@ function gearY(N, rp, m, y0, y1, o = {}) {
     gs.push(exY(circ(0, 0, rim + 0.02, 40), y0 + rec, y1 - rec, [circ(0, 0, hub - 0.02, 24), ...hl]));
     gs.push(latheY([[bore, y0], [hub - 0.1, y0], [hub, y0 + 0.1], [hub, y1 + hubH - 0.1], [hub - 0.1, y1 + hubH], [bore, y1 + hubH], [bore, y0]], 24));
   } else gs.push(exY(out, y0, y1, bore ? [circ(0, 0, bore, 24)] : [], ch, 1));
-  return turnT(merge(gs), 'y');
+  return brightFaces(turnT(merge(gs), 'y'), (c, n) => Math.abs(n[1]) < 0.3 && Math.hypot(c[0], c[2]) > rp - 1.1 * m);   // the hob leaves the flanks and tips bright
 }
 // a polygon's corners rounded to radius r (a number, or one per corner; 0 leaves a corner sharp); convex and concave alike
 function roundP(poly, r = 0.5, n = 5) {
@@ -4688,7 +4708,8 @@ function turnedY(secs, x = 0, z = 0, seg = 18, c = 0.08) {
   const pts = [[0.001, secs[0][1]]];
   for (const [r, a, b] of secs) { const k = Math.min(c, r * 0.4, (b - a) * 0.4); pts.push([r - k, a], [r, a + k], [r, b - k], [r - k, b]); }
   pts.push([0.001, secs[secs.length - 1][2]]);
-  return turnT(latheY(pts, seg), 'y').translate(x, 0, z);
+  const lo = secs[0][1], hi = secs[secs.length - 1][2];   // the two ends are faced bright, chamfer and all
+  return brightFaces(turnT(latheY(pts, seg), 'y'), (q, n) => Math.abs(n[1]) > 0.3 && (q[1] > hi - c - 1e-3 || q[1] < lo + c + 1e-3)).translate(x, 0, z);
 }
 const turnedZ = (secs, x = 0, y = 0, seg = 20, c = 0.08) => turnedY(secs, 0, 0, seg, c).rotateX(Math.PI / 2).translate(x, y, 0);
 const turnedX = (secs, y = 0, z = 0, seg = 20, c = 0.08) => turnedY(secs, 0, 0, seg, c).rotateZ(-Math.PI / 2).translate(0, y, z);
@@ -4723,7 +4744,7 @@ function ribbonG(path, across, w, seg = 0) {
 function lowScrews(list, len = 4, dir = 1, hh = 0.6) {
   const heads = [], rec = [];
   list.forEach((p, i) => {
-    const h = turnT(latheY([[0.001, hh], [1.74, hh], [1.9, hh - 0.16], [1.9, 0], [1.0, 0], [1.0, -len], [0.001, -len]], 20), 'y'), t = torxY(0.8, 0, hh + 0.012, 0, i * 0.7);
+    const h = brightFaces(turnT(latheY([[0.001, hh], [1.74, hh], [1.9, hh - 0.16], [1.9, 0], [1.0, 0], [1.0, -len], [0.001, -len]], 20), 'y'), (q, n) => q[1] > hh - 0.17 && Math.abs(n[1]) > 0.3), t = torxY(0.8, 0, hh + 0.012, 0, i * 0.7);
     for (const g of [h, t]) {
       if (dir === -1) g.rotateX(Math.PI); else if (dir === 'z') g.rotateX(Math.PI / 2); else if (dir === '-z') g.rotateX(-Math.PI / 2); else if (dir === 'x') g.rotateZ(-Math.PI / 2); else if (dir === '-x') g.rotateZ(Math.PI / 2);
       g.translate(p[0], p[1], p[2]);
@@ -4732,22 +4753,144 @@ function lowScrews(list, len = 4, dir = 1, hh = 0.6) {
   });
   return [mergeT(heads), merge(rec)];
 }
-// The works' finishes, one recipe for both cameras: pale satin brass with turned faces (wBrass), polished turned steel
-// for shafts and posts (wSteel), tumbled satin steel for stamped levers and bars (wSatin), a darker hardened steel for
-// pawls, ratchets and cams (wDark), bright spring wire (wWire), matte black anodised plates (wPlate), and a matte black
-// circuit board with its small parts (wBoard, wChip, wPad).
-function worksMaterials(env, turnN, blastN) {
+/* ---------- the works' finish: satin, uneven, and sitting in its own shade (models 03 and 04) ----------
+   Three things a plain metal material does not give, added to a material's own shader so they cost no pass and no draw call:
+     vary     the roughness wanders by a few per cent over a part (one lookup of the shared smudge texture, laid over the
+              part in its own millimetres), so a flat plate or a lever does not carry one perfectly even highlight;
+     bright   the faces marked in wkFin (brightFaces: tooth flanks, shaft ends, screw heads) take a finer finish, the few
+              bright accents of an otherwise satin movement;
+     contact  parts darken where they meet and in their own recesses. worksContact bakes that once, when the camera is
+              built: every unit that moves as one in the exploded view (so the shade stays true however far it is taken
+              apart) is drawn into a coarse 3D texture of how much metal is near, and each vertex carries the point of
+              that texture a little way out along its normal. One texture lookup a pixel; nothing per frame.
+   worksKit(smudge) makes the kit for one camera: kit.finish(material, { vary, bright, contact }) adds the finish to a
+   material, kit.bake(cam, entries) fills the contact texture. A mesh that was never baked reads "no metal near". */
+function worksKit(smudge) {
+  const kit = { vol: { value: null }, map: { value: smudge }, mats: new Set() };
+  kit.finish = (mat, o = {}) => {
+    const k = { value: new THREE.Vector3(o.vary ?? 0.3, o.bright ?? 0.62, o.contact ?? 0.6) };
+    mat.userData.wk = k; kit.mats.add(mat);
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.wkVol = kit.vol; sh.uniforms.wkMap = kit.map; sh.uniforms.wkK = k;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec3 wkP; attribute float wkFin; varying vec3 vWkP; varying vec4 vWkQ;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWkP = wkP; vWkQ = vec4(position, wkFin);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform highp sampler3D wkVol; uniform sampler2D wkMap; uniform vec3 wkK; varying vec3 vWkP; varying vec4 vWkQ;')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + wkK.x * 4.0 * (texture2D(wkMap, (vWkQ.xz + vWkQ.y * vec2(0.37, 0.61)) / 24.0).g - 0.88)) * mix(1.0, wkK.y, vWkQ.w), 0.06, 1.0);')
+        .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#include <opaque_fragment>');
+    };
+    mat.customProgramCacheKey = () => 'wk';
+    return mat;
+  };
+  kit.bake = (cam, entries) => worksContact(kit, cam, entries);
+  return kit;
+}
+// The contact bake. A unit is everything that hangs from one entry of the exploded view (or from the camera itself) and
+// from no entry nearer; its opaque meshes are the metal that can shade its finished parts. Voxels are H mm; the texture is
+// one atlas of all the units' boxes, with a gutter between them.
+function worksContact(kit, cam, entries, H = 0.5) {
+  const PAD = 6, OUT = 3, GUT = 5, LIMIT = 5e6;
+  cam.updateWorldMatrix(true, true);
+  const inv = cam.matrixWorld.clone().invert(), roots = new Set(entries.map(e => e.object)), units = new Map(), bb = new THREE.Box3();
+  cam.traverse(o => {
+    const m = o.material;
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !m || Array.isArray(m) || m.transparent || m.visible === false) return;
+    let r = o; while (r !== cam && !roots.has(r)) r = r.parent;
+    let u = units.get(r); if (!u) units.set(r, u = { all: [], targets: [], box: new THREE.Box3() });
+    const mx = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    u.all.push([o, mx]);
+    if (m.userData.wk) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); u.box.union(bb.copy(o.geometry.boundingBox).applyMatrix4(mx)); u.targets.push([o, mx]); }
+  });
+  const list = [...units.values()].filter(u => u.targets.length);
+  if (!list.length) return;
+  // coarser voxels if the atlas would be too large for a phone
+  let AX, AY, AZ;
+  for (;; H *= 1.25) {
+    for (const u of list) { u.min = u.box.min.clone().addScalar(-PAD * H); u.n = u.box.getSize(new THREE.Vector3()).divideScalar(H).addScalar(2 * PAD).ceil(); }
+    // columns along x; inside a column, rows stacked along y; inside a row, the boxes one behind the other along z
+    const sorted = [...list].sort((p, q) => q.n.y - p.n.y), tall = sorted[0].n.y + 2 * GUT;
+    AZ = Math.max(...list.map(u => u.n.z)) + 2 * GUT;
+    let x = GUT, y = GUT, z = GUT, w = 0, h = 0;
+    for (const u of sorted) {
+      if (z > GUT && z + u.n.z + GUT > AZ) { y += h + GUT; z = GUT; h = 0; }
+      if (y > GUT && y + u.n.y + GUT > tall) { x += w + GUT; y = GUT; z = GUT; w = 0; h = 0; }
+      u.at = [x, y, z]; z += u.n.z + GUT; w = Math.max(w, u.n.x); h = Math.max(h, u.n.y);
+    }
+    AX = x + w + GUT; AY = tall;
+    if (AX * AY * AZ <= LIMIT && Math.max(AX, AY, AZ) <= 1024) break;
+  }
+  const N = AX * AY * AZ, SY = AX, SZ = AX * AY;
+  let vox = new Uint8Array(N), tmp = new Uint8Array(N);
+  const p = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (const u of list) {
+    const [ox, oy, oz] = u.at, nx = u.n.x, ny = u.n.y, nz = u.n.z;
+    for (const [o, mx] of u.all) {
+      const g = o.geometry, pos = g.attributes.position, idx = g.index, count = idx ? idx.count : pos.count;
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (!bb.copy(g.boundingBox).applyMatrix4(mx).intersectsBox(u.box)) continue;
+      for (let t = 0; t + 2 < count; t += 3) {
+        for (let k = 0; k < 3; k++) p[k].fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(mx).sub(u.min).divideScalar(H);
+        if (Math.max(p[0].x, p[1].x, p[2].x) < 0 || Math.min(p[0].x, p[1].x, p[2].x) >= nx || Math.max(p[0].y, p[1].y, p[2].y) < 0 || Math.min(p[0].y, p[1].y, p[2].y) >= ny || Math.max(p[0].z, p[1].z, p[2].z) < 0 || Math.min(p[0].z, p[1].z, p[2].z) >= nz) continue;
+        e1.subVectors(p[1], p[0]); e2.subVectors(p[2], p[0]);
+        const n1 = Math.ceil(e1.length() * 2) + 1, n2 = Math.ceil(e2.length() * 2) + 1;
+        for (let i = 0; i <= n1; i++) {
+          const a = i / n1, jn = Math.ceil(n2 * (1 - a));
+          for (let j = 0; j <= jn; j++) {
+            const b = Math.min(1 - a, j / n2), x = p[0].x + e1.x * a + e2.x * b, y = p[0].y + e1.y * a + e2.y * b, z = p[0].z + e1.z * a + e2.z * b;
+            if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue;
+            vox[(ox + (x | 0)) + (oy + (y | 0)) * SY + (oz + (z | 0)) * SZ] = 255;
+          }
+        }
+      }
+    }
+  }
+  // soften: [1, 4, 6, 4, 1] / 16 along each axis, twice (about 1.4 voxels of spread)
+  for (let it = 0; it < 2; it++) for (const st of [1, SY, SZ]) {
+    const s2 = 2 * st;
+    for (let i = s2; i < N - s2; i++) tmp[i] = (vox[i - s2] + vox[i + s2] + 4 * (vox[i - st] + vox[i + st]) + 6 * vox[i] + 8) >> 4;
+    const t = vox; vox = tmp; tmp = t;
+  }
+  // each finished vertex: the point of the atlas OUT voxels out along its normal
+  const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), seen = new Set();
+  for (const u of list) for (const [o, mx] of u.targets) {
+    if (seen.has(o.geometry)) o.geometry = o.geometry.clone();
+    seen.add(o.geometry);
+    const g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, out = new Uint16Array(pos.count * 3);
+    nm.setFromMatrix4(mx);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mx).sub(u.min).divideScalar(H);
+      if (nor) v.addScaledVector(n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(), OUT);
+      out[i * 3] = Math.round(Math.min(1, Math.max(0, (v.x + u.at[0]) / AX)) * 65535);
+      out[i * 3 + 1] = Math.round(Math.min(1, Math.max(0, (v.y + u.at[1]) / AY)) * 65535);
+      out[i * 3 + 2] = Math.round(Math.min(1, Math.max(0, (v.z + u.at[2]) / AZ)) * 65535);
+    }
+    g.setAttribute('wkP', new THREE.BufferAttribute(out, 3, true));
+  }
+  const tex = new THREE.Data3DTexture(vox, AX, AY, AZ);
+  tex.format = THREE.RedFormat; tex.type = THREE.UnsignedByteType; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.unpackAlignment = 1; tex.needsUpdate = true;
+  if (kit.vol.value) kit.vol.value.dispose();
+  kit.vol.value = tex;
+  kit.size = [AX, AY, AZ, H];
+}
+// The works' finishes, one recipe for both cameras, as the parts leave the shop: new, clean and mostly satin. Pale brass,
+// faced and hobbed (wBrass); plated turned steel for shafts, posts and screws (wSteel); tumbled steel for stamped levers
+// and bars (wSatin); sintered and hardened steel for pawls, ratchets and cams, nearly matt (wDark); bright spring wire
+// (wWire); bead-blasted black anodised plates, not metallic to the eye (wPlate); a matt black circuit board with its
+// small parts (wBoard, wChip, wPad). Only the faces marked bright and the wire shine. Values are judged by eye against
+// photographs of opened cameras, not measured: assumed.
+function worksMaterials(env, turnN, blastN, kit) {
   const P = THREE.MeshPhysicalMaterial, S = THREE.MeshStandardMaterial, v2 = (a) => new THREE.Vector2(a, a);
   return {
-    wBrass: new P({ color: 0xc9b98e, metalness: 1, roughness: 0.3, anisotropy: 0.6, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.6), envMap: env, envMapIntensity: 1.25, side: DS }),
-    wSteel: new P({ color: 0xbcbcba, metalness: 1, roughness: 0.24, anisotropy: 0.5, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.25), envMap: env, envMapIntensity: 0.95, side: DS }),
-    wSatin: new S({ color: 0xb6b7b8, metalness: 1, roughness: 0.38, envMap: env, envMapIntensity: 1.15, side: DS }),
-    wDark: new S({ color: 0x84858a, metalness: 1, roughness: 0.44, envMap: env, envMapIntensity: 1.15, side: DS }),
-    wWire: new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.26, envMap: env, envMapIntensity: 1.0, side: DS }),
-    wPlate: new P({ color: 0x1c1c1f, metalness: 0.4, roughness: 0.5, normalMap: blastN, normalScale: v2(0.1), envMap: env, envMapIntensity: 1.6, side: DS }),
-    wBoard: new S({ color: 0x16191a, metalness: 0.1, roughness: 0.62, side: DS }),
-    wChip: new S({ color: 0x0c0c0d, metalness: 0.1, roughness: 0.5, side: DS }),
-    wPad: new S({ color: 0xc9a85c, metalness: 1, roughness: 0.35, envMap: env, envMapIntensity: 1.2, side: DS }),
+    wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.4), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65 }),
+    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.2), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6 }),
+    wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6 }),
+    wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6 }),
+    wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4 }),
+    wPlate: kit.finish(new P({ color: 0x202022, metalness: 0, roughness: 0.76, normalMap: blastN, normalScale: v2(0.12), envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.3, contact: 0.7 }),
+    wBoard: kit.finish(new S({ color: 0x16191a, metalness: 0, roughness: 0.8, side: DS }), { vary: 0.2, contact: 0.6 }),
+    wChip: kit.finish(new S({ color: 0x0c0c0d, metalness: 0, roughness: 0.6, side: DS }), { vary: 0.2, contact: 0.5 }),
+    wPad: kit.finish(new S({ color: 0xc9a85c, metalness: 1, roughness: 0.45, envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.2, contact: 0.4 }),
   };
 }
 // the phase gear B (NB teeth, centre cB) needs so that it meshes with gear A (phase phaseA, NA teeth, centre cA) when both
@@ -4897,12 +5040,12 @@ const M = {
   band: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1a, roughness: 0.7, metalness: 0, map: grainShade, normalMap: grainN, normalScale: new THREE.Vector2(1.5, 1.5), sheen: 0.14, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }),
   core: new THREE.MeshStandardMaterial({ color: 0x29292b, roughness: 0.6, metalness: 0.55, normalMap: castN, normalScale: new THREE.Vector2(0.22, 0.22), envMap: envMetal, envMapIntensity: 0.9 }),   // die-cast aluminium body, matt black anodised
   doorIn: new THREE.MeshStandardMaterial({ color: 0x1f1f21, roughness: 0.5, metalness: 0.6, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the door: pressed sheet, satin black inside
-  pad: new THREE.MeshPhysicalMaterial({ color: 0xc4c5c6, roughness: 0.3, metalness: 1, anisotropy: 0.5, normalMap: turnN, normalScale: new THREE.Vector2(0.3, 0.3), envMap: envMetal, envMapIntensity: 1.0, side: DS }),   // faces machined bright after anodising
+  pad: new THREE.MeshPhysicalMaterial({ color: 0xc4c5c6, roughness: 0.42, metalness: 1, anisotropy: 0.5, normalMap: turnN, normalScale: new THREE.Vector2(0.3, 0.3), envMap: envMetal, envMapIntensity: 1.0, side: DS }),   // faces machined bright after anodising
   rail: new THREE.MeshPhysicalMaterial({ color: 0xd2d3d4, roughness: 0.14, metalness: 1, envMap: envMetal, envMapIntensity: 1.1, side: DS }),   // polished film rails
   foam: new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 1, metalness: 0 }),   // light-seal foam
   spring: new THREE.MeshPhysicalMaterial({ color: 0x7b8188, roughness: 0.3, metalness: 1, anisotropy: 0.5, envMap: envMetal, envMapIntensity: 1.0, side: DS }),   // spring steel
-  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.36, metalness: 1, envMap: envMetal, envMapIntensity: 0.95, side: DS }),   // take-up spool: bright plated
-  plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x141415, roughness: 0.36, metalness: 0.7, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // pressure plate: black anodised, smooth
+  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.85, side: DS }),   // take-up spool: satin plated
+  plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x141415, roughness: 0.62, metalness: 0.2, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // pressure plate: black anodised, smooth
   collar: new THREE.MeshPhysicalMaterial({ color: 0x1b1b1d, roughness: 0.34, metalness: 0.6, anisotropy: 0.5, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.14, 0.14), envMap: envMetal, envMapIntensity: 1.2, side: DS }),   // satin black anodised, turned: the release collar
   // satin steel and chrome on the deck's controls, turned: needs turnedUV(g, 'y')
   turned: new THREE.MeshPhysicalMaterial({ color: 0xa0a09e, roughness: 0.42, metalness: 1, anisotropy: 0.72, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.34, 0.34), envMap: envMetal, envMapIntensity: 0.72, side: DS }),
@@ -4933,8 +5076,8 @@ const M = {
   prismInside: new THREE.MeshPhysicalMaterial({ color: 0x9aa39f, roughness: 0.05, metalness: 1, envMap: envGlass, envMapIntensity: 2.4, side: THREE.BackSide }),
   prismPaint: new THREE.MeshPhysicalMaterial({ color: 0x0e0e0f, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4, normalMap: enamelN, normalScale: new THREE.Vector2(0.06, 0.06), envMapIntensity: 1.1 }),
   prismGlass: coated(140, 0.3, { env: 2.0, ior: 1.6, color: 0x07100d, film: 0.35, rough: 0.02, side: THREE.FrontSide }),
-  mim: new THREE.MeshStandardMaterial({ color: 0x7c7d82, roughness: 0.58, metalness: 0.9, envMap: envMetal, envMapIntensity: 1.1, side: DS }),   // sintered steel: pawls, latches, levers, the ratchet. Darker and matt
-  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.32, metalness: 1, envMap: envMetal, envMapIntensity: 1.7, side: DS }),   // the shared brass of both wind trains, on a flat hobbed wheel
+  mim: new THREE.MeshStandardMaterial({ color: 0x85868a, roughness: 0.7, metalness: 0.9, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // sintered steel: pawls, latches, levers, the ratchet. Darker and matt
+  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass of both wind trains, on a flat hobbed wheel
   flex: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.5, metalness: 0.1, side: DS }),         // amber: flex and boards
   washer: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7, metalness: 0 }),                   // the clutch's polymer washer
   led: new THREE.MeshStandardMaterial({ color: 0x5a3a10, emissive: 0xffa028, emissiveIntensity: 0.9, roughness: 0.5 }),   // amber, never teal: teal means press
@@ -4953,7 +5096,9 @@ const M = {
   window: new THREE.MeshPhysicalMaterial({ color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4, side: DS }),
 };
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
-Object.assign(M, worksMaterials(envMetal, turnN, blastN));   // the finishes of the works, shared with model 03
+const WK = worksKit(smudge);
+Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 03
+for (const k of ['mim', 'spool']) WK.finish(M[k], { vary: 0.25, contact: 0.6 });
 M.mirror.envMap = envOnPlate; M.mirror.envMapIntensity = 0.22;
 const BLACK_ANO = { paint: '#1d1d20', fill: PAPER_FILL, rough: 0.42, metal: 0.25, fillRough: 0.7 };                 // Paper-filled engraving on black anodising
 const ON_CHROME = { paint: '#b4b4b2', fill: INK_FILL, rough: 0.42, metal: 1, fillRough: 0.75 };
@@ -5818,7 +5963,7 @@ const shBlades1 = [], shBlades2 = [];
 {
   const AP = () => rectP(-18.5, 18.5, 19.5, 44.5), ZL = [-16.05, -15.65], ZU = [-15.5, -15.15];   // the opening; the plane the levers and the crank work in, in front of the front plate; the plane in front of that (ledges, first latch)
   const tint = (g, hex) => { g = plainT(g); const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  M.wBlade = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.8, roughness: 0.42, envMap: envMetal, envMapIntensity: 1.1, side: DS });
+  M.wBlade = WK.finish(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.8, roughness: 0.55, envMap: envMetal, envMapIntensity: 0.9, side: DS }), { vary: 0.2, contact: 0.5 });
   // frame: rear cover, separator and rim, and the two posts of the second pivots (each in its own chamber only)
   const fr = new THREE.Group();
   fr.add(mesh(mergeT(
@@ -6108,7 +6253,7 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   const web = (r0, r1, z0, z1) => exZ([...arcP(0, 0, r1, 278, 622, 60), ...arcP(0, 0, r0, 622, 278, 60)], z0, z1);
   // The helicoid's two threads are cut for real (threadZ): V form, pitch 1.1, 0.5 deep, 16 starts (lead 17.6 mm). The
   // male thread is brass, on the inner barrel; the female is cut in the aluminium focus ring: a brass-on-aluminium pair.
-  M.aluThread = new THREE.MeshPhysicalMaterial({ color: 0xbdbdbb, roughness: 0.36, metalness: 1, vertexColors: true, envMap: envMetal, envMapIntensity: 1.0, side: DS });
+  M.aluThread = new THREE.MeshPhysicalMaterial({ color: 0xbdbdbb, roughness: 0.48, metalness: 1, vertexColors: true, envMap: envMetal, envMapIntensity: 1.0, side: DS });
   // rear group and bayonet
   const rg = new THREE.Group();
   const lugs = [90, 210, 330].map(c => exZ([...arcP(0, 0, 21.6, c - 20, c + 20, 8), ...arcP(0, 0, 19.3, c + 20, c - 20, 8)], 22.25, 23.3));
@@ -6391,6 +6536,7 @@ function explode(X) {
   lockPin.position.addScaledVector = (v, s) => { lensG.rotation.z = rad(60) * smooth((s - 0.3) / 0.7); return move(v, Math.min(1, s / 0.3)); };
   X.add(lensG, { dir: [0, 0, 1], dist: 98, t: [0.1, 0.62] });
   for (const k of lensKids.slice(1)) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.58, 1] });
+  WK.bake(cam, X.entries);   // the works' contact shade, once, unit by unit as registered above
 }
 
 /* ---------- options ---------- */
