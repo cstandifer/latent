@@ -4681,7 +4681,10 @@ function gearY(N, rp, m, y0, y1, o = {}) {
     gs.push(exY(out, f0, y1, [circ(0, 0, rim, 48)], ch, 1));
     gs.push(latheY([[bore, y0], [hub - c, y0], [hub, y0 + c], ...(w0 - y0 > 2 * fl ? [[hub, w0 - fl], [hub + fl, w0]] : [[hub, w0]]), [rim + 0.02, w0], [rim + 0.02, w1],
       ...(top - w1 > 2 * fl ? [[hub + fl, w1], [hub, w1 + fl]] : [[hub, w1]]), [hub, top - c], [hub - c, top], [bore, top], [bore, y0]], 48));
-  } else gs.push(exY(out, y0, y1, bore ? [circ(0, 0, bore, 24)] : [], ch, 1));
+  } else {   // a plain wheel: the toothed ring, and its faces as a turned disc (a face cut into fans from tooth to tooth shades as a star)
+    const rc = rp - 1.6 * m, b = bore || 0.001;
+    gs.push(exY(out, y0, y1, [circ(0, 0, rc, 36)], ch, 1), latheY([[b, y0], [rc + 0.01, y0], [rc + 0.01, y1], [b, y1], ...(bore ? [[b, y0]] : [])], 36));
+  }
   const g = brightFaces(turnT(merge(gs), 'y'), (c, n) => Math.abs(n[1]) < 0.3 && Math.hypot(c[0], c[2]) > rp - 1.3 * m);
   const n = g.attributes.normal, t = g.attributes.tangent;   // on a wall the grain runs along the outline, not round the axis (a flank's normal lies nearly along that)
   for (let i = 0; i < n.count; i++) { const l = Math.hypot(n.getX(i), n.getZ(i)); if (Math.abs(n.getY(i)) < 0.5 && l > 0.1) t.setXYZ(i, n.getZ(i) / l, 0, -n.getX(i) / l); }
@@ -4786,6 +4789,7 @@ function cbox(x0, x1, y0, y1, z0, z1, c = 0.1, r = 0) {
 // a turned part about the y axis: sections [r, y0, y1] from the bottom up, a small chamfer at both ends of each (so a
 // shoulder gets its relief groove); turnedZ and turnedX lay it along the other axes (sections then run along z or x)
 function turnedY(secs, x = 0, z = 0, seg = 18, c = 0.08) {
+  seg = Math.max(seg, Math.min(40, Math.round(12 + 9 * Math.max(...secs.map(q => q[0])))));   // enough flats that a post's end reads round up close
   const pts = [[0.001, secs[0][1]]];
   for (const [r, a, b] of secs) { const k = Math.min(c, r * 0.4, (b - a) * 0.4); pts.push([r - k, a], [r, a + k], [r, b - k], [r - k, b]); }
   pts.push([0.001, secs[secs.length - 1][2]]);
@@ -4887,6 +4891,9 @@ if (lnK > 0.0) {
      open     surface and soften come in over the first 15 per cent of the exploded view (kit.open, set by the model as
               the camera comes apart), so what little of the works shows on the closed camera (the bench through the
               finder windows, the chassis in a seam) is drawn as it was;
+     apart    with the camera apart the works' metals take their own lit room (WORKS_RIG) and the colour, roughness,
+              contact and brightness tuned against it (kit.setOpen: every value is the made one at 0, so the closed
+              camera is untouched), and the key's shadow offset comes down so a thin wheel shades what is under it;
      contact  parts darken where they meet and in their own recesses. worksContact bakes that once, when the camera is
               built: every unit that moves as one in the exploded view (so the shade stays true however far it is taken
               apart) is drawn into a coarse 3D texture of how much metal is near, and each vertex carries the point of
@@ -5083,7 +5090,8 @@ function worksContact(kit, cam, entries, H = 0.5) {
   kit.vol.value = tex;
   kit.size = [AX, AY, AZ, H];
 }
-// The works' finishes, one recipe for both cameras, as the parts leave the shop: new, clean and mostly satin. Pale brass,
+// The works' finishes, one recipe for both cameras, as the parts leave the shop: new, clean and mostly satin. Brass (apart: a
+// deeper, warmer machined CuZn, 0xcdb680, chosen by eye: assumed),
 // faced and hobbed (wBrass); plated turned steel for shafts, posts and screws (wSteel); tumbled steel for stamped levers
 // and bars (wSatin); sintered and hardened steel for pawls, ratchets and cams, nearly matt (wDark); bright spring wire
 // (wWire); bead-blasted black anodised plates, not metallic to the eye (wPlate); a matt black circuit board with its
