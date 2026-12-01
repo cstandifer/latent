@@ -2691,7 +2691,7 @@ const M = {
   plateInner: brassMaterial('sheet', envMetal, turnN),   // the plates are bare brass inside: brushed sheet
   band: new THREE.MeshPhysicalMaterial({ color: 0x1c1c1a, roughness: 0.66, metalness: 0, map: grainShade, normalMap: grainN, normalScale: new THREE.Vector2(1.1, 1.1), sheen: 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }),
   alu: new THREE.MeshPhysicalMaterial({ color: 0xb1b1af, roughness: 0.5, roughnessMap: smudge, metalness: 1, normalMap: blastN, normalScale: new THREE.Vector2(0.28, 0.28), envMap: envMetal, envMapIntensity: 0.95 }),   // the front shell: pressed aluminium, fine blasted
-  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.85, side: DS }),   // take-up spool: satin plated
+  spool: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, roughness: 0.56, metalness: 1, envMap: envMetal, envMapIntensity: 0.75, side: DS }),   // take-up spool: satin plated
   core: new THREE.MeshStandardMaterial({ color: 0x2c2c2d, roughness: 0.74, metalness: 0.4 }),
   zinc: new THREE.MeshStandardMaterial({ color: 0x77777a, roughness: 0.62, metalness: 0.6 }),
   black: new THREE.MeshPhysicalMaterial({ color: 0x131313, roughness: 0.4, metalness: 0.55, side: DS }),
@@ -4886,7 +4886,7 @@ function worksMaterials(env, turnN, blastN, kit) {
   const P = THREE.MeshPhysicalMaterial, S = THREE.MeshStandardMaterial, v2 = (a) => new THREE.Vector2(a, a);
   return {
     wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.4), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65 }),
-    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.1), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6 }),
+    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.06), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6 }),
     wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6 }),
     wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6 }),
     wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4 }),
@@ -5047,7 +5047,7 @@ const M = {
   rail: new THREE.MeshPhysicalMaterial({ color: 0xd2d3d4, roughness: 0.14, metalness: 1, envMap: envMetal, envMapIntensity: 1.1, side: DS }),   // polished film rails
   foam: new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 1, metalness: 0 }),   // light-seal foam
   spring: new THREE.MeshPhysicalMaterial({ color: 0x7b8188, roughness: 0.3, metalness: 1, anisotropy: 0.5, envMap: envMetal, envMapIntensity: 1.0, side: DS }),   // spring steel
-  spool: new THREE.MeshPhysicalMaterial({ color: 0xbdbdba, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.85, side: DS }),   // take-up spool: satin plated
+  spool: new THREE.MeshPhysicalMaterial({ color: 0xb4b4b2, roughness: 0.56, metalness: 1, envMap: envMetal, envMapIntensity: 0.75, side: DS }),   // take-up spool: satin plated
   plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x141415, roughness: 0.62, metalness: 0.2, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // pressure plate: black anodised, smooth
   collar: new THREE.MeshPhysicalMaterial({ color: 0x1b1b1d, roughness: 0.34, metalness: 0.6, anisotropy: 0.5, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: new THREE.Vector2(0.14, 0.14), envMap: envMetal, envMapIntensity: 1.2, side: DS }),   // satin black anodised, turned: the release collar
   // satin steel and chrome on the deck's controls, turned: needs turnedUV(g, 'y')
