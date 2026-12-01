@@ -459,6 +459,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 30 | 3d-designer | Edge breaks, per-finish generated textures, softer highlight and lens ring fix on the insides of 03 and 04 (section 22.7) | Chose the PBR order and asked for better texture; review pending |
 | Nov 30 | 3d-designer | Rebuilt gears (involute teeth, thin rim, turned web), brass colour, a studio for the works metals, tighter shadows (section 22.8) | Called the gears and metal fake; approved nothing yet, review pending |
 | Dec 1 | 3d-designer | Lever, shutter arm and lens brass fixes; bottoms with tripod thread and battery cap; rewind crank; hidden halves of the controls (section 22.9) | Listed each fix; review pending |
+| Dec 1 | Claude (thread), 3d-designer | Home page outline and recommendations; blueprint fade value in the 3D master (section 22.10) | Chose 03 as lead, real camera first, blueprint take-apart, no rotation on home |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -783,3 +784,8 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
    **Cost:** about 18 to 22k more triangles per camera (over the 15k guide; exploded totals about 214k and 223k). Phone test still not run.
    **Assumptions:** all new sizes (plate step, cap, crank, ferrules, bushes, detent plate, tripod depth 5.2 / 6.4 mm) are by eye; no feet on the plates; 03 rewind release sits at (-26, -7.4) where research says (-26, -6).
    **Still short:** 03's window baffles are wider than the openings they explode through; strap lugs unchanged; 04's rewind release reads like a thin pin; small unrequested pixel changes near 04's hot shoe and latch when closed.
+10. **3D realism closed; home page direction; blueprint fade (Dec 1).**
+   **Choice (Caitlin):** "I think I will call this good enough": realism work on 03 and 04 stops at master 6c4cc58. Home page before the 03 and 04 product pages. Model 03 leads the home page. It opens on the real, closed camera, then comes apart in blueprint as you scroll; the real exploded view and free rotation are kept for the product page.
+   **AI contribution:** proposed the five-part home page (one camera, one line, one button; the take-apart; the four-camera lineup as stills; film photos; a quiet close), recommended 03 as the lead, opening on the real camera, and scroll-only motion on the home page. Home page design continues in its own thread.
+   **Outcome:** master commit a958931 adds `set({ blueprint: t })`, t from 0 (render) to 1 (line drawing), alongside `set({ explode })`. At 0 and at 1 the picture is pixel-identical to before on all four cameras. Stills in `latent-03-04-build/blueprint-fade/`.
+   **Known:** it is a straight cross-fade, so the dark body reads flat grey around the midpoint; the camera's framing differs by about 1.3% between scrolling down and back up (already present before this change).
