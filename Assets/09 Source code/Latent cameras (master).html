@@ -2721,7 +2721,7 @@ const M = {
   splitter: new THREE.MeshPhysicalMaterial({ color: 0xd9c79a, roughness: 0.05, metalness: 0.85, transparent: true, opacity: 0.55, side: DS }),
   // the works: one brass (M.brass), one steel (steelPlain / steelFlat), one black, and three quiet extras
   mim: new THREE.MeshStandardMaterial({ color: 0x85868a, roughness: 0.7, metalness: 0.9, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // sintered steel: pawls, latches, the ratchet. Darker and matt
-  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass on a flat hobbed wheel: the same pale satin gold, without the turning's drawn-out highlight
+  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xcdb680, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass on a flat hobbed wheel: the same pale satin gold, without the turning's drawn-out highlight
   plateBlack: new THREE.MeshPhysicalMaterial({ color: 0x17171a, roughness: 0.76, metalness: 0, envMapIntensity: 1.0, side: DS }),   // black anodised plates
   flex: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.5, metalness: 0.1, side: DS }),         // amber: flex and boards
   washer: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7, metalness: 0 }),                   // the clutch's polymer washer
@@ -2742,8 +2742,8 @@ const M = {
   }),
 };
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'steelKnurl', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
-const WK = worksKit(smudge);
-Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 04
+const WK = worksKit(smudge, scene);
+Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK, buildStudio(0.95, null, WORKS_RIG)));   // the finishes of the works, shared with model 04
 WK.finish(M.zinc, { vary: 0.25, contact: 0.6, grain: [6, 0.16, 0.12] });      // the bench: die-cast and blasted, a fine even grain
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.08, 0.12] });      // sintered: a coarser matt grain
 WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });   // the bench, the trip tang and the spool sit in the same shade as the works
@@ -3667,7 +3667,7 @@ const drivePawls = [];
   // wheel (and, past the end of the stroke, meets the stop pin under the upper plate)
   windTube = new THREE.Group();
   windTube.add(mesh(mergeT(
-    turnedY([[3, 53.1, 65.3], [2.55, 65.3, 66]], 0, 0, 28), turnT(exY(gearP(10, 1.72, 0.22), 66, 73.0, [], 0.05, 1), 'y'),
+    turnedY([[3, 53.1, 65.3], [2.55, 65.3, 66]], 0, 0, 28), turnT(exY(splineP(10, 1.72, 0.22), 66, 73.0, [], 0.05, 1), 'y'),
     turnedX([[0.42, 2.8, 4.95]], 61.75, 0, 12).rotateY(-rad(PIN_A)), eclipY(3.0, 63.78, 0, 0, 2.2),
   ), M.wSteel));
   put(windTube, LEVER);
@@ -3681,7 +3681,7 @@ const drivePawls = [];
   const LOCK_A = Math.atan2(-3.26 - LEVER[1], -42.77 - LEVER[0]);   // the plan angle the lock pawl's nose comes in at
   const lockDisc = []; for (let k = 0; k < 3; k++) { const a = LOCK_A * 180 / Math.PI + k * 120; lockDisc.push(...arcP(0, 0, 5.6, a + 7, a + 113, 14), [4.75 * Math.cos(rad(a + 119)), 4.75 * Math.sin(rad(a + 119))], [4.75 * Math.cos(rad(a + 121)), 4.75 * Math.sin(rad(a + 121))]); }
   gear1.add(mesh(mergeT(
-    gearY(36, 7.2, 0.4, 57, 59.2, { bore: 3.08, hub: 3.9, rim: 5.5, rec: 0.55, holes: 6, hr: 0.48 }),
+    gearY(36, 7.2, 0.4, 57, 59.2, { bore: 3.08, hub: 3.9, rim: 5.5 }),
     turnT(exY(lockDisc, 56.1, 56.9, [circ(0, 0, 3.08, 20)], 0.06, 1), 'y'), gearY(36, 4.469, 0.2483, 55.3, 56.0, { bore: 3.08, ch: 0, fine: false }),
     ringY(3.08, 3.9, 56.0, 57.0),
   ), M.wBrass));
@@ -3698,7 +3698,7 @@ const drivePawls = [];
   put(gear1, LEVER);
   // G2, the idler, and the phases that keep the three in mesh
   const PH2 = meshPhase(0, 36, LEVER, G2C, 28), PH3 = meshPhase(PH2, 28, G2C, SPROCKET, 12);
-  gear2 = new THREE.Group(); gear2.add(mesh(gearY(28, 5.6, 0.4, 57, 59.2, { phase: PH2, bore: 0.95, hub: 1.7, hubH: 0.1, rim: 4.3, rec: 0.55, holes: 5, hr: 0.72 }), M.wBrass));
+  gear2 = new THREE.Group(); gear2.add(mesh(gearY(28, 5.6, 0.4, 57, 59.2, { phase: PH2, bore: 0.95, hub: 1.7, hubH: 0.1, rim: 4.3 }), M.wBrass));
   put(gear2, G2C);
   // no-back pawl on G1's rim: it holds what has been wound between short strokes. A hairpin spring on its post, one leg on the pillar beside it
   noBackPawl = new THREE.Group();
@@ -4246,7 +4246,7 @@ function applyLook() {
   requestRender();
 }
 let shadowsFor = null;
-return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: v => { lensOpen(smooth(lensG.position.z / 12)); WK.open.value = smooth(v / 0.15); } };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out, and the works take their surface and their softer key
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: v => { lensOpen(smooth(lensG.position.z / 12)); WK.setOpen(smooth(v / 0.15)); } };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out, and the works take their surface and their softer key
 }
 
 
@@ -4601,12 +4601,26 @@ const torxZ = (r, x, y, z, turn = 0) => torxY(r, 0, 0, 0, turn).rotateX(Math.PI 
    edges, a recessed web, a hub); steel shafts and posts are turned, with shoulders and a small chamfer at every edge;
    levers are stamped: round-ended outlines with a chamfer, never a plain bar; springs are fine wire; plates are black
    anodised with a chamfer, counterbored seats for the screws, and a pressed-in brass bush at every shaft. */
-// plan outline of a spur gear: N teeth on pitch radius rp, module m; one tooth is centred on the plan angle `phase`.
-// A flank that fattens toward the root with a fillet into it and a narrow rounded tip; a little backlash, so two wheels
-// mesh by eye without ever touching.
+// plan outline of an involute spur gear: N teeth on pitch radius rp, module m, 20 degree pressure angle; one tooth is
+// centred on the plan angle `phase`. Tips at rp + m, roots at rp - 1.25 m (whole depth 2.25 m), the flank a true
+// involute off the base circle (rp cos 20), radial below it, with a fillet of 0.3 m into the root and a little
+// backlash, so two wheels mesh by eye without touching. fine: 5 spans to a flank (3 on a very small wheel).
 function gearP(N, rp, m, phase = 0, fine = true) {
+  const PA = Math.PI / 9, rb = rp * Math.cos(PA), ra = rp + m, rf = rp - 1.25 * m, p = 2 * Math.PI / N, inv = a => Math.tan(a) - a;
+  const fr = 0.3 * m, r0 = Math.max(rb, rf + fr), half0 = 0.238 * p + inv(PA), psi = r => half0 - inv(Math.acos(Math.min(1, rb / r)));
+  const roll = r => Math.sqrt(Math.max(0, (r / rb) ** 2 - 1)), t0 = roll(r0), t1 = roll(ra), nf = fine ? 5 : 3, half = [];   // [radius, angle from the tooth's centre], root to tip
+  const ca = psi(r0) + Math.asin(fr / (rf + fr)), cr = rf + fr;   // the fillet's centre
+  half.push([rf, p / 2]);
+  for (const t of fine ? [90, 45, 0] : [90, 0]) { const q = t * Math.PI / 180, x = cr - fr * Math.sin(q), y = -fr * Math.cos(q); half.push([Math.hypot(x, y), ca + Math.atan2(y, x)]); }
+  for (let i = r0 - (rf + fr) > 0.05 * m ? 0 : 1; i <= nf; i++) { const r = rb * Math.sqrt(1 + (t0 + (t1 - t0) * i / nf) ** 2); half.push([r, psi(r)]); }
+  const tooth = [...half.map(q => [q[0], -q[1]]), ...half.slice(1).reverse()], pts = [];
+  for (let i = 0; i < N; i++) for (const [r, f] of tooth) pts.push([r * Math.cos(phase + i * p + f), r * Math.sin(phase + i * p + f)]);
+  return pts;
+}
+// plan outline of a splined shaft or socket (not a gear): N straight-sided splines about radius rp
+function splineP(N, rp, m, phase = 0, fine = true) {
   const pts = [], rr = rp - 1.2 * m, rt = rp + 0.95 * m, p = 2 * Math.PI / N;
-  const half = fine ? [[rr, -0.4], [rr + 0.2 * m, -0.315], [rp - 0.15 * m, -0.245], [rp + 0.6 * m, -0.165], [rt, -0.085]] : [[rr, -0.3], [rp, -0.23], [rt, -0.12]];   // (a very small wheel takes the plain form)
+  const half = fine ? [[rr, -0.4], [rr + 0.2 * m, -0.315], [rp - 0.15 * m, -0.245], [rp + 0.6 * m, -0.165], [rt, -0.085]] : [[rr, -0.3], [rp, -0.23], [rt, -0.12]];
   const tooth = [...half, ...half.map(q => [q[0], -q[1]]).reverse()];
   for (let i = 0; i < N; i++) for (const [r, f] of tooth) pts.push([r * Math.cos(phase + (i + f) * p), r * Math.sin(phase + (i + f) * p)]);
   return pts;
@@ -4655,19 +4669,23 @@ function brightFaces(g, test) {
   }
   return g;
 }
-// a finished wheel about the y axis, y0 to y1, with turned faces (turnedUV). bore; with hub and rim radii it gets a web
-// recessed `rec` on both faces between them, `holes` round lightening holes of radius hr in it, and a hub hubH proud.
+// a finished wheel about the y axis. A plain wheel or a pinion is cut y0 to y1. With hub and rim radii it is a made
+// camera wheel: a toothed rim only `fw` wide (the face width, 1.2: assumed) at the top of y0..y1, a thin web (`web`)
+// recessed on both faces inside it, and a hub boss y0 to y1 + hubH that carries it on its shaft. Teeth chamfered on
+// both faces; flanks, tips and roots are marked bright (the hob leaves them clean) and their grain runs along the tooth.
 function gearY(N, rp, m, y0, y1, o = {}) {
-  const { phase = 0, bore = 0, hub = 0, hubH = 0, rim = 0, rec = 0.4, holes = 0, hr = 0, ch = 0.14 * m, fine = true } = o;
+  const { phase = 0, bore = 0, hub = 0, hubH = 0, rim = 0, fw = 1.2, web = 0.6, ch = 0.2 * m, fine = true } = o;
   const out = gearP(N, rp, m, phase, fine), gs = [];
   if (rim && hub) {
-    gs.push(exY(out, y0, y1, [circ(0, 0, rim, 40)], ch, 1));
-    const hc = (hub + rim) / 2, hl = [];
-    for (let i = 0; i < holes; i++) { const a = phase + (i + 0.5) * 2 * Math.PI / holes; hl.push(circ(hc * Math.cos(a), hc * Math.sin(a), hr, 14)); }
-    gs.push(exY(circ(0, 0, rim + 0.02, 40), y0 + rec, y1 - rec, [circ(0, 0, hub - 0.02, 24), ...hl]));
-    gs.push(latheY([[bore, y0], [hub - 0.1, y0], [hub, y0 + 0.1], [hub, y1 + hubH - 0.1], [hub - 0.1, y1 + hubH], [bore, y1 + hubH], [bore, y0]], 24));
+    const f0 = Math.max(y0, y1 - fw), w0 = f0 + Math.max(0, y1 - f0 - web) / 2, w1 = Math.min(y1, w0 + web), top = y1 + hubH, c = 0.08, fl = 0.12;
+    gs.push(exY(out, f0, y1, [circ(0, 0, rim, 48)], ch, 1));
+    gs.push(latheY([[bore, y0], [hub - c, y0], [hub, y0 + c], ...(w0 - y0 > 2 * fl ? [[hub, w0 - fl], [hub + fl, w0]] : [[hub, w0]]), [rim + 0.02, w0], [rim + 0.02, w1],
+      ...(top - w1 > 2 * fl ? [[hub + fl, w1], [hub, w1 + fl]] : [[hub, w1]]), [hub, top - c], [hub - c, top], [bore, top], [bore, y0]], 48));
   } else gs.push(exY(out, y0, y1, bore ? [circ(0, 0, bore, 24)] : [], ch, 1));
-  return brightFaces(turnT(merge(gs), 'y'), (c, n) => Math.abs(n[1]) < 0.3 && Math.hypot(c[0], c[2]) > rp - 1.1 * m);   // the hob leaves the flanks and tips bright
+  const g = brightFaces(turnT(merge(gs), 'y'), (c, n) => Math.abs(n[1]) < 0.3 && Math.hypot(c[0], c[2]) > rp - 1.3 * m);
+  const n = g.attributes.normal, t = g.attributes.tangent;   // on a wall the grain runs along the outline, not round the axis (a flank's normal lies nearly along that)
+  for (let i = 0; i < n.count; i++) { const l = Math.hypot(n.getX(i), n.getZ(i)); if (Math.abs(n.getY(i)) < 0.5 && l > 0.1) t.setXYZ(i, n.getZ(i) / l, 0, -n.getX(i) / l); }
+  return g;
 }
 // a polygon's corners rounded to radius r (a number, or one per corner; 0 leaves a corner sharp); convex and concave alike
 function roundP(poly, r = 0.5, n = 5) {
@@ -4897,13 +4915,14 @@ function worksGrain(n = 256) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = MAX_ANISO; t.needsUpdate = true;
   return t;
 }
-function worksKit(smudge) {
-  const kit = { vol: { value: null }, map: { value: smudge }, tex: { value: worksGrain() }, open: { value: 0 }, mats: new Set(), soften: 0.16 };
+function worksKit(smudge, scene = null) {
+  const kit = { vol: { value: null }, map: { value: smudge }, tex: { value: worksGrain() }, open: { value: 0 }, mats: new Set(), tune: [], env: null, soften: 0.16 };
   kit.finish = (mat, o = {}) => {
     const k = { value: new THREE.Vector3(o.vary ?? 0.3, o.bright ?? 0.62, o.contact ?? 0.6) };
     const g = o.grain || [6, 0, 0], b = o.brush || [0, 0];
     const kg = { value: new THREE.Vector4(1 / g[0], g[1], g[2], o.clean ?? 0) }, kh = { value: new THREE.Vector4(b[0], b[1], o.weave ?? 0, o.soften ?? kit.soften) };
     mat.userData.wk = k; mat.userData.wkBake = o.bake !== false; kit.mats.add(mat);
+    if (o.apart) kit.tune.push([mat, { color: mat.color.clone(), roughness: mat.roughness, envMapIntensity: mat.envMapIntensity, anisotropy: mat.anisotropy, ns: mat.normalScale ? mat.normalScale.x : 0, envMap: mat.envMap, bright: k.value.y, contact: k.value.z }, { ...o.apart, color: new THREE.Color(o.apart.color ?? mat.color) }]);
     mat.defines = { ...mat.defines };
     if (o.brush) mat.defines.WK_BRUSH = '';
     if (o.weave) mat.defines.WK_WEAVE = '';
@@ -4928,7 +4947,7 @@ vec3 wkD = (wkU * (wkS.r - 0.5) + wkV * (wkS.g - 0.5)) * wkG.y;
 float wkR = (wkS.a - 0.5) * wkG.z;
 #ifdef WK_BRUSH
 vec3 wkT = dot(vWkT, vWkT) > 0.25 ? normalize(vWkT) : wkU, wkC = cross(wkN, wkT);
-float wkB = texture2D(wkTex, vec2(dot(vWkQ.xyz, wkT) * 0.023, dot(vWkQ.xyz, wkC) * 0.3)).b - 0.5;
+float wkB = texture2D(wkTex, vec2(dot(vWkQ.xyz, wkT) * 0.023, dot(vWkQ.xyz, wkC) * 0.16)).b - 0.5;
 wkD += wkC * wkB * wkH.x; wkR += wkB * wkH.y;
 #endif
 #ifdef WK_WEAVE
@@ -4951,8 +4970,26 @@ material.alphaT = wkT0;
 #endif`)
         .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * mix(1.0, 0.4, vWkQ.w) * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#include <opaque_fragment>');
     };
-    mat.customProgramCacheKey = () => 'wk2';
+    mat.customProgramCacheKey = () => 'wk3';
     return mat;
+  };
+  // the camera apart (k 0 to 1 over the first of the exploded view): the works' metals take their own room (kit.env) and
+  // the values tuned against it (`apart`). At 0 every material is exactly as it was made, so the closed camera is untouched.
+  kit.setOpen = k => {
+    if (k === kit.open.value) return;
+    kit.open.value = k;
+    const L = (a, b) => a + (b - a) * k;
+    for (const [mat, a, b] of kit.tune) {
+      mat.color.copy(a.color).lerp(b.color, k); mat.roughness = L(a.roughness, b.roughness ?? a.roughness); mat.envMapIntensity = L(a.envMapIntensity, b.envMapIntensity ?? a.envMapIntensity);
+      if (a.anisotropy > 0) mat.anisotropy = L(a.anisotropy, b.anisotropy ?? a.anisotropy);
+      if (a.ns && b.ns != null) mat.normalScale.setScalar(L(a.ns, b.ns));
+      if (b.bright != null) mat.userData.wk.value.y = L(a.bright, b.bright);
+      if (b.contact != null) mat.userData.wk.value.z = L(a.contact, b.contact);
+      if (a.envMap) mat.envMap = k > 0 && kit.env ? kit.env : a.envMap;
+    }
+    // the key's shadows sit tight under small parts: the offset that keeps a camera body free of shadow acne (half a
+    // millimetre) is wider than a wheel is thick
+    if (scene) for (const l of scene.children) if (l.isSpotLight && l.castShadow) { l.userData.nb0 ??= l.shadow.normalBias; l.shadow.normalBias = L(l.userData.nb0, 0.012); }
   };
   kit.bake = (cam, entries) => worksContact(kit, cam, entries);
   return kit;
@@ -5054,20 +5091,35 @@ function worksContact(kit, cam, entries, H = 0.5) {
 // works' finish): fine turning lines on the turned brass and steel, a brushed grain along the stampings, a coarser matt
 // grain on the sintered parts, a very fine one on the anodising, the cloth's weave under the board's mask. Values are
 // judged by eye against photographs of opened cameras, not measured: assumed.
-function worksMaterials(env, turnN, blastN, kit) {
+/* The room the works' metals see with the camera apart. Metal is its reflections: in the camera's own white room a satin
+   part mirrors a pale wall on every side and comes out one even grey. This is how a product photographer lights metal:
+   a dark room, black cards, and a few large soft panels with dark gaps between them, so a turned post carries a light
+   band, a dark core and a thin rim line, and a flat face is one clean tone that changes as the camera is turned.
+   [w, h, position, value, soft] as buildStudio takes them; the first five are the black cards over the room's walls. Assumed: by eye. */
+const WORKS_RIG = [
+  [64, 64, [0, -11.6, 0], 0.2, false], [64, 64, [0, 0, -30.6], 0.03, false], [64, 64, [0, 0, 30.6], 0.05, false], [64, 64, [-30.6, 0, 0], 0.03, false], [64, 64, [30.6, 0, 0], 0.03, false],
+  [46, 46, [5, 30, -9], 1.5, true],         // a large soft top light, a little behind: the faces of wheels and plates
+  [16, 34, [-27, 9, 12], 4.6, true],        // key panel, camera left
+  [9, 26, [28, 6, 4], 1.5, true],           // a narrower fill, camera right
+  [4, 30, [13, 8, -28], 6.5, true],         // two thin rims behind
+  [4, 30, [-19, 8, -25], 3.2, true],
+  [44, 22, [2, 9, 30], 0.7, true],          // a wide, dim front fill behind the viewer
+];
+function worksMaterials(env, turnN, blastN, kit, envApart = null) {
   const P = THREE.MeshPhysicalMaterial, S = THREE.MeshStandardMaterial, v2 = (a) => new THREE.Vector2(a, a);
   // the works' own turning: only fine lines (0.03 to 0.15 mm), none of the broad bands that read as printed layers
   const fineN = turnedNormal(3.2, [[4, 0.25], [7, 0.3], [11, 0.3], [19, 0.15]]);
+  kit.env = envApart;
   return {
-    wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.5), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65, clean: 1, grain: [5, 0.02, 0.06] }),
-    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.16), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6, clean: 0.5, grain: [5, 0.02, 0.06] }),
-    wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.03, 0.05], brush: [0.12, 0.12] }),
-    wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6, grain: [6, 0.08, 0.12] }),
-    wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4 }),
+    wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.5), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65, clean: 1, grain: [5, 0, 0.05], apart: { color: 0xcdb680, bright: 0.85, contact: 0.8, roughness: 0.36, anisotropy: 0.15, ns: 0.3, envMapIntensity: 1.0 } }),
+    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.16), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6, clean: 0.5, grain: [5, 0, 0.05], apart: { bright: 0.85, contact: 0.8, color: 0xc4c4c2, roughness: 0.34, anisotropy: 0.04, ns: 0.1, envMapIntensity: 1.0 } }),
+    wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.03, 0.05], brush: [0.05, 0.06], apart: { color: 0xb4b5b6, contact: 0.75, roughness: 0.45, envMapIntensity: 1.0 } }),
+    wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6, grain: [2.5, 0.04, 0.08], apart: { color: 0x77787c, contact: 0.75, roughness: 0.56, envMapIntensity: 1.0 } }),
+    wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4, apart: { envMapIntensity: 1.0 } }),
     wPlate: kit.finish(new P({ color: 0x202022, metalness: 0, roughness: 0.76, envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.3, contact: 0.7, grain: [4, 0.1, 0.1] }),
     wBoard: kit.finish(new S({ color: 0x16191a, metalness: 0, roughness: 0.8, side: DS }), { vary: 0.2, contact: 0.6, grain: [5, 0.05, 0.06], weave: 0.012 }),
     wChip: kit.finish(new S({ color: 0x0c0c0d, metalness: 0, roughness: 0.6, side: DS }), { vary: 0.2, contact: 0.5, grain: [5, 0.08, 0.1] }),
-    wPad: kit.finish(new S({ color: 0xc9a85c, metalness: 1, roughness: 0.45, envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.2, contact: 0.4 }),
+    wPad: kit.finish(new S({ color: 0xc9a85c, metalness: 1, roughness: 0.45, envMap: env, envMapIntensity: 1.0, side: DS }), { vary: 0.2, contact: 0.4, apart: { envMapIntensity: 1.0 } }),
   };
 }
 // the phase gear B (NB teeth, centre cB) needs so that it meshes with gear A (phase phaseA, NA teeth, centre cA) when both
@@ -5254,7 +5306,7 @@ const M = {
   prismPaint: new THREE.MeshPhysicalMaterial({ color: 0x0e0e0f, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4, normalMap: enamelN, normalScale: new THREE.Vector2(0.06, 0.06), envMapIntensity: 1.1 }),
   prismGlass: coated(140, 0.3, { env: 2.0, ior: 1.6, color: 0x07100d, film: 0.35, rough: 0.02, side: THREE.FrontSide }),
   mim: new THREE.MeshStandardMaterial({ color: 0x85868a, roughness: 0.7, metalness: 0.9, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // sintered steel: pawls, latches, levers, the ratchet. Darker and matt
-  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xc6b58b, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass of both wind trains, on a flat hobbed wheel
+  brassFlat: new THREE.MeshPhysicalMaterial({ color: 0xcdb680, roughness: 0.5, metalness: 1, envMap: envMetal, envMapIntensity: 0.9, side: DS }),   // the shared brass of both wind trains, on a flat hobbed wheel
   flex: new THREE.MeshStandardMaterial({ color: 0xc08a35, roughness: 0.5, metalness: 0.1, side: DS }),         // amber: flex and boards
   washer: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7, metalness: 0 }),                   // the clutch's polymer washer
   led: new THREE.MeshStandardMaterial({ color: 0x5a3a10, emissive: 0xffa028, emissiveIntensity: 0.9, roughness: 0.5 }),   // amber, never teal: teal means press
@@ -5273,8 +5325,8 @@ const M = {
   window: new THREE.MeshPhysicalMaterial({ color: 0x090b0d, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, iridescence: 0.5, iridescenceIOR: 1.4, iridescenceThicknessRange: [200, 380], envMapIntensity: 1.4, side: DS }),
 };
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
-const WK = worksKit(smudge);
-Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 03
+const WK = worksKit(smudge, scene);
+Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK, buildStudio(0.95, null, WORKS_RIG)));   // the finishes of the works, shared with model 03
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.08, 0.12] });      // sintered: a coarser matt grain
 WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });
 WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the covers: shaded into its own rim
@@ -5773,7 +5825,7 @@ let advance, release;
   // degrees, and a paddle 9 x 6 x 3.5 for the thumb.
   const adv = new THREE.Group(), HUB = 6.5;
   adv.add(mesh(ty(latheY([[3.3, 0.15], [HUB - 0.2, 0.15], [HUB, 0.35], [HUB, 2.9], [HUB - 0.3, 3.2], [3.3, 3.2], [3.3, 0.15]], 64)), M.turned));
-  adv.add(mesh(exY(circ(0, 0, 3.85, 28), -2.2, 0.2, [gearP(12, 2.9, 0.25)]), M.steelPlain));   // the socket: twelve splines, on the wind tube's stub
+  adv.add(mesh(exY(circ(0, 0, 3.85, 28), -2.2, 0.2, [splineP(12, 2.9, 0.25)]), M.steelPlain));   // the socket: twelve splines, on the wind tube's stub
   const Ln = 24, OFF = 3.4, HWID = 2.4, s = new THREE.Shape();
   const xb = Math.sqrt(HUB * HUB - (OFF + HWID) ** 2) - 0.3, xf = Math.sqrt(HUB * HUB - (OFF - HWID) ** 2) - 0.3;
   s.moveTo(xb, OFF + HWID); s.lineTo(Ln, OFF + HWID);
@@ -6320,14 +6372,14 @@ const drivePawls = [];
   // wind tube: 6 mm steel, a twelve-spline stub for the lever's socket, and the drive pin that works the ratchet wheel
   const PIN_A = 250, PIN_HALF = 6.5, LOST = 35;
   windTube = new THREE.Group();
-  windTube.add(mesh(mergeT(turnT(latheY([[1.75, 57.65], [2.9, 57.65], [3.0, 57.75], [3.0, 63.5], [2.9, 63.6], [1.75, 63.6], [1.75, 57.65]], 28)), exY(gearP(12, 2.85, 0.25, 0, false), 63.6, 66.2, [circ(0, 0, 1.75, 16)]), box(2.9, 4.05, 61.5, 62.1, -0.4, 0.4).rotateY(-rad(PIN_A))), M.wSteel));
+  windTube.add(mesh(mergeT(turnT(latheY([[1.75, 57.65], [2.9, 57.65], [3.0, 57.75], [3.0, 63.5], [2.9, 63.6], [1.75, 63.6], [1.75, 57.65]], 28)), exY(splineP(12, 2.85, 0.25, 0, false), 63.6, 66.2, [circ(0, 0, 1.75, 16)]), box(2.9, 4.05, 61.5, 62.1, -0.4, 0.4).rotateY(-rad(PIN_A))), M.wSteel));
   put(windTube, LEVER);
   ratchetWheel = new THREE.Group();
   ratchetWheel.add(mesh(mergeT(wheelY(ratchetP(24, 4.5, 3.85, -1), 60.2, 61.4, 3.08), exY([...arcP(0, 0, 4.1, PIN_A + PIN_HALF, PIN_A - LOST - PIN_HALF + 360, 30), ...arcP(0, 0, 3.08, PIN_A - LOST - PIN_HALF + 360, PIN_A + PIN_HALF, 30)], 61.4, 62.2)), M.wDark));
   put(ratchetWheel, LEVER);
   // G1, with the two drive pawls on its top face (half a tooth apart) and the three pins under it
   gear1 = new THREE.Group();
-  gear1.add(brassY(gearY(36, 7.2, 0.4, 57.7, 60.0, { bore: 3.08, hub: 4.0, rim: 5.7, holes: 6, hr: 0.5 })));
+  gear1.add(brassY(gearY(36, 7.2, 0.4, 57.7, 60.0, { bore: 3.08, hub: 4.0, rim: 5.7 })));
   gear1.add(mesh(mergeT([60, 180, 300].map(a => cylY(0.45, 57.0, 57.7, 6.3 * Math.cos(rad(a)), 6.3 * Math.sin(rad(a)), 10))), M.wSteel));
   [0, 1].forEach(i => {
     const t = i ? Math.PI + 0.44 * 2 * Math.PI / 24 : -0.06 * 2 * Math.PI / 24, tip = [(i ? 4.3 : 4.02) * Math.cos(t), (i ? 4.3 : 4.02) * Math.sin(t)], pv = [6.15 * Math.cos(t - 0.72), 6.15 * Math.sin(t - 0.72)];
@@ -6337,7 +6389,7 @@ const drivePawls = [];
   });
   put(gear1, LEVER);
   const PH2 = meshPhase(0, 36, LEVER, G2C, 28), PH3 = meshPhase(PH2, 28, G2C, SPR, 12);
-  gear2 = new THREE.Group(); gear2.add(brassY(gearY(28, 5.6, 0.4, 57.7, 60.0, { phase: PH2, bore: 0.95, hub: 1.9, rim: 4.3, holes: 5, hr: 0.7 })));
+  gear2 = new THREE.Group(); gear2.add(brassY(gearY(28, 5.6, 0.4, 57.7, 60.0, { phase: PH2, bore: 0.95, hub: 1.9, rim: 4.3 })));
   put(gear2, G2C);
   // no-back pawl on G1's rim; transport lock, whose nose a pin comes to rest against and whose tail lies under the release bar's finger
   noBackPawl = new THREE.Group();
@@ -6396,14 +6448,14 @@ const drivePawls = [];
   const cam = []; for (let a = 0; a <= 300; a += 6) cam.push([(3 + 4 * a / 300) * Math.cos(rad(a)), (3 + 4 * a / 300) * Math.sin(rad(a))]);
   cam.push(...arcP(0, 0, 3, 304, 356, 8));
   gearA = new THREE.Group();
-  gearA.add(brassY(gearY(25, 5, 0.4, 2.9, 4.9, { bore: 1.7, hub: 2.5, rim: 3.9, holes: 5, hr: 0.45 })));
+  gearA.add(brassY(gearY(25, 5, 0.4, 2.9, 4.9, { bore: 1.7, hub: 2.5, rim: 3.9 })));
   gearA.add(mesh(mergeT(exY(cam, 5.2, 7.2, [Dp(1.68)], 0.12, 1), exY(circ(0, 0, 2.3, 18), 4.9, 5.2, [Dp(1.68)])), M.wDark));
   at(gearA, SPR);
   const PH1 = meshPhase(0, 25, SPR, I1C, 20), PHI2 = meshPhase(PH1, 20, I1C, I2C, 20), PHC = meshPhase(PHI2, 20, I2C, TAKE, 20);
-  gearI1 = new THREE.Group(); gearI1.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PH1, bore: 0.8, hub: 1.6, rim: 3.0, holes: 4, hr: 0.5, ch: 0 }))); at(gearI1, I1C);
-  gearI2 = new THREE.Group(); gearI2.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PHI2, bore: 0.8, hub: 1.6, rim: 3.0, holes: 4, hr: 0.5, ch: 0 }))); at(gearI2, I2C);
+  gearI1 = new THREE.Group(); gearI1.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PH1, bore: 0.8, hub: 1.6, rim: 3.0 }))); at(gearI1, I1C);
+  gearI2 = new THREE.Group(); gearI2.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PHI2, bore: 0.8, hub: 1.6, rim: 3.0 }))); at(gearI2, I2C);
   gearC = new THREE.Group();
-  gearC.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PHC, bore: 1.6, ch: 0 })));
+  gearC.add(brassY(gearY(20, 4, 0.4, 2.9, 4.9, { phase: PHC, bore: 1.6 })));
   gearC.add(mesh(exY(circ(0, 0, 2.4, 18), 4.9, 7.2, [Dp(1.58)], 0.1, 1), M.wDark));   // its hub: the D socket for the take-up shaft
   at(gearC, TAKE);
   chargeSlide = mesh(mergeT(cbox(-33, -24, 5.7, 6.7, -16.5, -13.5, 0.12, 0.6), cbox(TAB_X - 1.05, TAB_X - 0.45, 6.7, 10.9, -16.0, -15.4, 0.08), cbox(TAB_X + 0.45, TAB_X + 1.05, 6.7, 10.9, -16.0, -15.4, 0.08)), M.wSatin);
@@ -6730,7 +6782,7 @@ function applyLook() {
   if (now !== shadowsFor) { shadowsFor = now; renderer.shadowMap.needsUpdate = true; }
   requestRender();
 }
-return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: v => { lensOpen(smooth(lensG.position.z / 12)); WK.open.value = smooth(v / 0.15); } };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out, and the works take their surface and their softer key
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: v => { lensOpen(smooth(lensG.position.z / 12)); WK.setOpen(smooth(v / 0.15)); } };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out, and the works take their surface and their softer key
 }
 
 
