@@ -1109,6 +1109,7 @@ function createStage(root, cfg, carry = null) {
     if (v !== 0 && !X.prepared) prepareExplode();
     X.value = v;
     if (X.prepared) placeExplode(v);
+    if (look && look.exploded) look.exploded(v);   // a model may key a shader term to how far apart it is (models 03 and 04: the lens rings' hidden faces)
     if (X.frame) {
       const f = framing(v), prevScale = X.scale, prevTarget = TARGET.clone();
       const off = camera.position.clone().sub(prevTarget).multiplyScalar(f.scale / prevScale);
@@ -2745,7 +2746,7 @@ const WK = worksKit(smudge);
 Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 04
 WK.finish(M.zinc, { vary: 0.25, contact: 0.6, grain: [6, 0.16, 0.12] });      // the bench: die-cast and blasted, a fine even grain
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.11, 0.12] });      // sintered: a coarser matt grain
-WK.finish(M.spool, { vary: 0.25, contact: 0.6, grain: [5, 0.05, 0.08] });   // the bench, the trip tang and the spool sit in the same shade as the works
+WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });   // the bench, the trip tang and the spool sit in the same shade as the works
 WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the plates: shaded into its own rim
 WK.finish(M.core, { vary: 0, contact: 0, bake: false, grain: [6, 0.14, 0.1] });   // the chassis: the casting's blasted grain, and nothing else changed
 let sprocketObj, takeupObj, mirrorObj, frontScrews;   // moving parts the mechanisms reach into
@@ -4081,6 +4082,8 @@ lensG.traverse(o => {
   if (o.material === M.black) o.material = M.housing;
   if ([M.brass, M.chrome, M.barrel, M.housing].includes(o.material)) o.geometry = turnedUV(o.geometry);
 });
+// the chrome rings' ends and bores, hidden in the assembled lens, lose their mirror shine as the lens leaves the body
+const lensOpen = lensInside(lensG, [M.chrome]);
 // how far each lens part travels: stacked rear to front with its gap, starting from the fixed collar
 { let top = COLLAR_Z; for (const k of lensKids) { k[4] = top + k[3] - k[1]; top = k[2] + k[4]; } }
 
@@ -4243,7 +4246,7 @@ function applyLook() {
   requestRender();
 }
 let shadowsFor = null;
-return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries) };   // contact: the works' contact shade, baked once the exploded view is measured
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: () => lensOpen(smooth(lensG.position.z / 12)) };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out
 }
 
 
@@ -4813,6 +4816,40 @@ function lowScrews(list, len = 4, dir = 1, hh = 0.6) {
   });
   return [mergeT(heads), merge(rec)];
 }
+/* ---------- the lens rings' hidden faces (models 03 and 04) ----------
+   A lens ring is one turned part in one material: its outside is the camera's exterior, its ends and its bore are hidden
+   until the lens comes apart. Bright-finished (satin chrome, a cut aluminium thread), those hidden faces mirror the
+   white room and burn out. lensInside marks them on the lens's own meshes (every face that does not look outward from
+   the lens axis; all of a part in a material listed in `whole`, which has no outside) and gives the listed materials one shader term, keyed to how far the lens has left the body: the
+   marked faces go to a plain satin, with no drawn-out highlight, and stand in the shade of the rings next to them. With
+   the camera closed the term is exactly nothing, so the exterior is as it was to the last bit. Values by eye: assumed. */
+function lensInside(lensG, mats, whole = [], shade = 0.5) {
+  const open = { value: 0 };
+  for (const mat of mats) {
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.lnOpen = open;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lnIn; varying float vLnIn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLnIn = lnIn;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float lnOpen; varying float vLnIn;')
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+float lnK = vLnIn * lnOpen;
+if (lnK > 0.0) {
+  material.roughness = mix(material.roughness, max(material.roughness, 0.58), lnK);
+  #ifdef USE_ANISOTROPY
+  material.anisotropy *= 1.0 - lnK; material.alphaT = mix(pow2(material.roughness), 1.0, pow2(material.anisotropy));
+  #endif
+}`)
+        .replace('#include <opaque_fragment>', `if (lnK > 0.0) outgoingLight *= 1.0 - ${shade.toFixed(3)} * lnK;\n#include <opaque_fragment>`);
+    };
+    mat.customProgramCacheKey = () => 'lensInside' + shade;
+  }
+  lensG.traverse(o => {
+    if (!o.isMesh || !mats.includes(o.material)) return;
+    const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, f = new Float32Array(p.count);
+    for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)) || 1; f[i] = whole.includes(o.material) || (n.getX(i) * p.getX(i) + n.getY(i) * p.getY(i)) / r < 0.3 ? 1 : 0; }
+    o.geometry.setAttribute('lnIn', new THREE.BufferAttribute(f, 1));
+  });
+  return k => { open.value = k; };
+}
 /* ---------- the works' finish: satin, uneven, textured, and sitting in its own shade (models 03 and 04) ----------
    What a plain metal material does not give, added to a material's own shader so it costs no pass and no draw call:
      vary     the roughness wanders by a few per cent over a part (one lookup of the shared smudge texture, laid over the
@@ -4858,11 +4895,11 @@ function worksGrain(n = 256) {
   return t;
 }
 function worksKit(smudge) {
-  const kit = { vol: { value: null }, map: { value: smudge }, tex: { value: worksGrain() }, mats: new Set() };
+  const kit = { vol: { value: null }, map: { value: smudge }, tex: { value: worksGrain() }, mats: new Set(), soften: 0.16 };
   kit.finish = (mat, o = {}) => {
     const k = { value: new THREE.Vector3(o.vary ?? 0.3, o.bright ?? 0.62, o.contact ?? 0.6) };
     const g = o.grain || [6, 0, 0], b = o.brush || [0, 0];
-    const kg = { value: new THREE.Vector4(1 / g[0], g[1], g[2], o.clean ?? 0) }, kh = { value: new THREE.Vector4(b[0], b[1], o.weave ?? 0, o.soften ?? 0) };
+    const kg = { value: new THREE.Vector4(1 / g[0], g[1], g[2], o.clean ?? 0) }, kh = { value: new THREE.Vector4(b[0], b[1], o.weave ?? 0, o.soften ?? kit.soften) };
     mat.userData.wk = k; mat.userData.wkBake = o.bake !== false; kit.mats.add(mat);
     mat.defines = { ...mat.defines };
     if (o.brush) mat.defines.WK_BRUSH = '';
@@ -5019,8 +5056,8 @@ function worksMaterials(env, turnN, blastN, kit) {
   // the works' own turning: only fine lines (0.03 to 0.15 mm), none of the broad bands that read as printed layers
   const fineN = turnedNormal(3.2, [[4, 0.25], [7, 0.3], [11, 0.3], [19, 0.15]]);
   return {
-    wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.5), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65, clean: 1, grain: [5, 0.03, 0.06] }),
-    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.16), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6, clean: 0.5, grain: [5, 0.03, 0.06] }),
+    wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.5), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65, clean: 1, grain: [5, 0.02, 0.06] }),
+    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: fineN, normalScale: v2(0.16), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6, clean: 0.5, grain: [5, 0.02, 0.06] }),
     wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6, grain: [5, 0.03, 0.05], brush: [0.12, 0.12] }),
     wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6, grain: [6, 0.11, 0.12] }),
     wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4 }),
@@ -5236,7 +5273,7 @@ for (const k of ['steel', 'steelPlain', 'steelFlat', 'button']) { M[k].envMap = 
 const WK = worksKit(smudge);
 Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 03
 WK.finish(M.mim, { vary: 0.25, contact: 0.6, grain: [6, 0.11, 0.12] });      // sintered: a coarser matt grain
-WK.finish(M.spool, { vary: 0.25, contact: 0.6, grain: [5, 0.05, 0.08] });
+WK.finish(M.spool, { vary: 0.25, contact: 0.35, grain: [5, 0.025, 0.08] });
 WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the covers: shaded into its own rim
 WK.finish(M.core, { vary: 0, contact: 0, bake: false, grain: [6, 0.14, 0.1] });   // the chassis: the casting's blasted grain, and nothing else changed
 M.mirror.envMap = envOnPlate; M.mirror.envMapIntensity = 0.22;
@@ -6487,6 +6524,8 @@ lensG.traverse(m => {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y) || 1; t[i * 4] = -y / r; t[i * 4 + 1] = x / r; t[i * 4 + 3] = 1; }
   g.setAttribute('tangent', new THREE.BufferAttribute(t, 4));
 });
+// the chrome base ring's ends and the focus ring's cut thread, hidden in the assembled lens, lose their mirror shine as the lens leaves the body
+const lensOpen = lensInside(lensG, [M.chrome, M.aluThread], [M.aluThread]);
 // how far each lens part travels when the lens is spread: stacked rear to front
 { let top = 37.9; for (const k of lensKids.slice(1)) { k[4] = top + k[3] - k[1]; top = k[2] + k[4]; } }
 
@@ -6688,7 +6727,7 @@ function applyLook() {
   if (now !== shadowsFor) { shadowsFor = now; renderer.shadowMap.needsUpdate = true; }
   requestRender();
 }
-return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries) };   // contact: the works' contact shade, baked once the exploded view is measured
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries), exploded: () => lensOpen(smooth(lensG.position.z / 12)) };   // contact: the works' contact shade, baked once the exploded view is measured; exploded: the lens rings' hidden faces follow the lens out
 }
 
 
