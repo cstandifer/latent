@@ -890,8 +890,21 @@ function createStage(root, cfg, carry = null) {
   /* ---------- blueprint look (set({ look: 'blueprint' })): a flat line drawing, Ink on Bone, no shading ----------
      Two passes with one material each stand in for every material in the scene: view normal + part number + depth, then
      the ink of decals and engravings. A screen pass draws a line wherever the part, the depth or the normal changes.
-     Off by default; while it is off the normal renderer path is untouched. */
-  const BP = { on: false, size: new THREE.Vector2(), g: null, ink: null, cap: 0 };
+     Off by default; while it is off the normal renderer path is untouched.
+     set({ blueprint: t }) mixes the two, t from 0 (studio render) to 1 (line drawing): BP.t. At exactly 0 the frame is the
+     plain render and at exactly 1 it is the line drawing alone, as before. Only in between is a frame both: the studio
+     render, then the drawing's two passes, then the drawing laid over the render at opacity t. So a frame of the fade
+     costs the two added up (three scene passes and a screen pass instead of one, or two and a screen pass); nothing is
+     paid at either end. The floor shadow is part of the render underneath, so it fades out with it under the paper. */
+  const BP = { t: 0, size: new THREE.Vector2(), g: null, ink: null, cap: 0 };
+  // look: 'blueprint' is the whole line drawing whatever state.blueprint says; otherwise state.blueprint, kept inside 0..1
+  function blueprintSync() {
+    const n = Number(look.state.blueprint), t = Math.min(1, Math.max(0, n === n ? n : 0));
+    look.state.blueprint = t;
+    const now = look.state.look === 'blueprint' ? 1 : t, moved = now !== BP.t;
+    BP.t = now;
+    return moved;
+  }
   function blueprintSetup() {
     const vert = `varying vec3 vN; varying float vZ; varying vec2 vUv0; varying vec2 vUv1b; uniform float skip;
       void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vZ = -mv.z; vUv0 = uv; vUv1b = uv1;
@@ -929,10 +942,10 @@ function createStage(root, cfg, carry = null) {
     BP.scene = new THREE.Scene(); BP.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     BP.draw = new THREE.ShaderMaterial({
       uniforms: { g: { value: null }, ink: { value: null }, px: { value: new THREE.Vector2() }, ang: { value: 0 },
-        paper: { value: new THREE.Vector3(236 / 255, 234 / 255, 229 / 255) }, line: { value: new THREE.Vector3(28 / 255, 28 / 255, 26 / 255) } },   // neutral/bone, neutral/ink
+        paper: { value: new THREE.Vector3(236 / 255, 234 / 255, 229 / 255) }, line: { value: new THREE.Vector3(28 / 255, 28 / 255, 26 / 255) }, opacity: { value: 1 } },   // neutral/bone, neutral/ink
       depthTest: false, depthWrite: false,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-      fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D g; uniform sampler2D ink; uniform vec2 px; uniform float ang; uniform vec3 paper; uniform vec3 line;
+      fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D g; uniform sampler2D ink; uniform vec2 px; uniform float ang; uniform vec3 paper; uniform vec3 line; uniform float opacity;
         vec3 nrm(vec4 t){ return vec3(t.xy, sqrt(max(0.0, 1.0 - dot(t.xy, t.xy)))); }
         vec2 pair(vec4 a, vec4 b){
           if (abs(a.z - b.z) > 0.5) return vec2(1.0, 0.0);                 // another part, or the backdrop
@@ -946,12 +959,14 @@ function createStage(root, cfg, carry = null) {
         void main(){
           vec2 e = (edge(vUv + px * vec2(-0.5, -0.5)) + edge(vUv + px * vec2(0.5, -0.5)) + edge(vUv + px * vec2(-0.5, 0.5)) + edge(vUv + px * vec2(0.5, 0.5))) * 0.25;
           float k = max(max(e.x, e.y * 0.55), texture2D(ink, vUv).r * 0.92);
-          gl_FragColor = vec4(mix(paper, line, clamp(k, 0.0, 1.0)), 1.0); }`,
+          gl_FragColor = vec4(mix(paper, line, clamp(k, 0.0, 1.0)), opacity); }`,
     });
     BP.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), BP.draw));
   }
-  function drawBlueprint() {
+  // over: 1 draws the line drawing alone. Less than 1 lays it over the studio render, which is drawn first, at that opacity.
+  function drawBlueprint(over = 1) {
     if (!BP.geo) blueprintSetup();
+    if (over < 1) renderer.render(scene, camera);
     // Drawn at up to twice the canvas and scaled down, for clean lines. Live, the two targets are capped at 2048 px on a
     // phone and at the canvas's own size or 2048 px, whichever is larger, elsewhere; a still may go to 4096 px (BP.cap).
     // The first target holds a normal, a part number and a depth in cm in one texel: that needs half floats, 8 bits will not do.
@@ -971,10 +986,16 @@ function createStage(root, cfg, carry = null) {
     const u = BP.draw.uniforms;
     u.g.value = BP.g.texture; u.ink.value = BP.ink.texture; u.px.value.set(1 / w, 1 / h);
     u.ang.value = 4 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / h;   // the angle two texels subtend
+    // paper and lines over the render: ordinary blending on a canvas whose colour is already multiplied by its alpha,
+    // so the clear backdrop turns into paper at the same rate as the camera turns into lines
+    const mixed = over < 1, auto = renderer.autoClear;
+    u.opacity.value = mixed ? over : 1; BP.draw.transparent = mixed;
+    if (mixed) renderer.autoClear = false;
     renderer.render(BP.scene, BP.cam);
+    renderer.autoClear = auto;
   }
-  // every picture goes through here: the studio render, or the line drawing when the blueprint look is on
-  function draw() { if (BP.on) drawBlueprint(); else renderer.render(scene, camera); }
+  // every picture goes through here: the studio render, the line drawing when the blueprint look is on, or the two mixed
+  function draw() { if (BP.t <= 0) renderer.render(scene, camera); else drawBlueprint(BP.t); }
 
   /* ---------- UI ---------- */
   // a choice of one is not a choice: a model with a single colour shows no Body picker
@@ -1162,7 +1183,7 @@ function createStage(root, cfg, carry = null) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   bakeContactShadow();
-  BP.on = look.state.look === 'blueprint';
+  blueprintSync();
   look.applyLook();
   const sizer = new ResizeObserver(resize);
   sizer.observe(canvas);
@@ -1188,18 +1209,22 @@ function createStage(root, cfg, carry = null) {
     // again) only when a value really changes; explode keeps the shadows frozen while it is scrubbed and redraws them
     // 160 ms after it stops.
     set(opts) {
-      const { explode, ...rest } = opts || {};   // explode is 0..1 and is not a look option
+      const { explode, blueprint, ...rest } = opts || {};   // explode is 0..1 and is not a look option; blueprint is 0..1 and only changes how the frame is drawn
       let changed = look.onSet ? look.onSet(rest) === true : false;   // a model stops its own running animation when a value it animates is set from outside
       if (explode !== undefined) setExplode(explode);
       for (const k of Object.keys(rest)) { if (look.state[k] !== rest[k]) { look.state[k] = rest[k]; changed = true; } setPressed(k, String(rest[k])); }
-      const bp = look.state.look === 'blueprint';   // look: 'blueprint' is the line drawing; anything else is the studio render
-      if (bp !== BP.on) { BP.on = bp; changed = true; }
+      // look: 'blueprint' is the line drawing; anything else is the studio render, mixed with the drawing by blueprint (0..1).
+      // A change of look applies the look again, as it always did; a change of the mix alone only asks for a frame.
+      const was = BP.t >= 1;
+      if (blueprint !== undefined) look.state.blueprint = blueprint;
+      blueprintSync();
+      if (rest.look !== undefined && (BP.t >= 1) !== was) changed = true;
       if (changed) look.applyLook(); else requestRender();
       if (rest.view) goToView(rest.view, true);
     },
     still(w, h, view, zoom = 1, fx = true) {
       if (X.unsettled) settleExplode();   // a still always shows settled shadows
-      if (BP.on) fx = false;          // a line drawing takes no depth of field and no grain
+      if (BP.t > 0) fx = false;       // a line drawing, whole or mixed in, takes no depth of field and no grain
       const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), aspect = camera.aspect;
       const pos = camera.position.clone();
       renderer.setPixelRatio(1); renderer.setSize(w, h, false);
@@ -1286,7 +1311,7 @@ function createStage(root, cfg, carry = null) {
   if (X.entries.length) prepareExplode();
   if (look.contact) look.contact(X.entries);   // models 03 and 04 bake the contact shade of their works here: once, at rest, with the followers known
   if (carry) {   // built again: it shows what it showed
-    Object.assign(look.state, carry.state); BP.on = look.state.look === 'blueprint'; look.applyLook();
+    Object.assign(look.state, carry.state); blueprintSync(); look.applyLook();
     root.querySelectorAll('.seg').forEach(seg => { const k = seg.dataset.key; if (k in look.state) setPressed(k, k === 'view' && carry.free ? null : String(look.state[k])); });
     if (carry.explode) { applyExplode(carry.explode); settleExplode(); }
     TARGET.copy(carry.target); X.scale = carry.scale; controls.target.copy(TARGET); zoomLimits();   // the framing it had, to the last bit
