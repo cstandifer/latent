@@ -1283,6 +1283,7 @@ function createStage(root, cfg, carry = null) {
   if (look.explode) look.explode(api.explode);   // a model that comes apart registers its own exploded view
   // measured now, with every mechanism at rest, so the exploded framing never depends on what was set before the first explode
   if (X.entries.length) prepareExplode();
+  if (look.contact) look.contact(X.entries);   // models 03 and 04 bake the contact shade of their works here: once, at rest, with the followers known
   if (carry) {   // built again: it shows what it showed
     Object.assign(look.state, carry.state); BP.on = look.state.look === 'blueprint'; look.applyLook();
     root.querySelectorAll('.seg').forEach(seg => { const k = seg.dataset.key; if (k in look.state) setPressed(k, k === 'view' && carry.free ? null : String(look.state[k])); });
@@ -2742,7 +2743,8 @@ const M = {
 for (const k of ['steel', 'steelPlain', 'steelFlat', 'steelKnurl', 'button']) { M[k].envMap = envOnPlate; M[k].envMapIntensity = 0.74; }
 const WK = worksKit(smudge);
 Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 04
-for (const k of ['zinc', 'mim', 'spool']) WK.finish(M[k], { vary: 0.25, contact: 0.6 });   // the bench, the trip tang and the spool sit in the same shade
+for (const k of ['zinc', 'mim', 'spool']) WK.finish(M[k], { vary: 0.25, contact: 0.6 });
+WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the plates: shaded into its own rim   // the bench, the trip tang and the spool sit in the same shade
 let sprocketObj, takeupObj, mirrorObj, frontScrews;   // moving parts the mechanisms reach into
 
 /* ---------- engraving ----------
@@ -4220,7 +4222,6 @@ function explode(X) {
   X.add(frontScrews, { dir: [0, 0, 1], dist: 8, t: [0.66, 1] });             // the four screws back out once the leatherette is clear
   X.add(lensG, { dir: [0, 0, 1], dist: 30, t: [0.3, 0.7] });
   for (const k of lensKids) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.6, 1] });
-  WK.bake(cam, X.entries);   // the works' contact shade, once, unit by unit as registered above
 }
 
 /* ---------- options ---------- */
@@ -4239,7 +4240,7 @@ function applyLook() {
   requestRender();
 }
 let shadowsFor = null;
-return { M, state, applyLook, explode, onSet };
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries) };   // contact: the works' contact shade, baked once the exploded view is measured
 }
 
 
@@ -4778,7 +4779,7 @@ function worksKit(smudge) {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform highp sampler3D wkVol; uniform sampler2D wkMap; uniform vec3 wkK; varying vec3 vWkP; varying vec4 vWkQ;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + wkK.x * 4.0 * (texture2D(wkMap, (vWkQ.xz + vWkQ.y * vec2(0.37, 0.61)) / 24.0).g - 0.88)) * mix(1.0, wkK.y, vWkQ.w), 0.06, 1.0);')
-        .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - wkK.z * mix(1.0, 0.4, vWkQ.w) * smoothstep(0.03, 0.26, texture(wkVol, vWkP).r);\n#include <opaque_fragment>');
     };
     mat.customProgramCacheKey = () => 'wk';
     return mat;
@@ -4792,11 +4793,13 @@ function worksKit(smudge) {
 function worksContact(kit, cam, entries, H = 0.5) {
   const PAD = 6, OUT = 3, GUT = 5, LIMIT = 5e6;
   cam.updateWorldMatrix(true, true);
-  const inv = cam.matrixWorld.clone().invert(), roots = new Set(entries.map(e => e.object)), units = new Map(), bb = new THREE.Box3();
+  const inv = cam.matrixWorld.clone().invert(), roots = new Set(entries.map(e => e.object)), rides = new Map(), units = new Map(), bb = new THREE.Box3();
+  for (const e of entries) for (const f of e.followers || []) rides.set(f.object, e.object);   // a follower travels with the part it sits in, so it is shaded with it
   cam.traverse(o => {
     const m = o.material;
     if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !m || Array.isArray(m) || m.transparent || m.visible === false) return;
-    let r = o; while (r !== cam && !roots.has(r)) r = r.parent;
+    let r = o; while (r !== cam && !roots.has(r) && !rides.has(r)) r = r.parent;
+    if (rides.has(r)) r = rides.get(r);
     let u = units.get(r); if (!u) units.set(r, u = { all: [], targets: [], box: new THREE.Box3() });
     const mx = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
     u.all.push([o, mx]);
@@ -4883,7 +4886,7 @@ function worksMaterials(env, turnN, blastN, kit) {
   const P = THREE.MeshPhysicalMaterial, S = THREE.MeshStandardMaterial, v2 = (a) => new THREE.Vector2(a, a);
   return {
     wBrass: kit.finish(new P({ color: 0xc8b585, metalness: 1, roughness: 0.52, anisotropy: 0.4, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.4), envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.3, bright: 0.62, contact: 0.65 }),
-    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.2), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6 }),
+    wSteel: kit.finish(new P({ color: 0xb4b4b2, metalness: 1, roughness: 0.5, anisotropy: 0.15, anisotropyRotation: Math.PI / 2, normalMap: turnN, normalScale: v2(0.1), envMap: env, envMapIntensity: 0.85, side: DS }), { vary: 0.3, bright: 0.72, contact: 0.6 }),
     wSatin: kit.finish(new S({ color: 0xa6a7a8, metalness: 1, roughness: 0.58, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.35, contact: 0.6 }),
     wDark: kit.finish(new S({ color: 0x8a8b8f, metalness: 1, roughness: 0.66, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0.25, contact: 0.6 }),
     wWire: kit.finish(new S({ color: 0xd0d0ce, metalness: 1, roughness: 0.32, envMap: env, envMapIntensity: 0.9, side: DS }), { vary: 0, contact: 0.4 }),
@@ -5099,6 +5102,7 @@ for (const k of ['steel', 'steelPlain', 'steelFlat', 'button']) { M[k].envMap = 
 const WK = worksKit(smudge);
 Object.assign(M, worksMaterials(scene.environment, turnN, blastN, WK));   // the finishes of the works, shared with model 03
 for (const k of ['mim', 'spool']) WK.finish(M[k], { vary: 0.25, contact: 0.6 });
+WK.finish(M.plateInner, { vary: 0.3, contact: 0.5 });   // the bare inside of the covers: shaded into its own rim
 M.mirror.envMap = envOnPlate; M.mirror.envMapIntensity = 0.22;
 const BLACK_ANO = { paint: '#1d1d20', fill: PAPER_FILL, rough: 0.42, metal: 0.25, fillRough: 0.7 };                 // Paper-filled engraving on black anodising
 const ON_CHROME = { paint: '#b4b4b2', fill: INK_FILL, rough: 0.42, metal: 1, fillRough: 0.75 };
@@ -6253,7 +6257,7 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   const web = (r0, r1, z0, z1) => exZ([...arcP(0, 0, r1, 278, 622, 60), ...arcP(0, 0, r0, 622, 278, 60)], z0, z1);
   // The helicoid's two threads are cut for real (threadZ): V form, pitch 1.1, 0.5 deep, 16 starts (lead 17.6 mm). The
   // male thread is brass, on the inner barrel; the female is cut in the aluminium focus ring: a brass-on-aluminium pair.
-  M.aluThread = new THREE.MeshPhysicalMaterial({ color: 0xbdbdbb, roughness: 0.48, metalness: 1, vertexColors: true, envMap: envMetal, envMapIntensity: 1.0, side: DS });
+  M.aluThread = new THREE.MeshPhysicalMaterial({ color: 0xbdbdbb, roughness: 0.36, metalness: 1, vertexColors: true, envMap: envMetal, envMapIntensity: 1.0, side: DS });
   // rear group and bayonet
   const rg = new THREE.Group();
   const lugs = [90, 210, 330].map(c => exZ([...arcP(0, 0, 21.6, c - 20, c + 20, 8), ...arcP(0, 0, 19.3, c + 20, c - 20, 8)], 22.25, 23.3));
@@ -6536,7 +6540,6 @@ function explode(X) {
   lockPin.position.addScaledVector = (v, s) => { lensG.rotation.z = rad(60) * smooth((s - 0.3) / 0.7); return move(v, Math.min(1, s / 0.3)); };
   X.add(lensG, { dir: [0, 0, 1], dist: 98, t: [0.1, 0.62] });
   for (const k of lensKids.slice(1)) X.add(k[0], { dir: [0, 0, 1], dist: k[4], t: [0.58, 1] });
-  WK.bake(cam, X.entries);   // the works' contact shade, once, unit by unit as registered above
 }
 
 /* ---------- options ---------- */
@@ -6549,7 +6552,7 @@ function applyLook() {
   if (now !== shadowsFor) { shadowsFor = now; renderer.shadowMap.needsUpdate = true; }
   requestRender();
 }
-return { M, state, applyLook, explode, onSet };
+return { M, state, applyLook, explode, onSet, contact: entries => WK.bake(cam, entries) };   // contact: the works' contact shade, baked once the exploded view is measured
 }
 
 
