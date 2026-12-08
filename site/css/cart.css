@@ -1,0 +1,57 @@
+/* Latent cart parts, shared by the product pages, the checkout and the order confirmation.
+   Figma: Line item, Summary row, Order summary and Cart drawer (Component Library · Web). 8px layout, 4 only inside a component. */
+
+/* ---------- Line item: picture, name, colour, quantity, price ---------- */
+.cart-lines { display: flex; flex-direction: column; }
+.line { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--space-16); align-items: start; padding: var(--space-16) 0; border-top: 1px solid var(--line); }
+.line:last-child { border-bottom: 1px solid var(--line); }
+.line-thumb { width: 96px; height: 64px; background: var(--bone); border-radius: var(--radius-4); overflow: hidden; display: block; }
+.line-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.line-what { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.line-what strong { font-weight: 500; }
+.line-what .muted { font-size: var(--size-label); }
+.line-price { font-weight: 500; white-space: nowrap; }
+
+/* Quantity stepper: a Line-bordered pill. Each button is a full touch target. */
+.qty { display: inline-flex; align-items: center; align-self: flex-start; margin-top: var(--space-8); border: 1px solid var(--line); border-radius: var(--radius-full); height: 40px; }
+.qty button { width: 40px; height: 40px; border: 0; background: transparent; border-radius: var(--radius-full); font-size: var(--size-body); display: grid; place-items: center; }
+.qty button:hover:not(:disabled) { background: var(--helper-line); }
+.qty button:disabled { color: var(--line); cursor: default; }
+.qty output { min-width: var(--space-16); text-align: center; font-size: var(--size-body); font-variant-numeric: tabular-nums; }
+
+/* ---------- Cart drawer ---------- */
+.cart [data-count] { font-weight: 400; color: var(--muted); }
+.cart [data-empty] p { color: var(--muted); padding: var(--space-24) 0; }
+.cart-foot { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-24); }
+.cart-total { display: flex; justify-content: space-between; font-weight: 500; font-size: var(--size-lede); }
+.cart-foot .muted { font-size: var(--size-label); }
+.cart .press { margin-top: var(--space-16); width: 100%; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* Sheets slide in slowly and settle, never snap. Browsers without @starting-style simply show them. */
+dialog.sheet { transform: translateX(100%); transition: transform 0.56s cubic-bezier(0.22, 0.8, 0.24, 1), overlay 0.56s allow-discrete, display 0.56s allow-discrete; }
+dialog.sheet[open] { transform: none; }
+@starting-style { dialog.sheet[open] { transform: translateX(100%); } }
+dialog.sheet::backdrop { opacity: 0; transition: opacity 0.56s ease, overlay 0.56s allow-discrete, display 0.56s allow-discrete; }
+dialog.sheet[open]::backdrop { opacity: 1; }
+@starting-style { dialog.sheet[open]::backdrop { opacity: 0; } }
+
+/* Phone: the cart rises from the bottom as a sheet and keeps the page visible above it. */
+@media (max-width: 760px) {
+  dialog.sheet.cart {
+    margin: auto 0 0; width: 100%; height: auto; max-height: 88dvh;
+    border-radius: var(--radius-8) var(--radius-8) 0 0;
+    padding: var(--space-16) var(--margin) calc(var(--space-24) + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+  }
+  dialog.sheet.cart[open] { transform: none; }
+  @starting-style { dialog.sheet.cart[open] { transform: translateY(100%); } }
+  .cart .sheet-head, .cart header { margin-bottom: var(--space-8); }
+  .line { grid-template-columns: 72px minmax(0, 1fr) auto; }
+  .line-thumb { width: 72px; height: 48px; }
+  .qty, .qty button { height: 44px; }
+  .qty button { width: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet, dialog.sheet::backdrop { transition: none; }
+}

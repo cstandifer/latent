@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout | Latent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/cart.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="co-page">
+<header class="co-header">
+  <a class="mark" href="product/model-02.html" data-shop aria-label="Latent, back to the shop"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <span class="co-title">Checkout</span>
+  <a class="co-back" href="product/model-02.html" data-shop>Back to shop</a>
+</header>
+
+<details class="summary-bar">
+  <summary><span>Show order summary</span><span class="chev" aria-hidden="true"></span><span class="summary-bar-total" data-total></span></summary>
+  <div class="summary-bar-body" data-summary></div>
+</details>
+
+<main class="co" id="main">
+  <div class="co-main">
+    <h1 class="display">Checkout</h1>
+
+    <div data-has-items>
+      <section class="express" aria-labelledby="express-title">
+        <h2 class="label" id="express-title">Express checkout</h2>
+        <div class="pay-row">
+          <!-- Apple Pay: black, first, never smaller than the other buttons (Apple HIG). Artwork from Apple's Apple Pay Mark. -->
+          <button class="pay pay-apple" type="button" data-express="Apple Pay" aria-label="Check out with Apple Pay"><span class="pay-words" aria-hidden="true">Check Out with</span><svg class="apple-mark" aria-hidden="true" viewBox="205.8 15 45.4 20" fill="currentColor"><path d="M214.341 17.7464C214.886 17.0646 215.256 16.1491 215.158 15.2137C214.36 15.2533 213.387 15.7401 212.823 16.4224C212.317 17.0067 211.869 17.9605 211.985 18.8568C212.881 18.9345 213.776 18.409 214.341 17.7464Z"/><path d="M215.148 19.0317C213.847 18.9543 212.741 19.77 212.12 19.77C211.499 19.77 210.547 19.0708 209.518 19.0896C208.179 19.1093 206.937 19.8665 206.257 21.0707C204.859 23.4798 205.888 27.0533 207.247 29.0153C207.908 29.986 208.703 31.0548 209.751 31.0164C210.742 30.9776 211.13 30.3752 212.334 30.3752C213.537 30.3752 213.886 31.0164 214.935 30.997C216.022 30.9776 216.701 30.0258 217.361 29.0542C218.119 27.9477 218.429 26.8792 218.448 26.8206C218.429 26.8011 216.352 26.0044 216.333 23.6153C216.313 21.6149 217.963 20.6635 218.041 20.6044C217.109 19.2262 215.653 19.0708 215.148 19.0317Z"/><path d="M226.475 16.3245C229.302 16.3245 231.271 18.2734 231.271 21.1108C231.271 23.9584 229.261 25.9174 226.404 25.9174H223.273V30.8955H221.012V16.3245L226.475 16.3245ZM223.273 24.0189H225.868C227.838 24.0189 228.958 22.9588 228.958 21.121C228.958 19.2833 227.838 18.2331 225.879 18.2331H223.273V24.0189Z"/><path d="M231.862 27.8764C231.862 26.0183 233.285 24.8773 235.81 24.7359L238.718 24.5643V23.7465C238.718 22.565 237.92 21.8582 236.587 21.8582C235.325 21.8582 234.537 22.4639 234.346 23.4132H232.286C232.407 21.4945 234.043 20.0809 236.668 20.0809C239.243 20.0809 240.889 21.4441 240.889 23.5747V30.8956H238.798V29.1487H238.748C238.132 30.3301 236.789 31.0773 235.396 31.0773C233.316 31.0773 231.862 29.7848 231.862 27.8764ZM238.718 26.9172V26.0791L236.102 26.2405C234.8 26.3315 234.063 26.907 234.063 27.8158C234.063 28.7447 234.83 29.3506 236.002 29.3506C237.526 29.3506 238.718 28.3004 238.718 26.9172Z"/><path d="M242.862 34.8034V33.0363C243.023 33.0766 243.387 33.0766 243.569 33.0766C244.578 33.0766 245.124 32.6526 245.457 31.562C245.457 31.5418 245.649 30.9158 245.649 30.9057L241.812 20.2727H244.175L246.861 28.9165H246.901L249.587 20.2727H251.889L247.911 31.4508C247.002 34.0259 245.952 34.8539 243.751 34.8539C243.569 34.8539 243.023 34.8336 242.862 34.8034Z"/></svg></button>
+          <!-- Shop Pay: Shop purple #5433EB, logo colour, size and position fixed (Shop Pay design guidelines). Logo-only version. -->
+          <button class="pay pay-shop" type="button" data-express="Shop Pay" aria-label="Check out with Shop Pay"><svg class="shop-logo" aria-hidden="true" viewBox="137 16 44 18" fill="currentColor"><path d="M142.288 23.9145C140.527 23.5376 139.74 23.3857 139.74 22.7051C139.74 22.0676 140.271 21.7489 141.332 21.7489C141.763 21.7372 142.189 21.8438 142.564 22.0569C142.939 22.2701 143.248 22.5818 143.458 22.9582C143.492 23.0201 143.571 23.0426 143.638 23.0089L145.618 22.0076C145.634 21.9988 145.649 21.9868 145.66 21.9724C145.672 21.958 145.681 21.9414 145.686 21.9237C145.691 21.9059 145.693 21.8873 145.691 21.8689C145.689 21.8504 145.683 21.8326 145.674 21.8164C144.853 20.3876 143.334 19.6114 141.338 19.6114C138.694 19.6114 137.062 20.9051 137.062 22.9639C137.062 25.1464 139.054 25.6976 140.82 26.0801C142.586 26.4626 143.374 26.6145 143.374 27.2895C143.374 27.9607 142.8 28.2945 141.653 28.2907C141.168 28.3132 140.688 28.1895 140.275 27.9357C139.862 27.682 139.534 27.3098 139.335 26.8676C139.327 26.8509 139.315 26.8359 139.301 26.8237C139.287 26.8115 139.27 26.8022 139.252 26.7965C139.235 26.7907 139.216 26.7885 139.197 26.7901C139.178 26.7917 139.16 26.797 139.144 26.8057L137.175 27.7845C137.158 27.7928 137.143 27.8044 137.131 27.8186C137.119 27.8328 137.11 27.8493 137.104 27.8671C137.098 27.8849 137.096 27.9037 137.098 27.9224C137.099 27.941 137.104 27.9592 137.113 27.9757C137.901 29.5507 139.509 30.4339 141.658 30.4339C144.403 30.4339 146.057 29.1626 146.057 27.042C146.057 24.9214 144.054 24.3026 142.294 23.9201M152.925 19.6114C151.8 19.6114 150.799 20.0051 150.084 20.7139C150.075 20.7223 150.063 20.728 150.051 20.7302C150.039 20.7324 150.026 20.7311 150.014 20.7264C150.002 20.7217 149.992 20.7138 149.985 20.7037C149.977 20.6935 149.973 20.6814 149.972 20.6689V16.1407C149.972 16.1218 149.968 16.103 149.961 16.0856C149.953 16.0682 149.942 16.0524 149.929 16.0393C149.915 16.0261 149.899 16.0159 149.881 16.0092C149.863 16.0024 149.845 15.9994 149.826 16.0001H147.351C147.332 15.9994 147.313 16.0024 147.295 16.0092C147.277 16.0159 147.261 16.0261 147.248 16.0393C147.234 16.0524 147.223 16.0682 147.216 16.0856C147.208 16.103 147.204 16.1218 147.204 16.1407V30.1864C147.212 30.2726 147.259 30.3195 147.345 30.327H149.826C149.912 30.3232 149.959 30.2764 149.966 30.1864V24.027C149.963 23.746 150.017 23.4673 150.124 23.2077C150.232 22.948 150.391 22.7128 150.591 22.5162C150.792 22.3197 151.031 22.1658 151.293 22.0639C151.554 21.9619 151.834 21.9141 152.115 21.9232C152.395 21.9131 152.674 21.9605 152.934 22.0624C153.195 22.1644 153.432 22.3187 153.631 22.5158C153.83 22.713 153.986 22.9488 154.09 23.2087C154.194 23.4687 154.243 23.7471 154.236 24.027V30.1864C154.243 30.2726 154.29 30.3195 154.376 30.327H156.857C156.943 30.3232 156.99 30.2764 156.997 30.1864V24.027C156.997 21.4395 155.299 19.6114 152.919 19.6114M162.038 19.2064C160.688 19.2064 159.427 19.617 158.516 20.2132C158.487 20.2328 158.466 20.2628 158.457 20.2972C158.449 20.3316 158.454 20.3679 158.471 20.3989L159.568 22.2664C159.607 22.3339 159.692 22.3564 159.759 22.317C160.45 21.9097 161.236 21.6942 162.038 21.6926C164.209 21.6926 165.801 23.217 165.801 25.2364C165.814 25.6245 165.749 26.0114 165.61 26.3739C165.471 26.7365 165.26 27.0673 164.99 27.3466C164.721 27.6259 164.397 27.8479 164.04 27.9995C163.682 28.1511 163.298 28.2291 162.909 28.2289C161.593 28.2289 160.676 27.4639 160.676 26.3782C160.676 25.7595 160.941 25.2532 161.627 24.8932C161.644 24.885 161.659 24.8734 161.671 24.859C161.683 24.8447 161.692 24.828 161.697 24.81C161.702 24.792 161.704 24.7731 161.702 24.7545C161.699 24.7359 161.693 24.718 161.683 24.702L160.648 22.9582C160.631 22.9309 160.605 22.9103 160.574 22.9C160.543 22.8898 160.51 22.8905 160.479 22.902C159.781 23.1513 159.179 23.6132 158.757 24.2226C158.336 24.8321 158.116 25.5584 158.128 26.2995C158.128 28.8026 160.125 30.6701 162.909 30.6701C166.155 30.6701 168.495 28.4201 168.495 25.1914C168.495 21.732 165.773 19.2064 162.038 19.2064ZM175.757 19.5889C174.502 19.5889 173.377 20.0501 172.562 20.8657C172.552 20.8765 172.54 20.884 172.526 20.8872C172.512 20.8904 172.497 20.8891 172.484 20.8835C172.471 20.8778 172.46 20.8682 172.453 20.8559C172.446 20.8436 172.442 20.8293 172.444 20.8151V19.8364C172.444 19.7991 172.429 19.7633 172.403 19.7369C172.376 19.7106 172.34 19.6957 172.303 19.6957H169.884C169.847 19.6957 169.811 19.7106 169.785 19.7369C169.759 19.7633 169.744 19.7991 169.744 19.8364V33.8651C169.744 33.9382 169.8 34.0001 169.884 34.0001H172.365C172.451 33.9926 172.498 33.9476 172.506 33.8651V29.2639C172.506 29.202 172.579 29.1682 172.624 29.2076C173.474 29.9979 174.596 30.4292 175.757 30.4114C178.671 30.4114 180.938 28.0601 180.938 25.0001C180.938 21.9401 178.665 19.5889 175.757 19.5889ZM175.284 28.0376C173.631 28.0376 172.376 26.7214 172.376 24.9832C172.376 23.2395 173.631 21.9232 175.284 21.9232C176.944 21.9232 178.198 23.217 178.198 24.9832C178.198 26.7439 176.961 28.0376 175.284 28.0376Z"/></svg></button>
+        </div>
+      </section>
+
+      <p class="or" aria-hidden="true"><span>or</span></p>
+
+      <div class="drawers">
+        <section class="drawer" data-step="contact" aria-labelledby="h-contact">
+          <h2 class="drawer-head"><button type="button" id="h-contact" aria-controls="b-contact" aria-expanded="false"><span class="drawer-label">Contact</span><span class="drawer-sum" data-sum>Not yet</span><span class="chev" aria-hidden="true"></span></button></h2>
+          <div class="drawer-body" id="b-contact"><div class="drawer-inner">
+            <form novalidate>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-err">
+                <p class="err" id="email-err" hidden>Enter an email address, like name@example.com.</p>
+              </div>
+              <div class="check-row">
+                <label class="check"><input type="checkbox" name="account"><span class="box" aria-hidden="true"></span><span>Create an account with this email</span></label>
+                <p class="help">No password needed now. If you tick this, we&rsquo;ll email you a link to set one after your order.</p>
+              </div>
+              <button class="press" type="submit">Continue</button>
+            </form>
+          </div></div>
+        </section>
+
+        <section class="drawer" data-step="ship" aria-labelledby="h-ship">
+          <h2 class="drawer-head"><button type="button" id="h-ship" aria-controls="b-ship" aria-expanded="false"><span class="drawer-label">Ship to</span><span class="drawer-sum" data-sum>Not yet</span><span class="chev" aria-hidden="true"></span></button></h2>
+          <div class="drawer-body" id="b-ship"><div class="drawer-inner">
+            <form novalidate>
+              <div class="fields">
+                <div class="field half"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required aria-describedby="first-err"><p class="err" id="first-err" hidden>Enter a first name.</p></div>
+                <div class="field half"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required aria-describedby="last-err"><p class="err" id="last-err" hidden>Enter a last name.</p></div>
+                <div class="field"><label for="address">Address</label><input id="address" name="address" autocomplete="address-line1" required aria-describedby="address-err"><p class="err" id="address-err" hidden>Enter a street address.</p></div>
+                <div class="field"><label for="apt">Apartment, suite <span class="opt">(optional)</span></label><input id="apt" name="apt" autocomplete="address-line2"></div>
+                <div class="field third"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required aria-describedby="city-err"><p class="err" id="city-err" hidden>Enter a city.</p></div>
+                <div class="field third"><label for="state">State</label><select id="state" name="state" autocomplete="address-level1" required aria-describedby="state-err"><option value="">Choose</option></select><p class="err" id="state-err" hidden>Choose a state.</p></div>
+                <div class="field third"><label for="zip">ZIP code</label><input id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required aria-describedby="zip-err"><p class="err" id="zip-err" hidden>Enter a 5-digit ZIP code.</p></div>
+                <div class="field"><label for="phone">Phone <span class="opt">(optional, for delivery updates)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+              </div>
+              <p class="help">We ship within the United States.</p>
+              <button class="press" type="submit">Continue</button>
+            </form>
+          </div></div>
+        </section>
+
+        <section class="drawer" data-step="delivery" aria-labelledby="h-delivery">
+          <h2 class="drawer-head"><button type="button" id="h-delivery" aria-controls="b-delivery" aria-expanded="false"><span class="drawer-label">Delivery</span><span class="drawer-sum" data-sum>Not yet</span><span class="chev" aria-hidden="true"></span></button></h2>
+          <div class="drawer-body" id="b-delivery"><div class="drawer-inner">
+            <form novalidate>
+              <fieldset class="options">
+                <legend class="visually-hidden">Delivery speed</legend>
+                <label class="option"><input type="radio" name="delivery" value="standard" checked><span class="radio" aria-hidden="true"></span><span class="option-what"><span>Standard</span><span class="muted">3 to 5 business days</span></span><span class="option-price">Free</span></label>
+                <label class="option"><input type="radio" name="delivery" value="express"><span class="radio" aria-hidden="true"></span><span class="option-what"><span>Express</span><span class="muted">1 to 2 business days</span></span><span class="option-price">$18</span></label>
+              </fieldset>
+              <button class="press" type="submit">Continue</button>
+            </form>
+          </div></div>
+        </section>
+
+        <section class="drawer" data-step="payment" aria-labelledby="h-payment">
+          <h2 class="drawer-head"><button type="button" id="h-payment" aria-controls="b-payment" aria-expanded="false"><span class="drawer-label">Payment</span><span class="drawer-sum" data-sum>Not yet</span><span class="chev" aria-hidden="true"></span></button></h2>
+          <div class="drawer-body" id="b-payment"><div class="drawer-inner">
+            <form novalidate>
+              <div class="fields">
+                <div class="field"><label for="card">Card number</label><input id="card" name="card" autocomplete="cc-number" inputmode="numeric" maxlength="23" required aria-describedby="card-err"><p class="err" id="card-err" hidden>Enter the 15 or 16 digits on the card.</p></div>
+                <div class="field half"><label for="exp">Expiry (MM / YY)</label><input id="exp" name="exp" autocomplete="cc-exp" inputmode="numeric" maxlength="7" placeholder="MM / YY" required aria-describedby="exp-err"><p class="err" id="exp-err" hidden>Enter a date that hasn&rsquo;t passed, like 08 / 29.</p></div>
+                <div class="field half"><label for="cvc">Security code</label><input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required aria-describedby="cvc-err"><p class="err" id="cvc-err" hidden>Enter the 3 or 4 digits on the card.</p></div>
+                <div class="field"><label for="ccname">Name on card</label><input id="ccname" name="ccname" autocomplete="cc-name" required aria-describedby="ccname-err"><p class="err" id="ccname-err" hidden>Enter the name on the card.</p></div>
+              </div>
+              <div class="check-row">
+                <label class="check"><input type="checkbox" name="billing" checked><span class="box" aria-hidden="true"></span><span>Billing address is the same as shipping</span></label>
+              </div>
+              <button class="press" type="submit">Continue</button>
+            </form>
+          </div></div>
+        </section>
+      </div>
+
+      <div class="pay-now" hidden>
+        <button class="press" type="button" data-pay>Pay</button>
+      </div>
+    </div>
+
+    <div class="empty" data-no-items hidden>
+      <p class="lede">Your cart is empty.</p>
+      <a class="link" href="product/model-02.html" data-shop>Back to shop</a>
+    </div>
+  </div>
+
+  <aside class="co-summary" aria-labelledby="summary-title">
+    <h2 class="summary-title" id="summary-title">Order summary</h2>
+    <div data-summary></div>
+  </aside>
+</main>
+
+<p class="paying" role="status" aria-live="polite" hidden></p>
+
+<script src="js/cart.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>

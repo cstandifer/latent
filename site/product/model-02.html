@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/product.css">
+<link rel="stylesheet" href="../css/cart.css">
 </head>
 <body id="top" data-model="02" data-price="179" data-chapter="landing" style="--backdrop: #ECEAE5">
 <header class="site-header">
@@ -103,13 +104,13 @@
         <p class="label">Add to your order</p>
         <ul class="addons">
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color, 36 exposures each</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="film-400-3"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color, 36 exposures each</span></span><span>+ $36</span></label>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Shoulder strap</strong><span class="muted">Woven. Color: <span data-name-of="strap">Stone</span></span></span><span>+ [price]</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="ink" data-name="Ink" aria-label="Ink" aria-pressed="false"><span style="background:#1C1C1A"></span></button><button type="button" data-set="strap" data-value="stone" data-name="Stone" aria-label="Stone" aria-pressed="true"><span style="background:#7A7872"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#ECEAE5"></span></button></div>
+        <label><input type="checkbox" data-sku="shoulder-strap"><span class="thumb">Photo</span><span class="what"><strong>Shoulder strap</strong><span class="muted">Woven. Color: <span data-name-of="strap">Stone</span></span></span><span>+ $34</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="ink" data-name="Ink" aria-label="Ink" aria-pressed="false"><span style="background:#1C1C1A"></span></button><button type="button" data-set="strap" data-value="stone" data-name="Stone" aria-label="Stone" aria-pressed="true"><span style="background:#7A7872"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#ECEAE5"></span></button></div>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Soft case</strong><span class="muted">Fits Model 02</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="soft-case"><span class="thumb">Photo</span><span class="what"><strong>Soft case</strong><span class="muted">Fits Model 02</span></span><span>+ $28</span></label>
       </li>
         </ul>
       </div>
@@ -140,15 +141,18 @@
   <details><summary>In the box</summary><p>[To write]</p></details><details><summary>Film it takes</summary><p>[To write]</p></details><details><summary>Care</summary><p>[To write]</p></details><details><summary>Shipping and returns</summary><p>[To write]</p></details>
 </dialog>
 <dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
-  <header><h2 id="cart-title">Cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
-  <p data-empty>Your cart is empty.</p>
+  <header><h2 id="cart-title">Cart<span data-count></span></h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <div data-empty><p>Your cart is empty.</p></div>
   <div data-full hidden>
     <ul class="cart-lines"></ul>
-    <p class="cart-total"><span>Total</span><span data-total></span></p>
-    <button class="press" type="button">Check out</button>
-    <p class="note">Checkout is the next page to build. Add-on prices are still to set.</p>
+    <div class="cart-foot">
+      <p class="cart-total"><span>Subtotal</span><span data-subtotal></span></p>
+      <p class="muted">Free shipping. Tax at checkout.</p>
+      <a class="press" href="../checkout.html">Check out</a>
+    </div>
   </div>
 </dialog>
+<script src="../js/cart.js" defer></script>
 <script src="../js/product.js" defer></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/product.css">
+<link rel="stylesheet" href="../css/cart.css">
 </head>
 <body id="top" data-model="01" data-price="79" data-chapter="landing" style="--backdrop: #EAD78D">
 <header class="site-header">
@@ -104,13 +105,13 @@
         <p class="label">Add to your order</p>
         <ul class="addons">
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color. 216 half-frame photos.</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="film-400-3"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color. 216 half-frame photos.</span></span><span>+ $36</span></label>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Wrist strap</strong><span class="muted">Color: <span data-name-of="strap">Tomato</span></span></span><span>+ [price]</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="butter" data-name="Butter" aria-label="Butter" aria-pressed="false"><span style="background:#E8D384"></span></button><button type="button" data-set="strap" data-value="sage" data-name="Sage" aria-label="Sage" aria-pressed="false"><span style="background:#A4B596"></span></button><button type="button" data-set="strap" data-value="lagoon" data-name="Lagoon" aria-label="Lagoon" aria-pressed="false"><span style="background:#4A9D96"></span></button><button type="button" data-set="strap" data-value="tomato" data-name="Tomato" aria-label="Tomato" aria-pressed="true"><span style="background:#D2543E"></span></button><button type="button" data-set="strap" data-value="lilac" data-name="Lilac" aria-label="Lilac" aria-pressed="false"><span style="background:#B4A5D6"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#E9E4D8"></span></button></div>
+        <label><input type="checkbox" data-sku="wrist-strap"><span class="thumb">Photo</span><span class="what"><strong>Wrist strap</strong><span class="muted">Color: <span data-name-of="strap">Tomato</span></span></span><span>+ $18</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="butter" data-name="Butter" aria-label="Butter" aria-pressed="false"><span style="background:#E8D384"></span></button><button type="button" data-set="strap" data-value="sage" data-name="Sage" aria-label="Sage" aria-pressed="false"><span style="background:#A4B596"></span></button><button type="button" data-set="strap" data-value="lagoon" data-name="Lagoon" aria-label="Lagoon" aria-pressed="false"><span style="background:#4A9D96"></span></button><button type="button" data-set="strap" data-value="tomato" data-name="Tomato" aria-label="Tomato" aria-pressed="true"><span style="background:#D2543E"></span></button><button type="button" data-set="strap" data-value="lilac" data-name="Lilac" aria-label="Lilac" aria-pressed="false"><span style="background:#B4A5D6"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#E9E4D8"></span></button></div>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>AAA battery</strong><span class="muted">For the flash</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="aaa-battery"><span class="thumb">Photo</span><span class="what"><strong>AAA battery</strong><span class="muted">For the flash</span></span><span>+ $4</span></label>
       </li>
         </ul>
       </div>
@@ -141,15 +142,18 @@
   <details><summary>In the box</summary><p>[To write]</p></details><details><summary>Film it takes</summary><p>[To write]</p></details><details><summary>Care</summary><p>[To write]</p></details><details><summary>Shipping and returns</summary><p>[To write]</p></details>
 </dialog>
 <dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
-  <header><h2 id="cart-title">Cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
-  <p data-empty>Your cart is empty.</p>
+  <header><h2 id="cart-title">Cart<span data-count></span></h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <div data-empty><p>Your cart is empty.</p></div>
   <div data-full hidden>
     <ul class="cart-lines"></ul>
-    <p class="cart-total"><span>Total</span><span data-total></span></p>
-    <button class="press" type="button">Check out</button>
-    <p class="note">Checkout is the next page to build. Add-on prices are still to set.</p>
+    <div class="cart-foot">
+      <p class="cart-total"><span>Subtotal</span><span data-subtotal></span></p>
+      <p class="muted">Free shipping. Tax at checkout.</p>
+      <a class="press" href="../checkout.html">Check out</a>
+    </div>
   </div>
 </dialog>
+<script src="../js/cart.js" defer></script>
 <script src="../js/product.js" defer></script>
 </body>
 </html>
