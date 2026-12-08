@@ -365,6 +365,7 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 - size/body = 14
 - size/button = 13
 - size/label = 12
+- size/lede = 20 (added Dec 8 by design-system-designer for the checkout build: cart subtotal, order total, sheet titles; the site already used it as `--size-lede`)
 
 ### 6.4 Text styles (all Hanken Grotesk)
 
@@ -378,6 +379,8 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Button | Medium | 13 | 140% | 0 |
 | UI/Hint | Regular | 13 | 140% | 0 |
 | UI/Label | Regular | 12 | 140% | 0 |
+| Body/Lede | Regular | 20 | 140% | 0 (added Dec 8) |
+| Body/Lede Strong | Medium | 20 | 140% | 0 (added Dec 8) |
 
 ### 6.5 Grid styles
 - **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
