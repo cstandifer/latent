@@ -440,10 +440,13 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | film-camera-expert | Model 02 lever check against the C35, 35 SP, 35 RC, Canonet and M6 | Accepted the moved pivot; chose to fold the lever in at 12° (option B) over the 30° stand-off, which hung past the back edge |
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
-| Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
 | Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
 | Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 18) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
 | Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 18.2) |
+| Nov 22 | Claude (product page plan) | Storyboard stills for the Model 01 and 02 product pages, copy options, a strap and Gear page pattern modelled on Polaroid's strap pages, and the stills sent to a new Figma Wireframes page | Chose the scroll story per camera; rewrote or rejected several copy lines; rejected hand-drawn straps on the renders; chose Transparent header and Line footer; asked for real photos, not renders, for add-ons |
+| Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
+| Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
+| Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -551,9 +554,73 @@ Wireframes are in Figma on the Playground page (node 22:322), under the "Checkou
 
 ---
 
+## 14. Product pages for Models 01 and 02 (Nov 22)
+
+Planned on a storyboard (https://claude.ai/artifact/PFYUmLNZ9WrfZJkgJ2FcbA), sent as stills to the Figma Wireframes page (node 149:118), then built in `site/`. Product page is due Tuesday, Nov 24.
+
+1. **Request:** product pages that show what each camera is like to use, decided from stills.
+   **Choice:** each page opens on the live 3D camera with pill selectors, then tells a short scroll story, then ends in a buy area. Model 02: zone focus, wind on, carry. Model 01: hands on, half-frame pairs, flash. Rejected: a cameras category page (the nav has a Cameras dropdown instead) and a configurator. Reason for both: ask Caitlin.
+   **Outcome:** `site/product/model-02.html`, `site/product/model-01.html`.
+2. **Request:** copy should describe the experience, not the spec.
+   **Choice:** Model 02 "It won't / happen twice.", "Ready before you are.", "Pick near, middle or far. Then just shoot." Model 01 "you had / to be there.", "made for your hands.", "every photo gets a plus one.", "nobody saw / it coming." Rejected: "just look" ("I don't like 'just look'") and a "forget the camera" line ("doesn't make sense").
+   **Outcome:** copy is in the two pages. No copy sits over a photo. No sound anywhere.
+3. **Request:** "maybe leave it off the render. it looks bad. both of them." (hand-drawn straps on the camera renders)
+   **Choice:** straps come off the renders. The strap is its own Gear product, shown with real photos, following Polaroid's strap pages. Model 02's is called "Shoulder strap", Model 01's "Wrist strap". Rejected: drawing over 3D renders.
+   **Outcome:** add-on rows use photo slots. All photos are placeholders; Caitlin will look for royalty-free photos later.
+4. **Request:** "for header let's go with transparent header 1 and the minimal line footer 2"
+   **Choice:** Transparent header, Line footer. Rejected: the other header and footer options in the Figma Playground.
+   **Outcome:** both are on the Figma stills and in `site/`. ROADMAP.md still lists this as open; that file belongs to the orchestrator.
+5. **Request:** "i like that scroll controls the motion - i dont like when it just moves too fast"
+   **Choice:** scroll position drives every motion directly. Chapters are tall (320vh) and values follow scroll with a soft lag. Rejected: animations that play on their own once a chapter is reached. The camera's turn between angles stays the model's own 0.8 second move for now ("design as is and we can change it if i dont like it").
+   **Outcome:** `site/js/product.js`, `site/css/product.css`.
+6. **Build choices by Claude, not yet reviewed by Caitlin:**
+   - The 3D master file is not edited. The page shows it in a frame, hides its controls, and presses its buttons.
+   - Model 01's hands-on chapter uses a three-item list instead of the still's leader lines, because lines cannot track the live 3D model reliably.
+   - The flash is a brief full-screen white frame, fired once.
+   - Nav labels follow the sitemap (Cameras, Film, Gear, Journal). The Figma header component says Cameras, Accessories, Journal, About. Open: which one.
+   - Tech specs follow section 12 item 8: exposure reads "Automatic. No battery." and aperture "f/2.8 to f/16 for flash".
+7. **Not final:** photos, add-on prices, the film's name, size and weight, accordion text, and checkout are placeholders, marked in square brackets on the page. See `site/README.md`.
+
+## 15. Product page review and 3D detail fixes (Nov 22–23)
+
+Caitlin reviewed both pages as private previews (Model 02 https://claude.ai/artifact/Ktr9PmBmUYZu9BTtQm4gZo, Model 01 https://claude.ai/artifact/A7cAzn4YiN8WzvQmsZ9yNs) and sent corrections. All work is on PR #5.
+
+### 14.1 Page decisions
+1. **Camera in the landing section** can be dragged, pinched and zoomed. A dark-mode white box behind the camera was a bug and is fixed.
+2. **Header** hides on scroll down and returns on a Paper band on scroll up.
+3. **Buy area** locks at the bottom of the page, takes one more scroll to reach the footer, and its Paper panel fades in.
+4. **No graphics over the 3D camera.** Rejected in turn: leader lines ("i don't like the lines"), rings on Model 02 ("definitely no circle on 03/no battery"), and moving the camera in on a part ("I don't like how 01 moves around"). Kept: one circle on Model 01's frame counter, a shutter press and the wind-on on 01, and a soft glow on 02's light cell.
+5. **Model 02 chapter 3** is now "Nothing to charge. Ever." about the light cell, replacing the pocket chapter ("the pocket animation on 02 is odd"; "0 batteries - what does that even mean?").
+6. **Taglines removed** from both landing sections ("they work great for a home page but not here").
+7. **Cameras menu** is a full-width panel with a picture, number, kind and price per camera; no underlines, medium weight on hover.
+8. **Model 01 flash strip** is larger and rises with the scroll ("maybe they need to scroll up instead").
+
+### 14.2 3D model changes (`Assets/09 Source code/Latent cameras (master).html`, made by the 3d-designer agent at Caitlin's request)
+All dimensions below are visual choices by the agent, not sourced, and have not been through `hardware-check`.
+1. **Viewfinders, both models, front and back:** the painted finder is replaced by a shaded tunnel with real parallax; the back eyepiece shows light through. The light takes the backdrop colour (Caitlin: "would the color through the lens look a slight shade of the backdrop?").
+2. **Model 01 underside:** tripod bush with a dark threaded bore, rewind release as a domed button, battery cap with relief, contact shadows softened ("too strong").
+3. **Model 01 rewind crank** is a rocker lever (Caitlin: "press an end into the body and the other end pops up like a lever. Then you rotate it."). Opens 45 degrees on a hidden pivot a quarter along a 13 mm bar. 60 degrees was tried and rejected because the tip lands on the turning axis. A detent to hold it flat is assumed and not modelled. Lever material: steel, like the tripod bush, at the current size (Caitlin's pick from an options sheet, Nov 23). Rejected: body colour (too quiet at rest), black plastic (reads as a slot), a bigger 19 mm disc.
+4. **Model 02 underside:** tripod bore matched to 01, release button set deeper. No screws added (research/hardware/model-02.md says none on the base).
+5. **Not done:** renders in `Assets/01`-`04` and the older 3D links still show the earlier models.
+
+## 16. Mobile product pages and Figma update (Nov 24)
+
+Caitlin reviewed a 390-wide storyboard of both built product pages in Claude before anything went to Figma, and decided:
+
+- **Menu** covers the whole screen on a phone. The word "Menu" is replaced by a two-line icon that turns into a cross. The four cameras are listed as soon as the menu opens.
+- **Add-ons and buy** covers the whole screen on a phone (before, a panel rose over the camera and hid most of it).
+- **Landing, name block:** one teal button carries the price ("Add to cart · $79"); the description runs full width below. Chosen over price beside the button and over a full-width button at the bottom.
+- **Landing, controls:** colour dots replace the pill rail on a phone. The view buttons, Wind on and Rewind are dropped there because a sideways drag turns the camera (checked by touch test: drag turns it, a vertical swipe scrolls). Chosen over two wrapped rows, two chips that open a sheet, and a faded swipe row.
+- **Model 01 flash:** the strip is vertical and large, as on desktop. The camera moves left and the strip runs down the right, so nothing is covered. Chosen over the strip passing over a centred camera.
+- Model 02's No battery screen stays as built.
+
+Figma: mobile screens live on their own page, **Mobile Hi-Fi Wireframes** (25 frames at 390). The desktop product frames on Hi-Fi Wireframes were replaced with 25 frames taken from the built pages; the Nov 22 storyboard stills moved to Playground. In both, text and controls are editable layers and the 3D camera is a flat picture.
+
+AI use: Claude captured the built pages, converted them into Figma layers, mocked the option stills and made the phone changes in `site/`. By mistake it briefly renamed and moved the Brand page while placing the import, then restored the name and position; nothing on the page was changed.
+
 ## 17. Design system agent (Nov 25)
 
-Numbered 17 because open branches already use 13 to 16.
+After the merges of Nov 25 the product page sections are 14, 15, 16 and 18.
 
 1. **Request:** "if we need a design system agent we should add that. This is something that really matters to me." Then: "use it as the expert on how this should be organized. I like logical systems that are well documented and visually organized."
    **Context:** Component Library cleanups kept slipping: frames too small and clipping their contents, uneven spacing, values off the 8px grid, background fills she didn't want, and mobile and desktop mixed together.
@@ -576,3 +643,27 @@ Numbered 17 because open branches already use 13 to 16.
    **Choice:** ISO 25 to 800, replacing the 25 to 1600 set earlier the same day in 18.2. Reason: at 1600 in bright sun the camera runs out of shutter speed and aperture by about 2 stops (calc in `research/cameras/model-03.md`); 800 matches the Canonet, 35 RC and 35 SP.
    **Outcome:** `research/cameras/model-03.md` film speed row, decision line and closed list updated.
 
+---
+
+## 19. Phone review rounds and Figma refresh (Nov 24–25)
+
+Caitlin reviewed both product pages live on her phone over several rounds and decided:
+
+- **Menu:** camera rows show the picture, number and kind only. No price and no tile behind the picture, so the pictures and names can be bigger.
+- **No numbered eyebrow labels** ("02 / Half-Frame") anywhere, desktop or phone. She reads them as an AI pattern.
+- **Model 01 flash strip** never stops: it keeps rising as you scroll and leaves with the chapter.
+- **3D on a phone:** the landing camera no longer takes touches, so a swipe always scrolls. An **Explore in 3D** button opens it full screen, where every touch turns or zooms it. The same button then reads **Exit 3D** (she preferred this to a cross in the corner). Chosen over a two-finger turn and over leaving drag-to-turn on the landing.
+- **Colour dots** fade more slowly (over a third of a screen). Past the landing they **stay at the top of the screen** so the colour can be changed all the way down; they step aside on the photo-pairs section and the buy screen.
+- **Add to cart screen (phone):** the Paper covers the whole screen and rises under the live camera, which locks into its spot at the top. No fade, no flat picture, and no dip at any scroll speed (measured frame by frame on fast and slow scrolls).
+- **Add-ons start unticked** on desktop and phone.
+- **Cameras are bigger on a phone:** landing about 30% bigger, story sections and buy screen 15 to 20%. Desktop stays as it was.
+- **Model 01 hands-on:** the shutter press gets a close-up and a deeper press; the wind lever gets a close-up too. Copy: "count down the night." / "capture the moment." / "wind on. slow down."
+- **Model 02 photos are true 3:2 on a phone** ("Ready before you are" and "Nothing to charge"). To fit, the no-battery paragraph is one sentence on a phone: "It reads the light and sets the exposure for you." Short phones get a slightly smaller camera there.
+
+Figma (Nov 25): new components in the Component Library, built on the file's colour, spacing and type tokens. Atoms: Swatch (Size × Selected; colour comes from the Model 01 colorway variable), Menu icon (Closed, Open), 3D button (Explore, Exit). Molecules: Colour picker (Landing, Pinned), Add-on row (Checked Off, On), Step row (Default, Current), Fact. Organisms: Mobile menu, Buy panel (phone); the mobile Header now uses the Menu icon. Mobile Hi-Fi Wireframes and the desktop product rows on Hi-Fi Wireframes were replaced with frames taken from the live pages; the earlier frames moved to Playground. Story frames are still flat copies of the page, not built from instances, except the two menu frames. The mobile storyboard was refreshed to match.
+
+Library split (Nov 25, Caitlin's decision): the component library is now two pages, following the common "base file, web file, mobile file" structure but kept inside this one Figma file. Brand and Foundations stay as they are and act as the base (tokens, type, grids). **Component Library · Web** (1:11) holds every desktop component and every part both sizes share: Atoms, Molecules, Molecules: in use, Organisms, Wireframe kit. **Component Library · Mobile** (324:198) holds the phone-only components (Menu icon, 3D button, Colour picker, mobile Header, mobile Footer, Mobile menu, Buy panel, mobile checkout header stand-in) and, under "Shared with web (linked copies)", instances of the shared parts, so a shared part has one master and a change on the web page shows on the mobile page. Header, Footer and the wireframe header stand-in are now separate web and mobile components instead of one set with a Viewport variant. Mobile assumes iOS for sizing only (390 wide); no native iOS components were added. Both pages sit on the 8px grid: 80 padding, 48 between components, 96 between clusters, 120 between sections; sections and variant sets have no background fill unless a white variant needs one to be seen. Options not taken: one page with desktop and mobile columns (tried first, read as cluttered) and separate Figma files (shared tokens would need a published team library).
+
+Phone companions for the remaining desktop screens (Nov 25, Caitlin's request): every desktop screen on Hi-Fi Wireframes now has a 390 version on **Mobile Hi-Fi Wireframes**. Two 390 checkout frames that had been left on the desktop page moved to the mobile page first. New frames: Checkout (390) · 2 Checkout opens (333:395), Checkout (390) · 4 Confirmation (333:456), Gear (390) · 1 Strap page (333:531), Gear (390) · 2 Gear listing (333:598). The checkout frames are assembled from library components (mobile header stand-in, Pay button, Drawer row, Field, Checkbox row, Summary row, Order summary); the Gear frames reuse the desktop frames' layers under the mobile Header and Footer. Layout choices made by Claude, open for review: on the confirmation the order summary stacks under the message and stays open; on the strap page the photo comes first and Add to cart is full width; on the Gear listing there are two cards per row and the price drops under the name so names are not cut off. No new components were made. The mobile storyboard shows all six checkout and Gear phone screens.
+
+AI use: Claude made every site change in `site/`, measured the scroll behaviour with scripted phone tests, built the Figma components and re-imported the frames. Copy alternatives it offered ("press. it's yours.", "wind on. take your time.") were not taken.

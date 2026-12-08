@@ -1,0 +1,413 @@
+/* Latent product page. One template for every camera. */
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body {
+  margin: 0; background: var(--backdrop); color: var(--ink);
+  font-family: var(--font); font-size: var(--size-body); line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease;
+}
+/* Model 01 sits on its color backdrop, so panels and hairlines use the helper tokens. */
+body[data-model="01"] { --hairline: var(--helper-line); --panel: var(--helper-panel); }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--muted); }
+.label { font-size: var(--size-label); color: var(--muted); }
+.display { font-size: var(--size-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.lede { font-size: var(--size-lede); line-height: 1.4; }
+.link { text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font-size: var(--size-button); min-height: var(--tap); display: inline-flex; align-items: center; }
+
+/* The one thing to press. */
+.press {
+  font-size: var(--size-button); font-weight: 500; color: var(--white); background: var(--shutter);
+  border: 0; border-radius: var(--radius-full); min-height: var(--space-48); padding: var(--space-12) var(--space-20);
+}
+.press:hover { filter: brightness(0.94); }
+
+/* ---------- Header: Transparent ---------- */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: var(--header-h);
+  padding: 0 var(--margin); display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none;
+  transition: transform 0.3s ease, background-color 0.2s ease;
+}
+.site-header > * { pointer-events: auto; }
+/* Scrolling down hides the header. Scrolling back up brings it back on a solid Paper band, so it is always legible. */
+.site-header.is-hidden { transform: translateY(-100%); }
+.site-header.is-solid { background: var(--paper); border-bottom: 1px solid var(--line); pointer-events: auto; }
+.site-header .mark { display: flex; width: 44px; height: 44px; align-items: center; }
+.site-header nav { display: flex; align-items: center; gap: var(--space-40); }
+.site-header nav > :is(a, button), .site-header summary { display: inline-flex; align-items: center; min-height: var(--tap); }
+.cart-link { border: 0; background: transparent; padding: 0; }
+.cart-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Cameras menu: a full-width Paper panel under the header, one tile per camera. The header turns solid while it is open. */
+.site-header:has(.cameras[open]) { background: var(--paper); pointer-events: auto; }
+.cameras summary { list-style: none; cursor: pointer; }
+.cameras summary::-webkit-details-marker { display: none; }
+.cameras summary:hover, .cameras[open] summary { font-weight: 500; }
+.cameras ul {
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter);
+  padding: var(--space-24) var(--margin) var(--space-40);
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.cameras li > * { display: block; }
+.cameras .tile { display: block; aspect-ratio: 3 / 2; background: var(--bone); border-radius: var(--radius-4); overflow: hidden; }
+.cameras .tile img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s ease; }
+.cameras a:hover .tile img { transform: scale(1.04); }
+.cameras .what { display: flex; align-items: baseline; gap: var(--space-8); padding-top: var(--space-12); }
+.cameras .n { font-weight: 500; }
+.cameras .kind { color: var(--helper-muted); }
+.cameras .price { margin-left: auto; }
+.cameras .soon { color: var(--helper-muted); }
+/* Hover: the picture grows a little and the words go to full Ink at medium weight. No underlines in this menu. */
+.cameras a:hover { text-decoration: none; }
+.cameras a:hover .what, .cameras [aria-current] .what { font-weight: 500; }
+.cameras a:hover .kind, .cameras [aria-current] .kind { color: var(--ink); }
+.menu-toggle { display: none; }
+
+/* ---------- Live 3D stage ---------- */
+.stage {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  /* --sx, --sy, --ss and --so are written by product.js, which follows scroll with a soft lag. */
+  transform: translate(calc(var(--sx, 0) * 1vw), calc(var(--sy, 0) * 1vh)) scale(calc(var(--ss, 1) / var(--stage-over, 1)));
+  opacity: var(--so, 1);
+  will-change: transform;
+}
+/* On wide screens the stage is drawn 25% larger than the window and scaled back down by the same amount.
+   The camera looks the same size, but a zoomed-in camera is no longer cut off by the edge of the stage. */
+@media (min-width: 761px) { .stage { --stage-over: 1.25; inset: -12.5%; } }
+/* color-scheme must match the camera page (light). If the host is in dark mode and they differ, the browser paints the frame white. */
+.stage iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: light; }
+body[data-chapter="landing"] .stage { pointer-events: auto; cursor: grab; }
+.stage-status { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; z-index: 0; }
+body.cam-ready .stage-status { display: none; }
+body:not(.cam-ready) .stage { visibility: hidden; }
+
+/* ---------- Chapters ---------- */
+/* The page sits above the camera. On the landing chapter it lets touches through, so the camera can be grabbed. */
+main { position: relative; z-index: 1; pointer-events: none; }
+.chapter:not(.landing) { pointer-events: auto; }
+.chapter { position: relative; height: 320vh; }   /* long on purpose: slow, scroll-driven motion */
+.chapter.landing, .chapter.buy { height: auto; }
+.chapter.hands { height: 480vh; }  /* three controls, more than a screen of scrolling each */
+.chapter.cell { height: 220vh; }   /* only the light cell changes here, so it holds briefly */
+.pin {
+  position: sticky; top: 0; height: 100vh; min-height: 620px; overflow: hidden;
+  padding: var(--header-h) var(--margin) var(--space-48);
+}
+.chapter.landing .pin { position: relative; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); height: 100%; }
+.stack { display: flex; flex-direction: column; }
+.gap-4 { gap: var(--space-4); } .gap-12 { gap: var(--space-12); }
+.gap-24 { gap: var(--space-24); } .gap-28 { gap: var(--space-28); }
+.photo {
+  background: var(--line); color: var(--muted); font-size: var(--size-label); text-align: center;
+  display: flex; align-items: center; justify-content: center; padding: var(--space-16);
+}
+body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink); }
+
+/* Landing: the live 3D page */
+.landing .pin { pointer-events: none; }
+.landing .pin :is(button, a, .seg) { pointer-events: auto; }
+.landing .pin { user-select: none; -webkit-user-select: none; }
+.caption { position: absolute; left: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; flex-direction: column; gap: 2px; max-width: 300px; }
+.caption h1 { margin-bottom: var(--space-8); }
+.caption .kind { font-weight: 500; }
+.buy-top { position: absolute; right: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; align-items: center; gap: var(--space-20); }
+.buy-top .price { font-weight: 500; }
+.buy-top .press { min-height: 44px; }
+.with-price, .dots, .buy-shot, .buy-sheet, .explore-open, .explore-hint { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
+.rail { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-32); align-items: flex-end; }
+.group { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); background: var(--helper-panel); border: 1px solid var(--helper-line); border-radius: var(--radius-full); }
+.seg button, .windbtn { font-size: var(--size-button); font-weight: 500; border: 0; border-radius: var(--radius-full); padding: var(--space-8) var(--space-16); min-height: 36px; background: transparent; display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
+.seg button:hover { background: var(--helper-line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--helper-line); flex: none; }
+.windbtn { background: var(--helper-panel); border: 1px solid var(--helper-line); min-height: 44px; padding: var(--space-12) var(--space-20); }
+.windbtn:hover { background: rgba(255, 255, 255, 0.8); }
+.hint { flex-grow: 1; text-align: right; font-size: var(--size-button); color: var(--muted); padding-bottom: var(--space-12); }
+
+/* Story chapters share a left text column */
+.story-text { grid-column: span 3; display: flex; flex-direction: column; gap: var(--space-40); padding-top: var(--space-4); }
+.story-text .small { max-width: 280px; color: var(--muted); }
+
+/* 02 · Zone focus */
+.zones > li { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-20) 0; border-top: 1px solid var(--hairline); color: var(--muted); }
+.zones > li:last-child { border-bottom: 1px solid var(--hairline); }
+.zones svg { flex: none; }
+.zones .name { font-size: var(--size-lede); flex-grow: 1; }
+.zones > li.is-on { color: var(--ink); border-top-color: var(--ink); font-weight: 500; }
+.zones > li.is-on + li { border-top-color: var(--ink); }
+.zones > li.is-on:last-child { border-bottom-color: var(--ink); }
+.zone-photo { grid-column: 9 / span 4; align-self: center; display: flex; flex-direction: column; gap: var(--space-12); }
+.zone-photo .photo { aspect-ratio: 3 / 2; }
+.zone-photo .credits { display: flex; justify-content: space-between; font-size: var(--size-label); color: var(--muted); }
+.ring-note { position: absolute; left: 50%; bottom: var(--space-80); transform: translateX(-70%); display: flex; align-items: center; gap: var(--space-12); font-size: var(--size-label); color: var(--muted); }
+.ring-note::before { content: ""; width: 48px; height: 1px; background: var(--ink); }
+.progress { position: absolute; right: var(--space-24); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: var(--space-8); }
+.progress span { width: 2px; height: 32px; background: var(--hairline); }
+.progress span.is-on { background: var(--ink); }
+
+/* Counters and strips */
+.counter { display: flex; align-items: baseline; gap: var(--space-12); }
+.counter .num { font-size: var(--size-tagline); font-weight: 500; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.advance .pin, .pairs .pin { display: flex; flex-direction: column; justify-content: space-between; }
+.advance .top, .pairs .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--gutter); }
+.advance .top .display, .pairs .top .display { max-width: 640px; margin-top: var(--space-24); }
+.strip-window { margin: 0 calc(var(--margin) * -1); overflow: hidden; background: var(--panel); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: var(--space-24) 0; }
+.strip { display: flex; gap: var(--space-16); padding-left: var(--margin); transform: translateX(calc(var(--step, 0) * -1 * (var(--frame-w) + var(--space-16)))); --frame-w: min(30vw, 432px); }
+.strip > li { flex: none; width: var(--frame-w); display: flex; flex-direction: column; gap: var(--space-8); }
+.strip .photo { aspect-ratio: 3 / 2; }
+.strip .stamp { font-size: var(--size-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+.beats { display: flex; gap: var(--space-40); flex-wrap: wrap; }
+.beats li { font-size: var(--size-lede); color: var(--muted); }
+.beats li.is-on { color: var(--ink); }
+
+/* 02 · Pocket */
+.cell .pin { display: grid; grid-template-columns: 1fr 1fr; }
+.cell .left { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--margin) 0 0; }
+.cell .left .display { max-width: 440px; } .cell .left .lede { max-width: 420px; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-40); }
+.facts li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
+.facts .num { white-space: nowrap; font-size: var(--size-display); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
+.facts .what { color: var(--muted); white-space: nowrap; }
+.cell .right { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; }
+.carry-photo { margin: 0; width: 50%; display: flex; flex-direction: column; gap: var(--space-12); }
+.carry-photo .photo { aspect-ratio: 3 / 2; }
+.carry-photo .credits { display: flex; justify-content: space-between; font-size: var(--size-label); color: var(--muted); }
+
+/* 01 · Hands on */
+.hands .story-text { grid-column: span 4; }
+.hands .story-text .lede { max-width: 380px; }
+.controls { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-48); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); margin-left: 33%; }
+.controls li { border-top: 1px solid var(--hairline); padding-top: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); opacity: 0.45; transition: opacity 0.3s ease; }
+.controls .say { font-size: var(--size-lede); }
+.controls li.is-on { opacity: 1; border-top: 2px solid var(--ink); padding-top: calc(var(--space-16) - 1px); }
+.controls li.is-on .say { font-weight: 500; }
+
+
+.ring { position: absolute; left: 0; top: 0; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+
+/* 01 · Pairs */
+.pair-frame { align-self: center; display: flex; gap: var(--space-8); padding: var(--space-16); background: var(--panel); border: 1px solid var(--hairline); width: min(56vw, 640px); }
+.pair-frame .half { flex: 1; display: flex; flex-direction: column; gap: var(--space-8); }
+.pair-frame .half .photo { aspect-ratio: 2 / 3; }
+.pair-frame .half:first-child { transform: translateX(calc((1 - var(--join, 0)) * -40vw)); opacity: var(--join, 0); }
+.pair-frame .half:last-child { transform: translateX(calc((1 - var(--join, 0)) * 40vw)); opacity: var(--join, 0); }
+
+/* 01 · Flash */
+.flash .pin { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: var(--gutter); }
+.flash .words { grid-column: span 4; align-self: end; display: flex; flex-direction: column; gap: var(--space-16); }
+.flash .words .lede { max-width: 420px; }
+/* A strip of prints, longer than the screen, that scroll runs up past the camera, the way the page itself moves. --drop (0 to 1) is written by product.js. */
+.photo-strip { position: absolute; top: 0; right: calc(var(--margin) + var(--space-40)); display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--helper-panel); border: 1px solid var(--helper-line); transform: rotate(3deg) translateY(calc(100vh - var(--drop, 0) * (100% + 60vh))); }   /* it never comes to rest: at the end of the chapter its tail is still on screen and leaves with the page */
+.photo-strip .photo { width: min(22vw, 320px); aspect-ratio: 20 / 19; }
+.flash-burst { position: fixed; inset: 0; z-index: 30; background: var(--white); opacity: 0; pointer-events: none; }
+.flash-burst.fire { animation: burst 0.5s ease-out 1; }
+@keyframes burst { 0% { opacity: 0; } 12% { opacity: 0.95; } 100% { opacity: 0; } }
+
+/* Buy */
+/* The buy area locks in place (its top is set by product.js so its bottom meets the bottom of the screen),
+   then holds for one more screen of scrolling before the footer arrives. */
+.buy .pin { min-height: 100vh; height: auto; overflow: visible; padding: 0; }
+.chapter.buy::after { content: ""; display: block; height: 100vh; }
+.buy .grid { align-items: stretch; height: auto; min-height: 100vh; }
+/* The shopping half sits on a Paper panel on every camera, so it reads the same on any backdrop colour. */
+.buy-panel { grid-column: 8 / -1; display: flex; flex-direction: column; gap: var(--space-28); padding: calc(var(--header-h) + var(--space-4)) var(--margin) var(--space-48) var(--space-48);
+  background: var(--paper); --hairline: var(--line); --panel: var(--bone); --muted: var(--helper-muted);
+  opacity: var(--panel-in, 1); }   /* --panel-in is written by product.js: the panel fades in as it locks */
+.buy-panel .head { display: flex; justify-content: space-between; align-items: baseline; }
+.buy-panel .head .price { font-weight: 500; }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-left: -10px; }
+.swatches button { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; }
+.swatches button span { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--helper-line); }
+.swatches button[aria-pressed="true"] span { border-color: transparent; outline: 1px solid var(--ink); outline-offset: 3px; }
+.addons > li { border-top: 1px solid var(--hairline); padding: var(--space-12) 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.addons > li:last-child { border-bottom: 1px solid var(--hairline); }
+.addons label { display: flex; align-items: center; gap: var(--space-16); cursor: pointer; }
+.addons input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+.addons .thumb { width: 72px; height: 72px; flex: none; border-radius: var(--radius-4); background: var(--panel); color: var(--muted); font-size: var(--size-label); display: flex; align-items: center; justify-content: center; }
+.addons .what { flex-grow: 1; display: flex; flex-direction: column; }
+.addons .what strong { font-weight: 500; }
+.addons .swatches { margin-left: 114px; }
+.addons .swatches[hidden] { display: none; }
+.buy-actions { display: flex; flex-direction: column; gap: var(--space-16); }
+.buy-actions .links { display: flex; justify-content: space-between; }
+
+/* ---------- Footer: Line ---------- */
+.site-footer { position: relative; z-index: 2; background: var(--paper); border-top: 1px solid var(--line); padding: var(--space-24) var(--margin); display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); min-height: 100px; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-32); }
+.site-footer li a { display: inline-flex; min-height: 44px; align-items: center; }
+.site-footer .copy { color: var(--muted); font-size: var(--size-label); }
+
+/* ---------- Sheets: tech specs and cart ---------- */
+dialog.sheet {
+  margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none;
+  border: 0; padding: var(--space-32) var(--space-32) var(--space-48); background: var(--paper); color: var(--ink);
+  overflow-y: auto;
+}
+dialog.sheet::backdrop { background: var(--scrim); }
+.sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-24); }
+.sheet header h2 { font-size: var(--size-lede); font-weight: 500; }
+.sheet .close { width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; margin-right: -12px; }
+.specs div { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line); }
+.specs dt { color: var(--helper-muted); }
+.sheet details { border-top: 1px solid var(--line); }
+.sheet details:last-of-type { border-bottom: 1px solid var(--line); }
+.sheet summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 500; }
+.sheet summary::-webkit-details-marker { display: none; }
+.sheet summary::after { content: "+"; font-weight: 400; }
+.sheet details[open] summary::after { content: "\2212"; }
+.sheet details p { padding-bottom: var(--space-20); color: var(--helper-muted); }
+.cart-lines li { display: flex; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line); }
+.cart-lines li:last-child { border-bottom: 1px solid var(--line); }
+.cart-total { display: flex; justify-content: space-between; font-weight: 500; padding: var(--space-24) 0; }
+.cart .press { width: 100%; }
+.cart .note { margin-top: var(--space-16); color: var(--helper-muted); font-size: var(--size-label); }
+
+/* ---------- Stage presets, desktop. sx in vw, sy in vh. ---------- */
+.chapter[data-chapter="landing"] { --sx: 0; --sy: -2; --ss: 0.8; }
+.chapter[data-chapter="zone"]    { --sx: -6; --sy: -2; --ss: 0.56; }
+.chapter[data-chapter="advance"], .chapter[data-chapter="pairs"] { --so: 0; --ss: 0.62; }
+.chapter[data-chapter="cell"]    { --sx: 22; --sy: -14; --ss: 0.6; }
+.chapter[data-chapter="hands"]   { --sx: 14; --sy: -8; --ss: 0.72; }
+.chapter[data-chapter="flash"]   { --sx: -10; --sy: -4; --ss: 0.66; }
+.chapter[data-chapter="buy"]     { --sx: -21; --sy: 2; --ss: 0.72; }
+
+/* ---------- Narrow windows: the control rail stays on one line and scrolls sideways, so it never wraps over the camera. ---------- */
+@media (max-width: 1180px) {
+  .rail { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rail > * { flex: none; }
+  .rail .seg { flex-wrap: nowrap; }
+  .hint { display: none; }
+}
+
+/* ---------- Phone (grid 390) ---------- */
+@media (max-width: 760px) {
+  .site-header nav { gap: var(--space-16); }
+  .site-header nav > a, .site-header .cameras { display: none; }
+  .site-header.is-open nav > a, .site-header.is-open .cameras { display: block; }
+  /* Menu covers the whole screen. The mark and the close icon stay on top of it. */
+  .site-header.is-open nav { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); flex-direction: column; align-items: stretch; gap: 0; padding: var(--header-h) var(--margin) var(--space-48); }
+  .site-header.is-open :is(.mark, .menu-toggle) { position: relative; z-index: 1; }
+  body:has(.site-header.is-open) { overflow: hidden; }
+  .site-header.is-open nav > :is(a, button), .site-header.is-open summary { min-height: var(--space-48); display: flex; align-items: center; }
+  .site-header.is-open .cameras ul { position: static; display: block; border: 0; padding: 0 0 var(--space-8); background: transparent; }
+  .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-20); padding: var(--space-4) 0; }
+  .site-header.is-open .cameras .tile { flex: none; width: calc(var(--space-64) * 2); }
+  .site-header.is-open .cameras .what { font-size: var(--size-lede); }
+  .site-header.is-open .cameras .price { display: none; }   /* no prices in the phone menu: bigger pictures and names instead */
+  .site-header.is-open .cameras .tile:has(img) { background: transparent; }   /* the camera pictures sit straight on the menu */
+  .site-header.is-open .cameras .what { flex: 1; padding-top: 0; }
+  /* Menu icon: two lines set 3:2 apart, the top and bottom edge of the frame. They cross to close. */
+  .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: var(--space-12); width: var(--tap); height: var(--tap); border: 0; background: transparent; padding: 0; order: 2; }
+  .menu-toggle span { display: block; width: var(--space-24); height: 2px; background: var(--ink); transition: transform 0.2s ease; }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+  .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
+  /* Landing on a phone: name and one priced button on the first row, the description full width under them. */
+  .caption { max-width: none; right: var(--margin); }
+  .caption h1 { margin-bottom: var(--space-20); }
+  .buy-top .price { display: none; }
+  .with-price { display: inline; }
+  /* Colour dots instead of the pill rail. Dragging turns the camera, so the view buttons are not needed here. */
+  .dots { position: absolute; left: 0; right: 0; bottom: var(--space-20); display: flex; flex-direction: column; align-items: center; gap: var(--space-4); opacity: var(--top-ui, 1); }   /* --top-ui is written by product.js: the dots fade as soon as the page starts to scroll */
+  .dots.is-gone, .explore-open.is-gone { visibility: hidden; }
+  /* On a phone the landing camera does not take touches, so a swipe always scrolls. Explore in 3D opens it full screen, where every touch turns or zooms it. */
+  body[data-chapter="landing"] .stage { pointer-events: none; cursor: auto; }
+  .explore-open { display: inline-flex; align-items: center; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--space-96) + var(--space-8)); min-height: var(--tap); padding: var(--space-8) var(--space-20); font-size: var(--size-button); font-weight: 500; white-space: nowrap; border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel); opacity: var(--top-ui, 1); }
+  body.exploring { overflow: hidden; }
+  body.exploring .stage { pointer-events: auto; }
+  body.exploring :is(.site-header, .caption, .buy-top) { visibility: hidden; }
+  body.exploring .explore-hint { display: block; position: fixed; top: var(--space-20); left: var(--margin); z-index: 25; font-size: var(--size-label); color: var(--muted); pointer-events: none; }
+  .dots .swatches { margin: 0; justify-content: center; }
+  /* Past the landing the colour dots move to the top of the screen (product.js moves them), so the colour can be changed all the way down.
+     They sit in the gap between the mark and the cart, above the header band, and step aside where the camera is not on show. */
+  .dots.is-top { position: fixed; top: 0; bottom: auto; left: calc(50% - var(--space-24)); right: auto; transform: translateX(-50%); height: var(--header-h); z-index: 21; flex-direction: row; opacity: 1; visibility: visible; animation: dots-in 0.4s ease; }
+  .dots.is-top .label { display: none; }
+  .dots.is-top .swatches { flex-wrap: nowrap; gap: 0; }
+  .dots.is-top .swatches button { width: var(--space-32); height: var(--space-32); }
+  .dots.is-top .swatches button span { width: var(--space-16); height: var(--space-16); }
+  :is(body[data-chapter="buy"], body[data-chapter="pairs"], body[data-chapter="advance"], body:has(.site-header.is-open), body:has(dialog[open])) > .dots.is-top { display: none; }
+  @keyframes dots-in { from { opacity: 0; } to { opacity: 1; } }
+  .rail { display: none; }
+  .rail .seg { flex-wrap: nowrap; }
+  .rail > * { flex: none; }
+  .seg button { min-height: var(--tap); }
+  .hint { display: none; }
+  .grid { display: flex; flex-direction: column; }
+  .story-text { gap: var(--space-16); }
+  .story-text .small, .ring-note, .progress { display: none; }
+  .zones > li { padding: var(--space-12) 0; }
+  .zones .name { font-size: var(--size-lede); }
+  .zone-photo { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); }
+  .zone-photo .photo { aspect-ratio: 3 / 2; }
+  .strip { --frame-w: 70vw; }
+  .advance .top, .pairs .top { flex-direction: column; }
+  .advance .top .display, .pairs .top .display { margin-top: var(--space-12); }
+  .beats { gap: var(--space-8); flex-direction: column; }
+  .cell .pin { display: flex; flex-direction: column; padding-right: var(--margin); }
+  .cell .left { padding: 0; gap: var(--space-16); justify-content: flex-start; }
+  .cell .right { flex: 1; }
+  .carry-photo { width: 100%; }
+  .carry-photo .photo { aspect-ratio: 3 / 2; }
+  .cell .lede .roomy { display: none; }   /* the paragraph is one sentence on a phone, so the camera and a full 3:2 photo both fit */
+  .facts { gap: var(--space-20); grid-template-columns: auto minmax(0, 1fr) auto; }
+  .facts .what { white-space: normal; }
+  .facts .num { font-size: calc(var(--size-display) * 0.75); }
+  .hands .story-text { gap: var(--space-16); }
+  .controls { position: absolute; margin-left: 0; grid-template-columns: 1fr; gap: 0; bottom: var(--space-24); }
+  .controls li { padding: var(--space-12) 0; flex-direction: row; justify-content: space-between; align-items: baseline; }
+  .pair-frame { width: 100%; }
+  .flash .pin { display: flex; flex-direction: column; justify-content: flex-end; }
+  /* Same vertical strip as desktop, sized for the phone. It passes over the camera. */
+  .photo-strip { right: var(--margin); padding: var(--space-12); gap: var(--space-8); background: var(--paper); }
+  body[data-model="01"] .photo-strip .photo { background: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+  /* The camera sits left (see the flash preset below), the words stay under it, the strip runs down the right. */
+  .flash .words { width: 42%; align-self: flex-start; }
+  .flash .words .display { font-size: calc(var(--size-display) * 0.75); }
+  .photo-strip .photo { width: 40vw; }
+  /* The buy area covers the whole screen. Its Paper is a separate sheet that sits under the live camera and rises with the panel (product.js moves it),
+     so the camera is never covered or faded: it travels to the empty spot at the top of the panel and stays locked to it. */
+  .buy-sheet { display: block; position: fixed; inset: 0; z-index: 0; background: var(--paper); transform: translateY(var(--sheet-y, 100%)); pointer-events: none; }
+  body.exploring .buy-sheet { visibility: hidden; }
+  .buy-panel { background: transparent; opacity: 1; }
+  body.cam-ready .buy-shot { visibility: hidden; }
+  .buy .pin { min-height: 0; padding: 0; }
+  .buy .grid { display: block; min-height: 0; }
+  .buy-panel { min-height: 100vh; padding: var(--header-h) var(--margin) var(--space-48); }
+  .buy-panel { gap: var(--space-24); }
+  /* The buy area covers the live camera on a phone, so it carries a picture of it in the colour picked. */
+  .buy-shot { display: block; width: 64%; margin: 0 auto; }
+  .buy-shot img { display: block; width: 100%; height: auto; }
+  .buy-shot img[hidden] { display: none; }
+  .addons .thumb { width: 56px; height: 56px; }
+  .addons .swatches { margin-left: 26px; }
+  .site-footer { flex-direction: column; align-items: flex-start; }
+  dialog.sheet { padding: var(--space-24) var(--margin) var(--space-48); }
+  .specs div { grid-template-columns: 110px 1fr; }
+
+  .chapter[data-chapter="landing"] { --sx: 0; --sy: 2; --ss: 1.3; }
+  .chapter[data-chapter="zone"]    { --sx: 0; --sy: 0; --ss: 0.9; }
+  .chapter[data-chapter="cell"]  { --sx: 0; --sy: -1.2; --ss: 0.85; }
+  .chapter[data-chapter="hands"]   { --sx: 0; --sy: 4; --ss: 1.05; }
+  .chapter[data-chapter="flash"]   { --sx: -24; --sy: -12; --ss: 0.55; }
+  .chapter[data-chapter="buy"]     { --sx: 0; --sy: -24; --ss: 0.95; }
+}
+
+/* Short phones: the camera in the no-battery section shrinks a little to fit between the facts and the photo. */
+@media (max-width: 760px) and (max-height: 739px) {
+  .chapter[data-chapter="cell"] { --sy: -3.5; --ss: 0.62; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .site-header { transition: none !important; }
+  .flash-burst.fire { animation: none; }
+}
