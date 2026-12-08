@@ -40,7 +40,8 @@ Scroll drives every motion directly. Chapters are tall (`.chapter { height: 320v
 - Every photo is a labelled grey box.
 - **Assumed prices, not decided:** add-ons (film 3 rolls $36, shoulder strap $34, soft case $28, wrist strap $18, AAA battery $4), Express delivery $18, and tax as one flat 8% estimate. All in `js/cart.js`. The film has no name yet.
 - Payment is not real. Pay, Apple Pay and Shop Pay all wait a moment, then place the order and open the confirmation. A real build replaces the two express buttons with Apple's Apple Pay on the web button and Shop Pay's own component; the artwork here is from their official marks.
-- Card details are never stored. Only the last four digits are kept, for the summary line.
+- Card details are never stored. Only the last four digits are kept, for the summary line. What the shopper types stays in this browser until the order is placed; the last order (with its email) stays so the confirmation can be reloaded.
+- The billing address is always the shipping address for now (no separate billing form).
 - Size and weight in tech specs say `[to confirm]`. Accordion text says `[To write]`.
 - Film, Gear, Journal and the footer links go nowhere yet.
 - The small Add to cart button by the product name adds the camera alone. Add-ons go in from the buy area at the end.

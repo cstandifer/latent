@@ -83,6 +83,7 @@
       plus.disabled = l.qty >= 9;
       out.textContent = l.qty;
       out.setAttribute('aria-label', 'Quantity ' + l.qty);
+      for (const b of [minus, plus]) b.dataset.line = i;
       for (const b of [minus, plus]) b.addEventListener('click', () => { setQty(i, l.qty + Number(b.dataset.step)); });
       what.appendChild(qty);
     }
@@ -96,7 +97,8 @@
     function render() {
       const all = lines();
       const ul = dialog.querySelector('.cart-lines');
-      const keep = document.activeElement && dialog.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+      const a = document.activeElement;
+      const keep = a && dialog.contains(a) && a.dataset.line ? { line: Number(a.dataset.line), step: a.dataset.step } : null;
       ul.textContent = '';
       all.forEach((l, i) => ul.appendChild(lineItem(l, i, root, true)));
       dialog.querySelector('[data-empty]').hidden = all.length > 0;
@@ -104,7 +106,13 @@
       dialog.querySelector('[data-count]').textContent = count() ? ` (${count()})` : '';
       dialog.querySelector('[data-subtotal]').textContent = money(subtotal());
       // Keep keyboard focus on the same control after a quantity change re-draws the list.
-      if (keep) { const again = [...dialog.querySelectorAll('.qty button')].find((b) => b.getAttribute('aria-label') === keep); (again || dialog.querySelector('.close')).focus(); }
+      if (keep) {
+        // Same button on the same line; if that line is gone or the button is now disabled, the nearest line's other button, else Close.
+        const btns = [...dialog.querySelectorAll('.qty button')].filter((b) => !b.disabled);
+        const again = btns.find((b) => Number(b.dataset.line) === keep.line && b.dataset.step === keep.step)
+          || btns.find((b) => Number(b.dataset.line) === Math.min(keep.line, all.length - 1));
+        (again || dialog.querySelector('.close')).focus();
+      }
     }
     render();
     window.addEventListener('latent:cart', render);

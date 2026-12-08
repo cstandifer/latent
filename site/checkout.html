@@ -47,7 +47,7 @@
             <form novalidate>
               <div class="field">
                 <label for="email">Email</label>
-                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-err">
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required>
                 <p class="err" id="email-err" hidden>Enter an email address, like name@example.com.</p>
               </div>
               <div class="check-row">
@@ -64,13 +64,13 @@
           <div class="drawer-body" id="b-ship"><div class="drawer-inner">
             <form novalidate>
               <div class="fields">
-                <div class="field half"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required aria-describedby="first-err"><p class="err" id="first-err" hidden>Enter a first name.</p></div>
-                <div class="field half"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required aria-describedby="last-err"><p class="err" id="last-err" hidden>Enter a last name.</p></div>
-                <div class="field"><label for="address">Address</label><input id="address" name="address" autocomplete="address-line1" required aria-describedby="address-err"><p class="err" id="address-err" hidden>Enter a street address.</p></div>
+                <div class="field half"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required><p class="err" id="first-err" hidden>Enter a first name.</p></div>
+                <div class="field half"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required><p class="err" id="last-err" hidden>Enter a last name.</p></div>
+                <div class="field"><label for="address">Address</label><input id="address" name="address" autocomplete="address-line1" required><p class="err" id="address-err" hidden>Enter a street address.</p></div>
                 <div class="field"><label for="apt">Apartment, suite <span class="opt">(optional)</span></label><input id="apt" name="apt" autocomplete="address-line2"></div>
-                <div class="field third"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required aria-describedby="city-err"><p class="err" id="city-err" hidden>Enter a city.</p></div>
-                <div class="field third"><label for="state">State</label><select id="state" name="state" autocomplete="address-level1" required aria-describedby="state-err"><option value="">Choose</option></select><p class="err" id="state-err" hidden>Choose a state.</p></div>
-                <div class="field third"><label for="zip">ZIP code</label><input id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required aria-describedby="zip-err"><p class="err" id="zip-err" hidden>Enter a 5-digit ZIP code.</p></div>
+                <div class="field third"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required><p class="err" id="city-err" hidden>Enter a city.</p></div>
+                <div class="field third"><label for="state">State</label><select id="state" name="state" autocomplete="address-level1" required><option value="">Choose</option></select><p class="err" id="state-err" hidden>Choose a state.</p></div>
+                <div class="field third"><label for="zip">ZIP code</label><input id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required><p class="err" id="zip-err" hidden>Enter a 5-digit ZIP code.</p></div>
                 <div class="field"><label for="phone">Phone <span class="opt">(optional, for delivery updates)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
               </div>
               <p class="help">We ship within the United States.</p>
@@ -98,14 +98,12 @@
           <div class="drawer-body" id="b-payment"><div class="drawer-inner">
             <form novalidate>
               <div class="fields">
-                <div class="field"><label for="card">Card number</label><input id="card" name="card" autocomplete="cc-number" inputmode="numeric" maxlength="23" required aria-describedby="card-err"><p class="err" id="card-err" hidden>Enter the 15 or 16 digits on the card.</p></div>
-                <div class="field half"><label for="exp">Expiry (MM / YY)</label><input id="exp" name="exp" autocomplete="cc-exp" inputmode="numeric" maxlength="7" placeholder="MM / YY" required aria-describedby="exp-err"><p class="err" id="exp-err" hidden>Enter a date that hasn&rsquo;t passed, like 08 / 29.</p></div>
-                <div class="field half"><label for="cvc">Security code</label><input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required aria-describedby="cvc-err"><p class="err" id="cvc-err" hidden>Enter the 3 or 4 digits on the card.</p></div>
-                <div class="field"><label for="ccname">Name on card</label><input id="ccname" name="ccname" autocomplete="cc-name" required aria-describedby="ccname-err"><p class="err" id="ccname-err" hidden>Enter the name on the card.</p></div>
+                <div class="field"><label for="card">Card number</label><input id="card" name="card" autocomplete="cc-number" inputmode="numeric" maxlength="23" required><p class="err" id="card-err" hidden>Enter the 15 or 16 digits on the card.</p></div>
+                <div class="field half"><label for="exp">Expiry (MM / YY)</label><input id="exp" name="exp" autocomplete="cc-exp" inputmode="numeric" maxlength="7" placeholder="MM / YY" required><p class="err" id="exp-err" hidden>Enter a date that hasn&rsquo;t passed, like 08 / 29.</p></div>
+                <div class="field half"><label for="cvc">Security code</label><input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required><p class="err" id="cvc-err" hidden>Enter the 3 or 4 digits on the card.</p></div>
+                <div class="field"><label for="ccname">Name on card</label><input id="ccname" name="ccname" autocomplete="cc-name" required><p class="err" id="ccname-err" hidden>Enter the name on the card.</p></div>
               </div>
-              <div class="check-row">
-                <label class="check"><input type="checkbox" name="billing" checked><span class="box" aria-hidden="true"></span><span>Billing address is the same as shipping</span></label>
-              </div>
+              <p class="help">Billed to your shipping address.</p>
               <button class="press" type="submit">Continue</button>
             </form>
           </div></div>
@@ -130,6 +128,7 @@
 </main>
 
 <p class="paying" role="status" aria-live="polite" hidden></p>
+<p class="visually-hidden" data-live aria-live="assertive"></p>
 
 <script src="js/cart.js"></script>
 <script src="js/checkout.js"></script>

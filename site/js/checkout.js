@@ -10,8 +10,8 @@
   const STEPS = ['contact', 'ship', 'delivery', 'payment'];
   const STATES = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'];
 
-  // The checkout remembers what was typed while the tab is open, except card details: only the last four digits are kept.
-  const form = Object.assign({ delivery: 'standard', account: false, billing: true }, Cart.get('checkout', {}));
+  // The checkout remembers what was typed until the order is placed, then forgets it. Card details are never kept: only the last four digits, for the summary line.
+  const form = Object.assign({ delivery: 'standard', account: false }, Cart.get('checkout', {}));
   const done = new Set(Cart.get('checkoutDone', []));
   done.delete('payment');   // card details are never kept, so payment is always entered again
   const save = () => { Cart.set('checkout', form); Cart.set('checkoutDone', [...done]); };
@@ -160,8 +160,10 @@
     if (!rule) return true;
     const ok = rule(el.value);
     el.setAttribute('aria-invalid', String(!ok));
-    const err = document.getElementById(el.getAttribute('aria-describedby'));
+    // The error is linked to the field only while it shows, so a screen reader never reads it on a field that is fine.
+    const err = document.getElementById(el.id + '-err');
     if (err) err.hidden = ok;
+    if (ok) el.removeAttribute('aria-describedby'); else el.setAttribute('aria-describedby', el.id + '-err');
     return ok;
   }
   // Errors show after leaving a field or pressing Continue, and clear as soon as the field is fixed.
@@ -190,7 +192,12 @@
       const f = e.target;
       let firstBad = null;
       for (const el of f.elements) if (el.name && !check(el) && !firstBad) firstBad = el;
-      if (firstBad) { firstBad.focus(); return; }
+      if (firstBad) {
+        const n = [...f.elements].filter((el) => el.getAttribute('aria-invalid') === 'true').length;
+        announce(n > 1 ? `${n} fields need a fix.` : '');
+        firstBad.focus();
+        return;
+      }
       for (const el of f.elements) {
         if (!el.name) continue;
         if (el.type === 'checkbox') form[el.name] = el.checked;
@@ -210,10 +217,12 @@
 
   /* ---------- Paying ---------- */
   const status = $('.paying');
+  const live = $('[data-live]');
+  function announce(text) { live.textContent = ''; if (text) setTimeout(() => { live.textContent = text; }, 50); }
   function placeOrder(method) {
     const t = totals();
-    // Express pay brings its own address and contact details, so tax is estimated on the subtotal.
-    const tax = t.tax === null ? Math.round(t.sub * Cart.TAX_RATE * 100) / 100 : t.tax;
+    // Express pay brings its own address, contact and shipping choice (standard, free here), so tax is on the subtotal alone.
+    const tax = method === 'Card' ? t.tax : Math.round(t.sub * Cart.TAX_RATE * 100) / 100;
     const order = {
       number: 'LT-' + String(Math.floor(10000 + Math.random() * 90000)),
       method,
@@ -244,6 +253,15 @@
   /* ---------- Phone order summary bar ---------- */
   const bar = $('.summary-bar');
   bar.addEventListener('toggle', () => { $('summary span', bar).textContent = bar.open ? 'Hide order summary' : 'Show order summary'; });
+
+  // Coming back from the confirmation with the Back button: the page may be restored mid-payment, so reset it.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    document.body.classList.remove('is-paying');
+    status.hidden = true;
+    for (const b of $$('[aria-busy]')) b.removeAttribute('aria-busy');
+    renderEmpty(); renderSummary();
+  });
 
   /* ---------- Start ---------- */
   window.addEventListener('latent:cart', () => { if (document.body.classList.contains('is-paying')) return; renderEmpty(); renderSummary(); });

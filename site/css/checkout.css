@@ -57,7 +57,7 @@ button { cursor: pointer; }
 .pay-row { display: flex; gap: var(--gutter); }
 /* Desktop pay buttons are 3 grid columns (318 at 1440), not full width (Caitlin, Nov 22). Height 48 to sit on the 8px grid. */
 .pay {
-  width: calc((100% - 4 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; height: var(--space-48);
+  width: calc((100% - 6 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; height: var(--space-48);
   border: 0; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4);
 }
 /* Apple Pay: black with white mark and label, the label in Apple's system font (Apple HIG). Not Latent's teal or type: Apple's rules. */
@@ -146,7 +146,7 @@ button { cursor: pointer; }
 
 /* ---------- Pay ---------- */
 .pay-now { margin-top: var(--space-32); }
-.pay-now .press { width: calc((100% - 4 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; }
+.pay-now .press { width: calc((100% - 6 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; }
 .pay-now[hidden] { display: none; }
 body.is-paying { cursor: progress; }
 body.is-paying :is(.press, .pay) { pointer-events: none; }
@@ -180,6 +180,9 @@ body.is-paying [aria-busy="true"] { filter: brightness(0.85); }
 .next .sum-row { padding: var(--space-16) 0; border-top: 1px solid var(--line); }
 .next .sum-row:last-child { border-bottom: 1px solid var(--line); }
 .next .sum-row span:first-child { color: var(--muted); }
+
+/* Narrower windows: the Apple Pay button shows the plain mark so its label never wraps. */
+@media (max-width: 1100px) { .pay-words { display: none; } }
 
 /* ---------- Phone (grid 390) ---------- */
 @media (max-width: 760px) {
