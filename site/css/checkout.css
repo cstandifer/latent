@@ -203,7 +203,7 @@ body.is-paying [aria-busy="true"] { filter: brightness(0.85); }
 /* ---------- Phone (grid 390) ---------- */
 @media (max-width: 760px) {
   .co-header { padding: 0 var(--margin); padding-top: env(safe-area-inset-top); height: calc(var(--header-h) + env(safe-area-inset-top)); }
-  .co { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-24) var(--margin) calc(var(--space-48) + env(safe-area-inset-bottom)); }
+  .co { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-32); padding: var(--space-24) var(--margin) calc(var(--space-48) + env(safe-area-inset-bottom)); }
   .co-summary { display: none; }
   .co-main > .display { margin-bottom: var(--space-24); }
 
