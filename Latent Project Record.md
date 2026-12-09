@@ -378,6 +378,11 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Button | Medium | 13 | 140% | 0 |
 | UI/Hint | Regular | 13 | 140% | 0 |
 | UI/Label | Regular | 12 | 140% | 0 |
+| UI/Label Strong (added Dec 8) | Medium | 12 | 140% | 0 |
+| Mobile/Body (added Dec 8) | Regular | 16 | 140% | 0 |
+| Mobile/Body Strong (added Dec 8) | Medium | 16 | 140% | 0 |
+| Mobile/Fact (added Dec 8) | Medium | 28 | 100% | as used |
+| Display/Frame count (added Dec 8) | Medium | 64 | auto | as used |
 
 ### 6.5 Grid styles
 - **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
@@ -444,6 +449,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
 | Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 18) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
 | Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 18.2) |
+| Dec 8 | design-system-designer (Claude) | Audited every non-checkout hi-fi screen against the two library pages, built the missing masters (section 23), relinked the web and phone screens to them, ran `design-system-audit` and fixed its findings | Asked for the missing parts ("the component library is missing stuff like the menu") and for every hi-fi part to link to its master; review of the result pending |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -575,4 +581,20 @@ Numbered 17 because open branches already use 13 to 16.
 3. **Request (Nov 29, exploded-view thread):** "On decisions for me - i agree with you recommendations." One of those recommendations capped Model 03's film speed at ISO 800.
    **Choice:** ISO 25 to 800, replacing the 25 to 1600 set earlier the same day in 18.2. Reason: at 1600 in bright sun the camera runs out of shutter speed and aperture by about 2 stops (calc in `research/cameras/model-03.md`); 800 matches the Canonet, 35 RC and 35 SP.
    **Outcome:** `research/cameras/model-03.md` film speed row, decision line and closed list updated.
+
+## 23. Component library completed and hi-fi screens linked (Dec 8)
+
+Numbered 23 because open branches already use 19 to 22.
+
+1. **Request:** "I noticed the component library is missing stuff like the menu. Can you look through everything we need. Remember our atomic design and make sure you link the hifi components to their parent component."
+   **Choice:** audit every hi-fi screen except checkout (the checkout thread was editing those frames), add every missing part as a master on Component Library · Web (shared) or · Mobile (phone-only), then replace the flat parts on the screens with instances. Rejected: building new masters only and leaving screens flat, because then edits to a master would not reach the screens, which was the point of the request.
+   **Outcome (Figma file, Dec 8):**
+   - New atoms: Text link, Photo placeholder (Bone, Paper, Line), Scrim, Zone icon, Scroll progress, Hotspot ring.
+   - New molecules: Spec row, Accordion row, Camera card (Menu, Line-up, Row), Gear card (Web, Mobile), Option tile, Filter tabs, Breadcrumb, Zone row, Fact, Frame count, Photo caption, Status line. Step row gained Web variants.
+   - New organisms: Cameras menu (the missing desktop menu), Tech specs sheet, Buy panel · Web; the phone Buy panel became a set (Model 01, 02). Header nav updated to the live site's Cameras / Film / Gear / Journal.
+   - Phone page: linked copies of every shared part, set to their phone variants. No duplicate masters.
+   - Screens relinked: Product 01 and 02 (web and phone), Home (web and phone), Gear strap page and listing (web and phone). The flat originals are kept on Playground in "Flat screens before relink (Dec 9, superseded)".
+   - Five text styles added for sizes the screens already used (section 6.4).
+   - `design-system-audit` run on both library pages; what is left open is in item 2.
+2. **Left open:** Model 02 body colours are raw hex (no colour tokens yet). Sizes that hug a single line of text (17 or 20 px tall) and the 390 and 844 phone sizes are off the 8 grid. Fills on the Pill, Nav logo, Frame mark and Lockup sets were already there. The Add-on row's 26 px strap-colour indent was already there. The checkout parts (Pay button, Line item, Order progress and others) belong to the checkout thread and will be checked once it finishes.
 
