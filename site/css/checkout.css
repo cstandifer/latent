@@ -114,15 +114,19 @@ button { cursor: pointer; }
 .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%231C1C1A' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-position: right var(--space-16) center; background-size: 12px 8px; background-repeat: no-repeat; padding-right: var(--space-40); }
 .field input::placeholder { color: var(--muted); }
 .field input:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-.field [aria-invalid="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-/* Errors: Ink text with a mark, so they never rely on colour (the brand has no red). */
-.err { font-size: var(--size-label); display: flex; gap: var(--space-4); }
-.err::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 11px; flex: none; }
+.field [aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+/* Errors: red text with a mark, so they never rely on colour alone. */
+.err { font-size: var(--size-label); display: flex; gap: var(--space-4); color: var(--error); }
+.err::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: var(--paper); font-weight: 500; font-size: 11px; flex: none; }
 .err[hidden] { display: none; }
 .help { font-size: var(--size-label); color: var(--muted); }
 
 /* Checkbox row: a 20px box, Ink when ticked. The real input stays in the page for keyboards and screen readers. */
 .check-row { display: flex; flex-direction: column; gap: var(--space-8); }
+/* Billing address: hidden while the box says it matches shipping. */
+.billing { margin-top: var(--space-8); }
+.billing legend { font-size: var(--size-body); font-weight: 500; margin-bottom: var(--space-16); }
+.billing[disabled] { display: none; }
 .check { display: inline-flex; align-items: center; gap: var(--space-16); min-height: var(--tap); cursor: pointer; position: relative; align-self: flex-start; }
 .check input, .option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .check .box { width: 20px; height: 20px; border: 1px solid var(--stone); border-radius: var(--radius-4); background: var(--paper); flex: none; display: grid; place-items: center; }
@@ -177,6 +181,18 @@ body.is-paying [aria-busy="true"] { filter: brightness(0.85); }
 .note-card { background: var(--paper); border-radius: var(--radius-8); padding: var(--space-24); }
 .next { display: flex; flex-direction: column; }
 .next h2 { font-size: var(--size-body); font-weight: 500; margin-bottom: var(--space-8); }
+
+/* Track your order: four steps on a line. Done steps are a filled Ink dot, steps to come a Stone ring. */
+.track { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.track li { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: var(--space-16); padding-bottom: var(--space-32); }
+.track li:last-child { padding-bottom: 0; }
+.track li::before { content: ""; grid-row: 1 / span 2; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 1px solid var(--stone); background: var(--paper); box-sizing: border-box; position: relative; z-index: 1; }
+.track li::after { content: ""; position: absolute; left: 7.5px; top: 20px; bottom: 0; width: 1px; background: var(--line); }
+.track li:last-child::after { display: none; }
+.track li.is-done::before { background: var(--ink); border-color: var(--ink); }
+.track .t-what { font-weight: 500; }
+.track .t-when { color: var(--muted); font-size: var(--size-label); }
+.track li:not(.is-done) .t-what { color: var(--muted); font-weight: 400; }
 .next .sum-row { padding: var(--space-16) 0; border-top: 1px solid var(--line); }
 .next .sum-row:last-child { border-bottom: 1px solid var(--line); }
 .next .sum-row span:first-child { color: var(--muted); }

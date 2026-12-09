@@ -103,7 +103,21 @@
                 <div class="field half"><label for="cvc">Security code</label><input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required><p class="err" id="cvc-err" hidden>Enter the 3 or 4 digits on the card.</p></div>
                 <div class="field"><label for="ccname">Name on card</label><input id="ccname" name="ccname" autocomplete="cc-name" required><p class="err" id="ccname-err" hidden>Enter the name on the card.</p></div>
               </div>
-              <p class="help">Billed to your shipping address.</p>
+              <div class="check-row">
+                <label class="check"><input type="checkbox" name="billSame" checked><span class="box" aria-hidden="true"></span><span>Billing address is the same as shipping</span></label>
+              </div>
+              <fieldset class="billing" data-billing disabled>
+                <legend>Billing address</legend>
+                <div class="fields">
+                  <div class="field half"><label for="bfirst">First name</label><input id="bfirst" name="bfirst" autocomplete="billing given-name" required><p class="err" id="bfirst-err" hidden>Enter a first name.</p></div>
+                  <div class="field half"><label for="blast">Last name</label><input id="blast" name="blast" autocomplete="billing family-name" required><p class="err" id="blast-err" hidden>Enter a last name.</p></div>
+                  <div class="field"><label for="baddress">Address</label><input id="baddress" name="baddress" autocomplete="billing address-line1" required><p class="err" id="baddress-err" hidden>Enter a street address.</p></div>
+                  <div class="field"><label for="bapt">Apartment, suite <span class="opt">(optional)</span></label><input id="bapt" name="bapt" autocomplete="billing address-line2"></div>
+                  <div class="field third"><label for="bcity">City</label><input id="bcity" name="bcity" autocomplete="billing address-level2" required><p class="err" id="bcity-err" hidden>Enter a city.</p></div>
+                  <div class="field third"><label for="bstate">State</label><select id="bstate" name="bstate" autocomplete="billing address-level1" required><option value="">Choose</option></select><p class="err" id="bstate-err" hidden>Choose a state.</p></div>
+                  <div class="field third"><label for="bzip">ZIP code</label><input id="bzip" name="bzip" autocomplete="billing postal-code" inputmode="numeric" maxlength="10" required><p class="err" id="bzip-err" hidden>Enter a 5-digit ZIP code.</p></div>
+                </div>
+              </fieldset>
               <button class="press" type="submit">Continue</button>
             </form>
           </div></div>

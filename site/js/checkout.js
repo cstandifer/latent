@@ -11,7 +11,7 @@
   const STATES = ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'];
 
   // The checkout remembers what was typed until the order is placed, then forgets it. Card details are never kept: only the last four digits, for the summary line.
-  const form = Object.assign({ delivery: 'standard', account: false }, Cart.get('checkout', {}));
+  const form = Object.assign({ delivery: 'standard', account: false, billSame: true }, Cart.get('checkout', {}));
   const done = new Set(Cart.get('checkoutDone', []));
   done.delete('payment');   // card details are never kept, so payment is always entered again
   const save = () => { Cart.set('checkout', form); Cart.set('checkoutDone', [...done]); };
@@ -21,8 +21,19 @@
   for (const a of $$('[data-shop]')) a.setAttribute('href', shop);
 
   /* ---------- State list ---------- */
-  const stateSel = $('#state');
-  for (const s of STATES) { const o = document.createElement('option'); o.value = s; o.textContent = s; stateSel.appendChild(o); }
+  for (const sel of [$('#state'), $('#bstate')]) {
+    for (const s of STATES) { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); }
+  }
+
+  /* ---------- Billing address ---------- */
+  // Ticked (the default): billing is the shipping address. Unticked: the billing fields appear. A disabled fieldset is skipped when checking and saving.
+  const billSame = $('input[name="billSame"]');
+  const billing = $('[data-billing]');
+  const syncBilling = () => { billing.disabled = billSame.checked; };
+  billSame.addEventListener('change', () => {
+    syncBilling();
+    if (!billSame.checked) $('#bfirst').focus();
+  });
 
   /* ---------- Totals ---------- */
   function totals() {
@@ -72,6 +83,7 @@
   /* ---------- Drawers ---------- */
   const drawers = Object.fromEntries(STEPS.map((s) => [s, $(`.drawer[data-step="${s}"]`)]));
   const formOf = (s) => $('form', drawers[s]);
+  const CARD = new Set(['card', 'exp', 'cvc', 'ccname']);
   let current = null;
 
   function summaryText(step) {
@@ -79,7 +91,7 @@
     if (step === 'contact') return form.email + (form.account ? ' · account link by email' : '');
     if (step === 'ship') return `${form.first} ${form.last}, ${form.address}${form.apt ? ' ' + form.apt : ''}, ${form.city} ${form.state} ${form.zip}`;
     if (step === 'delivery') { const d = Cart.SHIPPING[form.delivery]; return `${d.name}, ${d.when} · ${d.price ? money(d.price) : 'Free'}`; }
-    if (step === 'payment') return `Card ending ${form.last4}`;
+    if (step === 'payment') return `Card ending ${form.last4}` + (form.billSame ? '' : ` · billed to ${form.baddress}, ${form.bcity} ${form.bstate}`);
     return '';
   }
   // A drawer can be opened once it is done, or when it is the next one to fill in.
@@ -108,8 +120,9 @@
       if (!el.name || form[el.name] === undefined) continue;
       if (el.type === 'checkbox') el.checked = Boolean(form[el.name]);
       else if (el.type === 'radio') el.checked = el.value === form[el.name];
-      else if (step !== 'payment') el.value = form[el.name];   // card details are never refilled
+      else if (!CARD.has(el.name)) el.value = form[el.name];   // card details are never refilled
     }
+    if (step === 'payment') syncBilling();
   }
   function open(step, focus) {
     current = step;
@@ -144,6 +157,12 @@
     city: (v) => v.trim().length > 1,
     state: (v) => STATES.includes(v),
     zip: (v) => /^\d{5}(-?\d{4})?$/.test(v.trim()),
+    bfirst: (v) => v.trim().length > 0,
+    blast: (v) => v.trim().length > 0,
+    baddress: (v) => v.trim().length > 2,
+    bcity: (v) => v.trim().length > 1,
+    bstate: (v) => STATES.includes(v),
+    bzip: (v) => /^\d{5}(-?\d{4})?$/.test(v.trim()),
     card: (v) => { const n = digits(v).length; return n === 15 || n === 16; },
     exp: (v) => {
       const m = digits(v); if (m.length !== 4) return false;
@@ -157,7 +176,7 @@
   };
   function check(el) {
     const rule = RULES[el.name];
-    if (!rule) return true;
+    if (!rule || el.matches(':disabled')) return true;
     const ok = rule(el.value);
     el.setAttribute('aria-invalid', String(!ok));
     // The error is linked to the field only while it shows, so a screen reader never reads it on a field that is fine.
@@ -199,10 +218,10 @@
         return;
       }
       for (const el of f.elements) {
-        if (!el.name) continue;
+        if (!el.name || el.matches(':disabled')) continue;
         if (el.type === 'checkbox') form[el.name] = el.checked;
         else if (el.type === 'radio') { if (el.checked) form[el.name] = el.value; }
-        else if (s === 'payment') { if (el.name === 'card') form.last4 = digits(el.value).slice(-4); }
+        else if (CARD.has(el.name)) { if (el.name === 'card') form.last4 = digits(el.value).slice(-4); }
         else form[el.name] = el.value.trim();
       }
       done.add(s);
@@ -225,6 +244,7 @@
     const tax = method === 'Card' ? t.tax : Math.round(t.sub * Cart.TAX_RATE * 100) / 100;
     const order = {
       number: 'LT-' + String(Math.floor(10000 + Math.random() * 90000)),
+      placed: Date.now(),
       method,
       email: method === 'Card' ? form.email : '',
       account: method === 'Card' && form.account,

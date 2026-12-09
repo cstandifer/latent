@@ -12,6 +12,7 @@
   --helper-panel: rgba(255, 255, 255, 0.62);
   --helper-muted: rgba(28, 28, 26, 0.66);
   --helper-line: rgba(28, 28, 26, 0.16);
+  --error: #B3261E;                    /* status/error: form errors only (Caitlin, Dec 8). 6:1 on Paper, 5.4:1 on Bone */
   --white: #FFFFFF;                    /* text on the teal button, and the flash */
   --scrim: rgba(28, 28, 26, 0.4);      /* ink at 40%, behind an open sheet */
 
