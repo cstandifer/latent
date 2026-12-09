@@ -248,15 +248,7 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .site-footer .copy { color: var(--muted); font-size: var(--size-label); }
 
 /* ---------- Sheets: tech specs and cart ---------- */
-dialog.sheet {
-  margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none;
-  border: 0; padding: var(--space-32) var(--space-32) var(--space-48); background: var(--paper); color: var(--ink);
-  overflow-y: auto;
-}
-dialog.sheet::backdrop { background: var(--scrim); }
-.sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-24); }
-.sheet header h2 { font-size: var(--size-lede); font-weight: 500; }
-.sheet .close { width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; margin-right: -12px; }
+/* Sheet frame (both sheets): css/cart.css */
 .specs div { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line); }
 .specs dt { color: var(--helper-muted); }
 .sheet details { border-top: 1px solid var(--line); }
@@ -387,7 +379,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .addons .thumb { width: 56px; height: 56px; }
   .addons .swatches { margin-left: 26px; }
   .site-footer { flex-direction: column; align-items: flex-start; }
-  dialog.sheet { padding: var(--space-24) var(--margin) var(--space-48); }
   .specs div { grid-template-columns: 110px 1fr; }
 
   .chapter[data-chapter="landing"] { --sx: 0; --sy: 2; --ss: 1.3; }

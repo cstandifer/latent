@@ -8,6 +8,8 @@
   const PRICES = {
     'model-01': 79,
     'model-02': 179,
+    'model-03': 299,
+    'model-04': 499,
     'film-400-3': 36,
     'shoulder-strap': 34,
     'soft-case': 28,
