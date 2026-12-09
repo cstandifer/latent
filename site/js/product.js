@@ -60,7 +60,7 @@
     camDoc.head.appendChild(style);
     // The wheel scrolls the page here. It must not zoom the camera.
     win.addEventListener('wheel', (e) => {
-      if (e.ctrlKey) return;
+      if (e.ctrlKey || body.classList.contains('exploring')) return;   // in Explore in 3D the wheel zooms the camera
       e.stopImmediatePropagation();
       window.scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1));
     }, { capture: true, passive: true });
@@ -324,7 +324,7 @@
 
   const dots = $('.dots');
   const dotsHome = dots && dots.parentElement;
-  /* Phone: Explore in 3D. The camera takes the whole screen and every touch; closing puts it back at its landing angle. */
+  /* Explore in 3D (desktop and phone): the camera takes the whole screen, every drag and the wheel or pinch; Exit 3D puts it back at its landing angle. */
   const exploreOpen = $('.explore-open');
   function setExplore(on) {
     body.classList.toggle('exploring', on);
