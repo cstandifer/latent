@@ -379,6 +379,7 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Hint | Regular | 13 | 140% | 0 |
 | UI/Label | Regular | 12 | 140% | 0 |
 | UI/Label Strong (added Dec 8) | Medium | 12 | 140% | 0 |
+| Mobile/Display (added Dec 8) | Medium | 36 | 100% | −2% |
 | Mobile/Body (added Dec 8) | Regular | 16 | 140% | 0 |
 | Mobile/Body Strong (added Dec 8) | Medium | 16 | 140% | 0 |
 | Mobile/Fact (added Dec 8) | Medium | 28 | 100% | as used |
@@ -597,4 +598,9 @@ Numbered 23 because open branches already use 19 to 22.
    - Five text styles added for sizes the screens already used (section 6.4).
    - `design-system-audit` run on both library pages; what is left open is in item 2.
 2. **Left open:** Model 02 body colours are raw hex (no colour tokens yet). Sizes that hug a single line of text (17 or 20 px tall) and the 390 and 844 phone sizes are off the 8 grid. Fills on the Pill, Nav logo, Frame mark and Lockup sets were already there. The Add-on row's 26 px strap-colour indent was already there. The checkout parts (Pay button, Line item, Order progress and others) belong to the checkout thread and will be checked once it finishes.
-
+3. **Checkout frames (added Dec 8, after the checkout thread rebuilt them from library instances):** audited all 10 web and 11 phone checkout screens and closed the gaps it reported.
+   - New masters: Checkout header (web 1440 x 96, phone 390 x 64; mark, page name, "Back to shop", as in `site/checkout.html`), replacing the wireframe stand-ins on those screens. Or divider. Note card.
+   - Field gained Type (Text, Select) and Viewport (Web, Mobile): Select adds the chevron, and Mobile uses 16 px input text (so iOS doesn't zoom). Phone checkout fields and the State selects now use them.
+   - Order summary is now a set: Web (16 under the title and between items, as on the site) and Mobile (350 wide, phone line items, 16 px total), used on the phone confirmation and tracking screens. Order summary bar Open lost its bottom border, as on the site.
+   - Text style Mobile/Display (Medium 36) for phone page titles.
+   - Left as local layout on purpose: the drawers box, the billing address group, the "What happens next" list and the phone order summary panel. They are arrangements of library instances whose contents change per step, so a master would only hide them.
