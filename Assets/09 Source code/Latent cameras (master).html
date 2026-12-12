@@ -4481,6 +4481,45 @@ const cap = (ap, sag, z, back) => {
   g.rotateX(back ? -Math.PI / 2 : Math.PI / 2); g.translate(0, 0, z + (back ? Rs - sag : sag - Rs));
   return g;
 };
+// Section faces: flat, unlit, glass-tinted fills of a part's true outline in the plane x = 0, for section renders (a
+// clipping plane leaves cut solids open). They stand 0.02 behind the plane so a cut at x = 0 seen from +x keeps them.
+// outline: [y, z] points in the part's own frame. Not pickable; hidden unless their group is switched on.
+const SECTION_TINT = [0xbfe3d8, 0xa5d3cb], SECTION_LINE = new THREE.LineBasicMaterial({ color: 0x2f625c });
+function sectionFace(outline, tint) {
+  const tri = THREE.ShapeUtils.triangulateShape(outline.map(q => new THREE.Vector2(q[1], q[0])), []);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(outline.flatMap(q => [-0.02, q[0], q[1]]), 3));
+  g.setIndex(tri.flat());
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: SECTION_TINT[tint], side: THREE.DoubleSide }));
+  const l = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(outline.flatMap(q => [-0.03, q[0], q[1]]), 3)), SECTION_LINE);
+  m.add(l); m.raycast = l.raycast = () => {}; m.castShadow = m.receiveShadow = false;
+  return m;
+}
+// A group that takes another object's place in the world (not its own parent's), wherever that object is moved to.
+// Both of three's matrix updates are answered, so the bounding box that frames a still finds it inside its source.
+const follower = src => {
+  const g = new THREE.Group();
+  g.updateMatrixWorld = function () { this.matrixWorld.copy(src.matrixWorld); for (const c of this.children) c.updateMatrixWorld(true); };
+  g.updateWorldMatrix = function (up, down) { this.matrixWorld.copy(src.matrixWorld); if (down) for (const c of this.children) c.updateWorldMatrix(false, true); };
+  return g;
+};
+// A glass element as a closed solid of revolution about the lens axis. A surface is [clear radius, sag, rim z, back]
+// as for cap(); edge: the [r, z] corners of the ground, blacked edge between the front rim and the back rim. A surface
+// with no material is a cemented face: not drawn, the next element's surface closes it. Returns the surface meshes and
+// the edge, and the element's outline in the plane x = 0.
+const surfZ = ([ap, sag, z, back], r) => { const Rs = (ap * ap + sag * sag) / (2 * sag), d = Rs - Math.sqrt(Rs * Rs - r * r); return back ? z - sag + d : z + sag - d; };
+function glassElement(e, edgeMat) {
+  const meshes = [];
+  if (e.mf) meshes.push(mesh(cap(...e.f), e.mf));
+  if (e.mb) meshes.push(mesh(cap(...e.b), e.mb));
+  meshes.push(mesh(latheZ([[e.f[0], e.f[2]], ...e.edge, [e.b[0], e.b[2]]], 64), edgeMat));
+  const N = 24, outline = [];
+  for (let i = -N; i <= N; i++) outline.push([e.f[0] * i / N, surfZ(e.f, e.f[0] * i / N)]);
+  for (const q of e.edge) outline.push([q[0], q[1]]);
+  for (let i = N; i >= -N; i--) outline.push([e.b[0] * i / N, surfZ(e.b, e.b[0] * i / N)]);
+  for (const q of [...e.edge].reverse()) outline.push([-q[0], q[1]]);
+  return { meshes, outline };
+}
 // A set of crescent blades on rim pivots, for the shutter and for the iris. At angle 0 a blade's inner edge (radius Rb
 // about a centre just behind the lens axis) stands outside the opening; turning it about its pivot carries that centre
 // away from the axis, so the edge sweeps in across the opening. Each blade is pitched a little about its length, so
@@ -6196,7 +6235,7 @@ let advance, release;
    flat top at y 79.5, and the rear face the eyepiece looks into, so the eyepiece's axis leaves through that face. Its
    nose is cut off parallel to the housing's front roof, 1 mm inside it. Base x +-19, z -18 to +8, y 51.5 (hardware check). */
 const prismG = group('Prism assembly');
-let prismClip, eyepiece, meterCells;
+let prismClip, eyepiece, meterCells, prismSection;
 {
   const a = rad(22.5), c = Math.cos(a), sn = Math.sin(a), PZ = -16, E = [0, 71.8, PZ];   // PZ: the exit face. The whole finder block stands 2 mm further forward than it did, to clear the blade shutter unit
   const planes = [
@@ -6217,6 +6256,20 @@ let prismClip, eyepiece, meterCells;
   pr.add(noShadow(mesh(softGeo(faces, f => f.k < 2), M.prismGlass)));
   part('Pentaprism', pr, [0, 0, 0], { parent: prismG, spec: 'Penta-roof prism of optical glass: roof and front faces silvered and painted black, entry and exit faces clear, edges chamfered; 0.88x finder' });
   pr.children[2].castShadow = false;
+  // The prism's cross-section in the plane x = 0 (base, exit face, roof ridge, flat top, nose cut, front face): a flat
+  // glass-tinted face for section renders, where a clipping plane leaves the cut open. Hidden with 'Lens section faces'.
+  {
+    let poly = [[-200, -200], [200, -200], [200, 300], [-200, 300]];   // [z, y]
+    for (const [n, d] of planes) {
+      if (Math.abs(n[1]) + Math.abs(n[2]) < 1e-6) continue;
+      const side = q => n[1] * q[1] + n[2] * q[0] - d, out = [];
+      poly.forEach((q, i) => { const r = poly[(i + 1) % poly.length], a = side(q), b = side(r); if (a <= 0) out.push(q); if ((a < 0 && b > 0) || (a > 0 && b < 0)) out.push([q[0] + (r[0] - q[0]) * a / (a - b), q[1] + (r[1] - q[1]) * a / (a - b)]); });
+      poly = out;
+    }
+    prismSection = sectionFace(poly.map(q => [q[1], q[0]]), 0);
+    prismSection.name = 'Prism section face';
+    prismSection.userData.follow = pr;
+  }
   // its clip: a seat frame round the base, and one spring-steel strap over the roof, screwed down at each side
   {
     const z0 = PZ + 9, z1 = PZ + 13.6, X0 = 19.32, pts = [], roof = (x, z) => 71.8 + Math.tan(a) * (z - PZ) - Math.abs(x) / c + 0.32;
@@ -6767,8 +6820,14 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   rearMove = new THREE.Group(); rg.add(rearMove);
   rearMove.add(mesh(merge(latheZ([[9.7, 19.0], [11.0, 19.0], [11.0, 30], [13, 30], [13, 31.2], [11.6, 31.2], [11.6, 37.3], [10.3, 37.3], [10.3, 36.6], [9.7, 36.0], [9.7, 19.0]], 64), web(11.6, 21.9, 36.5, 37.3)), M.barrel));   // the rear cell and the flange that seats it in the inner barrel
   rearMove.add(mesh(latheZ([[9.65, 19.6], [9.65, 23.4], [9.0, 23.4], [9.0, 30.2], [9.65, 30.2], [9.65, 36.0]], 64), M.baffle));
-  const rgl = [mesh(cap(9.65, 1.2, 19.4, true), M.glassRear), mesh(cap(9.0, 0.7, 23.6), M.glassRear2), mesh(cap(9.0, 0.8, 30.0, true), M.glassRear2), mesh(cap(10.3, 1.3, 36.6), M.glassRear)];
-  rearMove.add(...rgl); rgl.forEach(noShadow);
+  // Rear glass, as closed solids (6 elements in 5 groups, double-Gauss: layout assumed). Behind the stop a cemented pair,
+  // element 4 (negative, hollow toward the stop) on element 5 (biconvex), then element 6 (biconvex), last toward the film.
+  const rearEls = [
+    { f: [10.3, 1.6, 36.6, true], b: [9.65, 1.0, 32.2], edge: [[9.65, 36.0]], mf: M.glassRear },
+    { f: [9.65, 1.0, 32.2], b: [9.0, 0.8, 30.0, true], edge: [[9.65, 30.2], [9.0, 30.2]], mb: M.glassRear2 },
+    { f: [9.0, 0.7, 23.6], b: [9.65, 1.2, 19.4, true], edge: [[9.0, 23.4], [9.65, 23.4]], mf: M.glassRear2, mb: M.glassRear },
+  ].map(e => glassElement(e, M.baffle));
+  for (const e of rearEls) { rearMove.add(...e.meshes); e.meshes.forEach(noShadow); }
   lensKids.push([Lp('Rear group and bayonet', rg, { spec: 'Three-lug bayonet, chrome base ring, diaphragm lever, straight key; rear group reaches 6.8 mm behind the flange' }), 21.9, 37.9, 0]);
 
   // iris: six blades. It stays wide open for viewing and closes to the set aperture only at release.
@@ -6826,9 +6885,24 @@ let focusTurn, frontMove, irisMove, rearMove, apertureRing, irisSet, dLever, apP
   frontMove.add(bandZ(16.2, 53.6, 56.0, engraved(M.barrel, scaleMaps(20.0, 7.8, [
     { text: 'LATENT', deg: -60, size: 2.3, track: 0.22 }, { text: '50mm  1:1.8', deg: 58, size: 2.3, track: 0.04 },
   ], { ...BLACK_ANO, flip: true })), 23.6));
-  const fgl = [mesh(cap(15.0, 3.2, 53.4), M.glassFront), mesh(cap(13.8, 1.0, 52.2, true), M.glassBack), mesh(cap(12.6, 1.7, 49.2), M.glassInner), mesh(cap(11.0, 0.8, 46.0, true), M.glassInner2)];
-  frontMove.add(...fgl); fgl.forEach(noShadow);
+  // Front glass, as closed solids: element 1 (positive), element 2 (positive meniscus), an air space, element 3 (negative
+  // meniscus, hollow toward the stop). Curvatures, thicknesses and the air space are assumed.
+  const frontEls = [
+    { f: [15.0, 3.2, 53.4], b: [13.8, 1.0, 52.2, true], edge: [[15.0, 52.2]], mf: M.glassFront, mb: M.glassBack },
+    { f: [12.6, 1.7, 49.2], b: [11.8, 0.5, 48.3], edge: [[12.6, 49.0], [11.8, 49.0]], mf: M.glassInner, mb: M.glassBack },
+    { f: [11.8, 0.6, 48.0], b: [11.0, 1.5, 46.0], edge: [[11.8, 47.2], [11.0, 47.2]], mf: M.glassInner, mb: M.glassInner2 },
+  ].map(e => glassElement(e, M.baffle));
+  for (const e of frontEls) { frontMove.add(...e.meshes); e.meshes.forEach(noShadow); }
   lensKids.push([Lp('Front group', fgp, { spec: 'Inner barrel on the helicoid, with the front cell and name ring; Stone bezel, 52 mm, with the 49 mm filter thread; coated glass' }), 34, 59.5, 9]);
+
+  // Section faces for the six elements and the prism, in the plane x = 0. One hidden group: switch it on for a section
+  // render only. Each set follows the part it belongs to (focus travel, exploded view), so it is not a part itself.
+  const sec = new THREE.Group(); sec.name = 'Lens section faces'; sec.visible = false; lensG.add(sec);
+  const fs = follower(frontMove), rs = follower(rearMove), ps = follower(prismSection.userData.follow);
+  frontEls.forEach((e, i) => fs.add(sectionFace(e.outline, i % 2)));
+  rearEls.forEach((e, i) => rs.add(sectionFace(e.outline, i % 2)));
+  ps.add(prismSection);
+  sec.add(fs, rs, ps);
 }
 // Turned parts with an anisotropic finish get a tangent that runs round the axis. Without one the shader derives the
 // tangent per triangle, and the sheen breaks into facets along the barrel.
