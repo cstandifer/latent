@@ -122,7 +122,14 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .buy-top { position: absolute; right: var(--margin); top: calc(var(--header-h) + var(--space-4)); display: flex; align-items: center; gap: var(--space-20); }
 .buy-top .price { font-weight: 500; }
 .buy-top .press { min-height: 44px; }
-.with-price, .dots, .buy-shot, .buy-sheet, .explore-open, .explore-hint { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
+.with-price, .dots, .buy-shot, .buy-sheet, .explore-hint { display: none; }   /* phone only: price inside the button, colour dots instead of the pill rail */
+/* Explore in 3D (Caitlin, Dec 8: replaces the View pills). Desktop: a quiet pill at the bottom right of the landing. */
+.explore-open { display: inline-flex; align-items: center; position: absolute; right: var(--margin); bottom: var(--space-24); min-height: var(--tap); padding: var(--space-8) var(--space-20); font-size: var(--size-button); font-weight: 500; white-space: nowrap; color: var(--ink); border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel); cursor: pointer; pointer-events: auto; z-index: 3; }
+.explore-open:hover { background: var(--paper); }
+body.exploring { overflow: hidden; }
+body.exploring .stage { pointer-events: auto; }
+body.exploring :is(.site-header, .caption, .buy-top, .rail .hint) { visibility: hidden; }
+body.exploring .explore-hint { display: block; position: fixed; top: var(--space-24); left: var(--margin); z-index: 25; font-size: var(--size-label); color: var(--muted); pointer-events: none; }
 .rail { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--space-24); display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-32); align-items: flex-end; }
 .group { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-4); background: var(--helper-panel); border: 1px solid var(--helper-line); border-radius: var(--radius-full); }
@@ -248,15 +255,7 @@ body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink)
 .site-footer .copy { color: var(--muted); font-size: var(--size-label); }
 
 /* ---------- Sheets: tech specs and cart ---------- */
-dialog.sheet {
-  margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none;
-  border: 0; padding: var(--space-32) var(--space-32) var(--space-48); background: var(--paper); color: var(--ink);
-  overflow-y: auto;
-}
-dialog.sheet::backdrop { background: var(--scrim); }
-.sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-24); }
-.sheet header h2 { font-size: var(--size-lede); font-weight: 500; }
-.sheet .close { width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; margin-right: -12px; }
+/* Sheet frame (both sheets): css/cart.css */
 .specs div { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line); }
 .specs dt { color: var(--helper-muted); }
 .sheet details { border-top: 1px solid var(--line); }
@@ -266,11 +265,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .sheet summary::after { content: "+"; font-weight: 400; }
 .sheet details[open] summary::after { content: "\2212"; }
 .sheet details p { padding-bottom: var(--space-20); color: var(--helper-muted); }
-.cart-lines li { display: flex; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) 0; border-top: 1px solid var(--line); }
-.cart-lines li:last-child { border-bottom: 1px solid var(--line); }
-.cart-total { display: flex; justify-content: space-between; font-weight: 500; padding: var(--space-24) 0; }
-.cart .press { width: 100%; }
-.cart .note { margin-top: var(--space-16); color: var(--helper-muted); font-size: var(--size-label); }
+/* Cart drawer: css/cart.css */
 
 /* ---------- Stage presets, desktop. sx in vw, sy in vh. ---------- */
 .chapter[data-chapter="landing"] { --sx: 0; --sy: -2; --ss: 0.8; }
@@ -391,7 +386,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
   .addons .thumb { width: 56px; height: 56px; }
   .addons .swatches { margin-left: 26px; }
   .site-footer { flex-direction: column; align-items: flex-start; }
-  dialog.sheet { padding: var(--space-24) var(--margin) var(--space-48); }
   .specs div { grid-template-columns: 110px 1fr; }
 
   .chapter[data-chapter="landing"] { --sx: 0; --sy: 2; --ss: 1.3; }

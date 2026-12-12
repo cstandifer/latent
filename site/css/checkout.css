@@ -1,0 +1,239 @@
+/* Latent checkout and order confirmation.
+   Figma: Hi-Fi Wireframes "Checkout · …" frames. Components: Pay button, Drawer row, Field, Checkbox row, Delivery option, Order summary.
+   Grid 1440: 12 columns, margin 48, gutter 24. Grid 390: 4 columns, margin 20, gutter 16. Spacing on 8, 4 only inside a component. */
+
+/* ---------- Base (the same rules as the top of product.css) ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--bone); color: var(--ink); font-family: var(--font); font-size: var(--size-body); line-height: 1.4; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul, fieldset, legend { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--muted); }
+.label { font-size: var(--size-label); color: var(--muted); font-weight: 400; }
+.display { font-size: var(--size-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.lede { font-size: var(--size-lede); line-height: 1.4; }
+.link { text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; padding: 0; font-size: var(--size-button); min-height: var(--tap); display: inline-flex; align-items: center; }
+/* The one thing to press. Teal, one per screen. */
+.press {
+  font-size: var(--size-button); font-weight: 500; color: var(--white); background: var(--shutter);
+  border: 0; border-radius: var(--radius-full); min-height: var(--space-48); padding: 0 var(--space-32);
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+}
+.press:hover { filter: brightness(0.94); text-decoration: none; }
+
+/* ---------- Header: mark, page name, way back ---------- */
+.co-header {
+  height: var(--header-h); padding: 0 var(--margin);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.co-header .mark { display: flex; width: var(--tap); height: var(--tap); align-items: center; }
+.co-title { font-weight: 500; }
+.co-back { justify-self: end; display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); }
+
+/* ---------- Layout ---------- */
+.co {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+  padding: var(--space-48) var(--margin) var(--space-96); align-items: start;
+}
+.co-main { grid-column: 1 / span 7; display: flex; flex-direction: column; }
+.co-main > .display { margin-bottom: var(--space-32); }
+.co-summary {
+  grid-column: 8 / span 5; position: sticky; top: var(--space-48);
+  background: var(--paper); border-radius: var(--radius-8); padding: var(--space-32);
+}
+.summary-bar { display: none; }
+
+/* ---------- Express pay ---------- */
+.express { display: flex; flex-direction: column; gap: var(--space-8); }
+.pay-row { display: flex; gap: var(--gutter); }
+/* Desktop pay buttons are 3 grid columns (318 at 1440), not full width (Caitlin, Nov 22). Height 48 to sit on the 8px grid. */
+.pay {
+  width: calc((100% - 6 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; height: var(--space-48);
+  border: 0; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4);
+}
+/* Apple Pay: black with white mark and label, the label in Apple's system font (Apple HIG). Not Latent's teal or type: Apple's rules. */
+.pay-apple { background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.apple-mark { height: 20px; width: auto; aspect-ratio: 45.4 / 20; }
+/* Shop Pay: Shop purple #5433EB with the white logo, its colour and proportions fixed (Shop Pay design guidelines). */
+.pay-shop { background: #5433EB; color: #fff; }
+.shop-logo { height: 18px; width: auto; aspect-ratio: 44 / 18; }
+.pay:hover { filter: brightness(1.12); }
+.pay-shop:hover { filter: brightness(0.92); }
+
+.or { display: flex; align-items: center; gap: var(--space-16); margin: var(--space-24) 0; color: var(--muted); font-size: var(--size-label); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- Drawers (Polaroid-style): one open at a time, each closes to one line ---------- */
+.drawers { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-8); overflow: hidden; }
+.drawer + .drawer { border-top: 1px solid var(--line); }
+.drawer-head { font: inherit; }
+.drawer-head button {
+  width: 100%; min-height: var(--space-64); padding: var(--space-16) var(--space-24);
+  display: grid; grid-template-columns: 128px minmax(0, 1fr) var(--space-16); gap: var(--space-16); align-items: center;
+  border: 0; background: transparent; text-align: left;
+}
+.drawer-head button:disabled { cursor: default; }
+.drawer-label { color: var(--muted); }
+.drawer.is-open .drawer-label { color: var(--ink); font-weight: 500; }
+.drawer-sum { overflow-wrap: anywhere; }
+.drawer:not(.is-done) .drawer-sum { color: var(--muted); }
+.drawer-head button:not(:disabled):hover .drawer-label { color: var(--ink); }
+.chev { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); justify-self: end; transition: transform 0.48s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.drawer.is-open .chev { transform: translateY(2px) rotate(225deg); }
+.drawer-head button:disabled .chev { opacity: 0.3; }
+
+/* Open and close by growing the row, slowly. */
+.drawer-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.48s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.drawer.is-open .drawer-body { grid-template-rows: 1fr; }
+.drawer-inner { overflow: hidden; min-height: 0; }
+.drawer form { padding: 0 var(--space-24) var(--space-32); display: flex; flex-direction: column; gap: var(--space-24); align-items: flex-start; }
+.drawer form > * { align-self: stretch; }
+.drawer form > .press { align-self: flex-start; }
+
+/* ---------- Fields ---------- */
+.fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-16) var(--space-16); }
+.field { grid-column: span 6; display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.field.half { grid-column: span 3; }
+.field.third { grid-column: span 2; }
+.field label { font-size: var(--size-label); color: var(--muted); }
+.opt { color: var(--muted); }
+.field input, .field select {
+  width: 100%; height: var(--space-48); padding: 0 var(--space-16);
+  background: var(--paper); border: 1px solid var(--stone); border-radius: var(--radius-4);
+  font-size: var(--size-body); appearance: none; -webkit-appearance: none;
+}
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%231C1C1A' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-position: right var(--space-16) center; background-size: 12px 8px; background-repeat: no-repeat; padding-right: var(--space-40); }
+.field input::placeholder { color: var(--muted); }
+.field input:focus, .field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.field [aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+/* Errors: red text with a mark, so they never rely on colour alone. */
+.err { font-size: var(--size-label); display: flex; gap: var(--space-4); color: var(--error); }
+.err::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: var(--paper); font-weight: 500; font-size: 11px; flex: none; }
+.err[hidden] { display: none; }
+.help { font-size: var(--size-label); color: var(--muted); }
+
+/* Checkbox row: a 20px box, Ink when ticked. The real input stays in the page for keyboards and screen readers. */
+.check-row { display: flex; flex-direction: column; gap: var(--space-8); }
+/* Billing address: hidden while the box says it matches shipping. */
+.billing { margin-top: var(--space-8); }
+.billing legend { font-size: var(--size-body); font-weight: 500; margin-bottom: var(--space-16); }
+.billing[disabled] { display: none; }
+.check { display: inline-flex; align-items: center; gap: var(--space-16); min-height: var(--tap); cursor: pointer; position: relative; align-self: flex-start; }
+.check input, .option input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.check .box { width: 20px; height: 20px; border: 1px solid var(--stone); border-radius: var(--radius-4); background: var(--paper); flex: none; display: grid; place-items: center; }
+.check input:checked + .box { background: var(--ink); border-color: var(--ink); }
+.check input:checked + .box::after { content: ""; width: 10px; height: 5px; border-left: 1.5px solid var(--paper); border-bottom: 1.5px solid var(--paper); transform: translateY(-1px) rotate(-45deg); }
+.check input:focus-visible + .box, .option input:focus-visible ~ .radio { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Delivery option: a Line-bordered row, Ink border and filled radio when chosen. */
+.options { display: flex; flex-direction: column; gap: var(--space-8); }
+.option {
+  position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--space-16); align-items: center;
+  min-height: var(--space-64); padding: var(--space-8) var(--space-24); border: 1px solid var(--line); border-radius: var(--radius-4); cursor: pointer;
+}
+.option:has(input:checked) { border-color: var(--ink); }
+.radio { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--stone); display: grid; place-items: center; }
+.option input:checked ~ .radio { border-color: var(--ink); }
+.option input:checked ~ .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.option-what { display: flex; flex-direction: column; gap: var(--space-4); }
+.option-what .muted { font-size: var(--size-label); }
+.option-price { color: var(--muted); }
+
+/* ---------- Pay ---------- */
+.pay-now { margin-top: var(--space-32); }
+.pay-now .press { width: calc((100% - 6 * var(--gutter)) * 3 / 7 + 2 * var(--gutter)); max-width: 318px; }
+.pay-now[hidden] { display: none; }
+body.is-paying { cursor: progress; }
+body.is-paying :is(.press, .pay) { pointer-events: none; }
+body.is-paying [aria-busy="true"] { filter: brightness(0.85); }
+.paying {
+  position: fixed; left: 50%; bottom: var(--space-32); transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); border-radius: var(--radius-full); padding: var(--space-8) var(--space-24);
+  font-size: var(--size-button);
+}
+.paying[hidden] { display: none; }
+
+.empty { display: flex; flex-direction: column; gap: var(--space-8); align-items: flex-start; }
+
+/* ---------- Order summary ---------- */
+.summary-title { font-size: var(--size-body); font-weight: 500; margin-bottom: var(--space-16); }
+[data-summary] .line { border: 0; padding: var(--space-8) 0; grid-template-columns: 96px minmax(0, 1fr) auto; }
+[data-summary] .cart-lines { padding-bottom: var(--space-16); }
+.sum-rows { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24) 0; border-top: 1px solid var(--line); }
+.sum-row { display: flex; justify-content: space-between; gap: var(--space-16); }
+.sum-rows .sum-row span:first-child { color: var(--muted); }
+.sum-total { border-top: 1px solid var(--line); padding-top: var(--space-24); font-weight: 500; font-size: var(--size-lede); }
+
+/* ---------- Order confirmation ---------- */
+.done-main { display: flex; flex-direction: column; gap: var(--space-32); align-items: flex-start; }
+.done-main > * { align-self: stretch; }
+.done-main > .press { align-self: flex-start; }
+.done-lede { display: flex; flex-direction: column; gap: var(--space-16); }
+.note-card { background: var(--paper); border-radius: var(--radius-8); padding: var(--space-24); }
+.next { display: flex; flex-direction: column; }
+.next h2 { font-size: var(--size-body); font-weight: 500; margin-bottom: var(--space-8); }
+
+/* Track your order: four steps on a line. Done steps are a filled Ink dot, steps to come a Stone ring. */
+.track { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.track li { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: var(--space-16); padding-bottom: var(--space-32); }
+.track li:last-child { padding-bottom: 0; }
+.track li::before { content: ""; grid-row: 1 / span 2; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 1px solid var(--stone); background: var(--paper); box-sizing: border-box; position: relative; z-index: 1; }
+.track li::after { content: ""; position: absolute; left: 7.5px; top: 20px; bottom: 0; width: 1px; background: var(--line); }
+.track li:last-child::after { display: none; }
+.track li.is-done::before { background: var(--ink); border-color: var(--ink); }
+.track .t-what { font-weight: 500; }
+.track .t-when { color: var(--muted); font-size: var(--size-label); }
+.track li:not(.is-done) .t-what { color: var(--muted); font-weight: 400; }
+.next .sum-row { padding: var(--space-16) 0; border-top: 1px solid var(--line); }
+.next .sum-row:last-child { border-bottom: 1px solid var(--line); }
+.next .sum-row span:first-child { color: var(--muted); }
+
+/* Narrower windows: the Apple Pay button shows the plain mark so its label never wraps. */
+@media (max-width: 1100px) { .pay-words { display: none; } }
+
+/* ---------- Phone (grid 390) ---------- */
+@media (max-width: 760px) {
+  .co-header { padding: 0 var(--margin); padding-top: env(safe-area-inset-top); height: calc(var(--header-h) + env(safe-area-inset-top)); }
+  .co { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-32); padding: var(--space-24) var(--margin) calc(var(--space-48) + env(safe-area-inset-bottom)); }
+  .co-summary { display: none; }
+  .co-main > .display { margin-bottom: var(--space-24); }
+
+  /* The order summary folds into a Paper band under the header. */
+  .summary-bar { display: block; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .summary-bar[hidden] { display: none; }
+  .summary-bar summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-8); min-height: calc(var(--space-48) + var(--space-8)); padding: 0 var(--margin); }
+  .summary-bar summary::-webkit-details-marker { display: none; }
+  .summary-bar .chev { transform: translateY(-2px) rotate(45deg); width: 6px; height: 6px; }
+  .summary-bar[open] .chev { transform: translateY(1px) rotate(225deg); }
+  .summary-bar-total { margin-left: auto; font-weight: 500; }
+  .summary-bar-body { padding: 0 var(--margin) var(--space-24); }
+
+  .pay-row { gap: var(--space-16); }
+  .pay { width: auto; flex: 1; max-width: none; }
+  .pay-words { display: none; }   /* half-width buttons show plain Apple Pay */
+
+  .drawer-head button { grid-template-columns: 88px minmax(0, 1fr) var(--space-16); padding: var(--space-16); min-height: calc(var(--space-48) + var(--space-8)); }
+  .drawer form { padding: 0 var(--space-16) var(--space-24); }
+  .drawer form > .press, .pay-now .press, .done-main > .press { align-self: stretch; width: 100%; max-width: none; }
+  .field.third { grid-column: span 3; }
+  .field:has(#city) { grid-column: span 6; }
+  /* 16px stops iOS from zooming into a field when it is tapped. */
+  .field input, .field select { font-size: var(--size-lede); }
+  .option { padding: var(--space-8) var(--space-16); }
+  .paying { bottom: calc(var(--space-24) + env(safe-area-inset-bottom)); }
+
+  .done-summary { display: block; grid-column: auto; position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-body, .chev { transition: none; }
+}

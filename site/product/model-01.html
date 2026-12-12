@@ -9,10 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/product.css">
+<link rel="stylesheet" href="../css/cart.css">
 </head>
 <body id="top" data-model="01" data-price="79" data-chapter="landing" style="--backdrop: #EAD78D">
 <header class="site-header">
-  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <a class="mark" href="../index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
   <div class="right">
     <nav aria-label="Main">
       <details class="cameras">
@@ -33,7 +34,7 @@
   <iframe src="../../Assets/09%20Source%20code/Latent%20cameras%20(master).html" title="Live 3D model of camera 01." tabindex="-1"></iframe>
 </div>
 <p class="stage-status" role="status">Loading the camera</p>
-<p class="explore-hint">Drag to turn. Pinch to zoom.</p>
+<p class="explore-hint">Drag to turn. Pinch or scroll to zoom.</p>
 <div class="flash-burst" aria-hidden="true"></div>
 <main>
 <section class="chapter landing" data-chapter="landing" data-view="hero" aria-label="Model 01">
@@ -42,7 +43,6 @@
     <div class="buy-top"><span class="price">$79</span><button class="press" type="button" data-act="add">Add to cart<span class="with-price"> &middot; $79</span></button></div>
     <div class="rail">
       <div class="group"><span class="label" id="lbl-color">Color</span><div class="seg" role="group" aria-labelledby="lbl-color"><button type="button" data-set="color" data-value="butter" data-name="Butter" aria-pressed="true"><span class="dot" style="background:#E8D384"></span>Butter</button><button type="button" data-set="color" data-value="sage" data-name="Sage" aria-pressed="false"><span class="dot" style="background:#A4B596"></span>Sage</button><button type="button" data-set="color" data-value="lagoon" data-name="Lagoon" aria-pressed="false"><span class="dot" style="background:#4A9D96"></span>Lagoon</button><button type="button" data-set="color" data-value="tomato" data-name="Tomato" aria-pressed="false"><span class="dot" style="background:#D2543E"></span>Tomato</button><button type="button" data-set="color" data-value="lilac" data-name="Lilac" aria-pressed="false"><span class="dot" style="background:#B4A5D6"></span>Lilac</button><button type="button" data-set="color" data-value="bone" data-name="Bone" aria-pressed="false"><span class="dot" style="background:#E9E4D8"></span>Bone</button></div></div>
-      <div class="group"><span class="label" id="lbl-view">View</span><div class="seg" role="group" aria-labelledby="lbl-view"><button type="button" data-set="view" data-value="hero" data-name="Three-quarter" aria-pressed="true">Three-quarter</button><button type="button" data-set="view" data-value="front" data-name="Front" aria-pressed="false">Front</button><button type="button" data-set="view" data-value="top" data-name="Top" aria-pressed="false">Top</button><button type="button" data-set="view" data-value="back" data-name="Back" aria-pressed="false">Back</button><button type="button" data-set="view" data-value="side" data-name="Side" aria-pressed="false">Side</button><button type="button" data-set="view" data-value="bottom" data-name="Bottom" aria-pressed="false">Bottom</button></div></div>
       <div class="group"><span class="label">Winder</span><button class="windbtn" type="button" data-act="wind">Wind on</button></div>
       <div class="group"><span class="label">Rewind crank</span><button class="windbtn" type="button" data-act="rewind">Rewind</button></div>
     </div>
@@ -104,13 +104,13 @@
         <p class="label">Add to your order</p>
         <ul class="addons">
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color. 216 half-frame photos.</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="film-400-3"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color. 216 half-frame photos.</span></span><span>+ $36</span></label>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Wrist strap</strong><span class="muted">Color: <span data-name-of="strap">Tomato</span></span></span><span>+ [price]</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="butter" data-name="Butter" aria-label="Butter" aria-pressed="false"><span style="background:#E8D384"></span></button><button type="button" data-set="strap" data-value="sage" data-name="Sage" aria-label="Sage" aria-pressed="false"><span style="background:#A4B596"></span></button><button type="button" data-set="strap" data-value="lagoon" data-name="Lagoon" aria-label="Lagoon" aria-pressed="false"><span style="background:#4A9D96"></span></button><button type="button" data-set="strap" data-value="tomato" data-name="Tomato" aria-label="Tomato" aria-pressed="true"><span style="background:#D2543E"></span></button><button type="button" data-set="strap" data-value="lilac" data-name="Lilac" aria-label="Lilac" aria-pressed="false"><span style="background:#B4A5D6"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#E9E4D8"></span></button></div>
+        <label><input type="checkbox" data-sku="wrist-strap"><span class="thumb">Photo</span><span class="what"><strong>Wrist strap</strong><span class="muted">Color: <span data-name-of="strap">Tomato</span></span></span><span>+ $18</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="butter" data-name="Butter" aria-label="Butter" aria-pressed="false"><span style="background:#E8D384"></span></button><button type="button" data-set="strap" data-value="sage" data-name="Sage" aria-label="Sage" aria-pressed="false"><span style="background:#A4B596"></span></button><button type="button" data-set="strap" data-value="lagoon" data-name="Lagoon" aria-label="Lagoon" aria-pressed="false"><span style="background:#4A9D96"></span></button><button type="button" data-set="strap" data-value="tomato" data-name="Tomato" aria-label="Tomato" aria-pressed="true"><span style="background:#D2543E"></span></button><button type="button" data-set="strap" data-value="lilac" data-name="Lilac" aria-label="Lilac" aria-pressed="false"><span style="background:#B4A5D6"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#E9E4D8"></span></button></div>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>AAA battery</strong><span class="muted">For the flash</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="aaa-battery"><span class="thumb">Photo</span><span class="what"><strong>AAA battery</strong><span class="muted">For the flash</span></span><span>+ $4</span></label>
       </li>
         </ul>
       </div>
@@ -124,7 +124,7 @@
 </main>
 
 <footer class="site-footer">
-  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <a class="mark" href="../index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
   <ul>
     <li><a href="#top">Support</a></li>
     <li><a href="#top">Order lookup</a></li>
@@ -141,15 +141,18 @@
   <details><summary>In the box</summary><p>[To write]</p></details><details><summary>Film it takes</summary><p>[To write]</p></details><details><summary>Care</summary><p>[To write]</p></details><details><summary>Shipping and returns</summary><p>[To write]</p></details>
 </dialog>
 <dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
-  <header><h2 id="cart-title">Cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
-  <p data-empty>Your cart is empty.</p>
+  <header><h2 id="cart-title">Cart<span data-count></span></h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <div data-empty><p>Your cart is empty.</p></div>
   <div data-full hidden>
     <ul class="cart-lines"></ul>
-    <p class="cart-total"><span>Total</span><span data-total></span></p>
-    <button class="press" type="button">Check out</button>
-    <p class="note">Checkout is the next page to build. Add-on prices are still to set.</p>
+    <div class="cart-foot">
+      <p class="cart-total"><span>Subtotal</span><span data-subtotal></span></p>
+      <p class="muted">Free shipping. Tax at checkout.</p>
+      <a class="press" href="../checkout.html">Check out</a>
+    </div>
   </div>
 </dialog>
+<script src="../js/cart.js" defer></script>
 <script src="../js/product.js" defer></script>
 </body>
 </html>

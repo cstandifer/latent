@@ -60,7 +60,7 @@
     camDoc.head.appendChild(style);
     // The wheel scrolls the page here. It must not zoom the camera.
     win.addEventListener('wheel', (e) => {
-      if (e.ctrlKey) return;
+      if (e.ctrlKey || body.classList.contains('exploring')) return;   // in Explore in 3D the wheel zooms the camera
       e.stopImmediatePropagation();
       window.scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1));
     }, { capture: true, passive: true });
@@ -324,7 +324,7 @@
 
   const dots = $('.dots');
   const dotsHome = dots && dots.parentElement;
-  /* Phone: Explore in 3D. The camera takes the whole screen and every touch; closing puts it back at its landing angle. */
+  /* Explore in 3D (desktop and phone): the camera takes the whole screen, every drag and the wheel or pinch; Exit 3D puts it back at its landing angle. */
   const exploreOpen = $('.explore-open');
   function setExplore(on) {
     body.classList.toggle('exploring', on);
@@ -422,6 +422,8 @@
   /* ---------- Add-ons and cart ---------- */
   const price = Number(body.dataset.price);
   const cart = $('#cart');
+  window.LatentCart.mountDrawer(cart, '../');
+  window.LatentCart.mountCounts();
   const specs = $('#specs');
 
   function setStrap(b) {
@@ -434,7 +436,7 @@
     return $$('.addons input[type="checkbox"]:checked').map((input) => {
       const li = input.closest('li');
       const strap = $('.swatches button[aria-pressed="true"]', li);
-      return $('.what strong', li).textContent + (strap ? ', ' + strap.dataset.name : '');
+      return { sku: input.dataset.sku, name: $('.what strong', li).textContent, meta: strap ? strap.dataset.name : '' };
     });
   }
   function refreshAddons() {
@@ -442,31 +444,23 @@
       const sw = $('.swatches', li);
       if (sw) sw.hidden = !$('input', li).checked;
     }
-    const n = chosenAddons().length;
+    const total = chosenAddons().reduce((sum, a) => sum + (window.LatentCart.PRICES[a.sku] || 0), price);
     const label = $('[data-cta]');
-    if (label) label.textContent = `Add to cart · $${price}` + (n ? ` + ${n} add-on${n > 1 ? 's' : ''}` : '');
+    if (label) label.textContent = `Add to cart · $${total}`;
   }
   for (const input of $$('.addons input[type="checkbox"]')) input.addEventListener('change', refreshAddons);
   refreshAddons();
 
   function openSheet(d) { if (d && !d.open) d.showModal(); }
   function addToCart(withAddons) {
+    const Cart = window.LatentCart;
     const colorKey = model === '01' ? 'color' : 'body';
     const pressed = $(`[data-set="${colorKey}"][aria-pressed="true"]`);
-    const lines = [[`Model ${model}` + (pressed ? ', ' + pressed.dataset.name : ''), `$${price}`]];
-    if (withAddons) for (const name of chosenAddons()) lines.push([name, '[price]']);
-    const ul = $('.cart-lines', cart);
-    ul.textContent = '';
-    for (const [what, cost] of lines) {
-      const li = document.createElement('li');
-      const a = document.createElement('span'); a.textContent = what;
-      const b = document.createElement('span'); b.textContent = cost;
-      li.append(a, b); ul.appendChild(li);
-    }
-    $('.cart-total [data-total]', cart).textContent = `$${price}` + (lines.length > 1 ? ' + add-ons' : '');
-    $('.cart [data-empty]').hidden = true;
-    $('.cart [data-full]').hidden = false;
-    for (const c of $$('[data-cart-count]')) c.textContent = '1';
+    const shot = pressed ? $(`.buy-shot img[data-shot="${pressed.dataset.value}"]`) : null;
+    const img = shot ? shot.getAttribute('src').split('../').pop() : `img/model-${model}.png`;
+    Cart.add({ sku: `model-${model}`, name: `Model ${model}`, meta: pressed ? pressed.dataset.name : '', img });
+    if (withAddons) for (const a of chosenAddons()) Cart.add(a);
+    Cart.set('shop', `product/model-${model}.html`);
     openSheet(cart);
   }
   // The small button by the product name adds the camera alone. Add-ons only go in from the buy area, where they are visible.

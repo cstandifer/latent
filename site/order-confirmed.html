@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order confirmed | Latent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/cart.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="co-page">
+<header class="co-header">
+  <a class="mark" href="product/model-02.html" data-shop aria-label="Latent, back to the shop"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <span class="co-title">Order confirmed</span>
+  <a class="co-back" href="product/model-02.html" data-shop>Back to shop</a>
+</header>
+
+<main class="co" id="main">
+  <div class="co-main done-main" data-order hidden>
+    <div class="done-lede">
+      <h1 class="display">Thank you</h1>
+      <p>Order <strong data-number></strong> is confirmed. <span data-receipt></span></p>
+    </div>
+    <p class="note-card" data-account hidden>Check your email to finish setting up your account.</p>
+    <section class="next" aria-labelledby="next-title">
+      <h2 id="next-title">What happens next</h2>
+      <p class="sum-row"><span>Packed</span><span>Within 1 business day</span></p>
+      <p class="sum-row"><span>Shipped</span><span>Tracking link by email</span></p>
+      <p class="sum-row"><span>Delivered</span><span data-arrives></span></p>
+    </section>
+    <a class="press" href="track-order.html">Track your order</a>
+  </div>
+
+  <div class="co-main empty" data-no-order hidden>
+    <h1 class="display">No recent order</h1>
+    <p>Orders show here right after you pay.</p>
+    <a class="link" href="product/model-02.html" data-shop>Back to shop</a>
+  </div>
+
+  <aside class="co-summary done-summary" aria-labelledby="summary-title" data-order hidden>
+    <h2 class="summary-title" id="summary-title">Order summary</h2>
+    <div data-summary></div>
+  </aside>
+</main>
+
+<script src="js/cart.js"></script>
+<script>
+/* Order confirmation: reads the order the checkout just placed. */
+(() => {
+  'use strict';
+  const Cart = window.LatentCart;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const money = Cart.money;
+  const shop = Cart.get('shop', 'product/model-02.html');
+  for (const a of $$('[data-shop]')) a.setAttribute('href', shop);
+
+  const order = Cart.get('order', null);
+  for (const el of $$('[data-order]')) el.hidden = !order;
+  $('[data-no-order]').hidden = Boolean(order);
+  if (!order) return;
+
+  $('[data-number]').textContent = order.number;
+  $('[data-receipt]').textContent = order.email
+    ? `We sent a receipt to ${order.email}.`
+    : `Paid with ${order.method}. We sent a receipt to the email on your ${order.method} account.`;
+  $('[data-account]').hidden = !order.account;
+  const d = Cart.SHIPPING[order.delivery] || Cart.SHIPPING.standard;
+  $('[data-arrives]').textContent = `${d.name}, ${d.when}`;
+
+  const box = $('[data-summary]');
+  const ul = document.createElement('ul');
+  ul.className = 'cart-lines';
+  order.lines.forEach((l, i) => ul.appendChild(Cart.lineItem(l, i, '', false)));
+  const row = (a, b, cls) => { const p = document.createElement('p'); p.className = 'sum-row' + (cls ? ' ' + cls : ''); const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; p.append(x, y); return p; };
+  const rows = document.createElement('div');
+  rows.className = 'sum-rows';
+  rows.append(row('Subtotal', money(order.sub)), row('Shipping', order.ship ? money(order.ship) : 'Free'), row('Tax', money(order.tax)));
+  box.append(ul, rows, row('Total paid', money(order.total), 'sum-total'));
+})();
+</script>
+</body>
+</html>

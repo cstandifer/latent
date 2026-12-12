@@ -9,10 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/product.css">
+<link rel="stylesheet" href="../css/cart.css">
 </head>
 <body id="top" data-model="02" data-price="179" data-chapter="landing" style="--backdrop: #ECEAE5">
 <header class="site-header">
-  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <a class="mark" href="../index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
   <div class="right">
     <nav aria-label="Main">
       <details class="cameras">
@@ -33,7 +34,7 @@
   <iframe src="../../Assets/09%20Source%20code/Latent%20cameras%20(master).html#02" title="Live 3D model of camera 02." tabindex="-1"></iframe>
 </div>
 <p class="stage-status" role="status">Loading the camera</p>
-<p class="explore-hint">Drag to turn. Pinch to zoom.</p>
+<p class="explore-hint">Drag to turn. Pinch or scroll to zoom.</p>
 
 <main>
 <section class="chapter landing" data-chapter="landing" data-view="hero" aria-label="Model 02">
@@ -42,8 +43,6 @@
     <div class="buy-top"><span class="price">$179</span><button class="press" type="button" data-act="add">Add to cart<span class="with-price"> &middot; $179</span></button></div>
     <div class="rail">
       <div class="group"><span class="label" id="lbl-body">Body</span><div class="seg" role="group" aria-labelledby="lbl-body"><button type="button" data-set="body" data-value="light" data-name="Light gray" aria-pressed="true"><span class="dot" style="background:#D9D6CF"></span>Light gray</button><button type="button" data-set="body" data-value="black" data-name="Soft black" aria-pressed="false"><span class="dot" style="background:#242425"></span>Soft black</button></div></div>
-      <div class="group"><span class="label" id="lbl-view">View</span><div class="seg" role="group" aria-labelledby="lbl-view"><button type="button" data-set="view" data-value="hero" data-name="Three-quarter" aria-pressed="true">Three-quarter</button><button type="button" data-set="view" data-value="front" data-name="Front" aria-pressed="false">Front</button><button type="button" data-set="view" data-value="top" data-name="Top" aria-pressed="false">Top</button><button type="button" data-set="view" data-value="back" data-name="Back" aria-pressed="false">Back</button><button type="button" data-set="view" data-value="side" data-name="Side" aria-pressed="false">Side</button><button type="button" data-set="view" data-value="bottom" data-name="Bottom" aria-pressed="false">Bottom</button></div></div>
-      <span class="hint">Drag to rotate. Pinch to zoom. Scroll for the story.</span>
     </div>
     <button class="explore-open" type="button">Explore in 3D</button>
     <div class="dots"><span class="label">Body: <span data-name-of="body">Light gray</span></span><div class="swatches" role="group" aria-label="Body"><button type="button" data-set="body" data-value="light" data-name="Light gray" aria-label="Light gray" aria-pressed="true"><span style="background:#D9D6CF"></span></button><button type="button" data-set="body" data-value="black" data-name="Soft black" aria-label="Soft black" aria-pressed="false"><span style="background:#242425"></span></button></div></div>
@@ -103,13 +102,13 @@
         <p class="label">Add to your order</p>
         <ul class="addons">
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color, 36 exposures each</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="film-400-3"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color, 36 exposures each</span></span><span>+ $36</span></label>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Shoulder strap</strong><span class="muted">Woven. Color: <span data-name-of="strap">Stone</span></span></span><span>+ [price]</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="ink" data-name="Ink" aria-label="Ink" aria-pressed="false"><span style="background:#1C1C1A"></span></button><button type="button" data-set="strap" data-value="stone" data-name="Stone" aria-label="Stone" aria-pressed="true"><span style="background:#7A7872"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#ECEAE5"></span></button></div>
+        <label><input type="checkbox" data-sku="shoulder-strap"><span class="thumb">Photo</span><span class="what"><strong>Shoulder strap</strong><span class="muted">Woven. Color: <span data-name-of="strap">Stone</span></span></span><span>+ $34</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="ink" data-name="Ink" aria-label="Ink" aria-pressed="false"><span style="background:#1C1C1A"></span></button><button type="button" data-set="strap" data-value="stone" data-name="Stone" aria-label="Stone" aria-pressed="true"><span style="background:#7A7872"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#ECEAE5"></span></button></div>
       </li>
       <li>
-        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Soft case</strong><span class="muted">Fits Model 02</span></span><span>+ [price]</span></label>
+        <label><input type="checkbox" data-sku="soft-case"><span class="thumb">Photo</span><span class="what"><strong>Soft case</strong><span class="muted">Fits Model 02</span></span><span>+ $28</span></label>
       </li>
         </ul>
       </div>
@@ -123,7 +122,7 @@
 </main>
 
 <footer class="site-footer">
-  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <a class="mark" href="../index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
   <ul>
     <li><a href="#top">Support</a></li>
     <li><a href="#top">Order lookup</a></li>
@@ -140,15 +139,18 @@
   <details><summary>In the box</summary><p>[To write]</p></details><details><summary>Film it takes</summary><p>[To write]</p></details><details><summary>Care</summary><p>[To write]</p></details><details><summary>Shipping and returns</summary><p>[To write]</p></details>
 </dialog>
 <dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
-  <header><h2 id="cart-title">Cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
-  <p data-empty>Your cart is empty.</p>
+  <header><h2 id="cart-title">Cart<span data-count></span></h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <div data-empty><p>Your cart is empty.</p></div>
   <div data-full hidden>
     <ul class="cart-lines"></ul>
-    <p class="cart-total"><span>Total</span><span data-total></span></p>
-    <button class="press" type="button">Check out</button>
-    <p class="note">Checkout is the next page to build. Add-on prices are still to set.</p>
+    <div class="cart-foot">
+      <p class="cart-total"><span>Subtotal</span><span data-subtotal></span></p>
+      <p class="muted">Free shipping. Tax at checkout.</p>
+      <a class="press" href="../checkout.html">Check out</a>
+    </div>
   </div>
 </dialog>
+<script src="../js/cart.js" defer></script>
 <script src="../js/product.js" defer></script>
 </body>
 </html>

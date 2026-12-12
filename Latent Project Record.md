@@ -365,6 +365,7 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 - size/body = 14
 - size/button = 13
 - size/label = 12
+- size/lede = 20 (added Dec 8 by design-system-designer for the checkout build: cart subtotal, order total, sheet titles; the site already used it as `--size-lede`)
 
 ### 6.4 Text styles (all Hanken Grotesk)
 
@@ -378,6 +379,8 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Button | Medium | 13 | 140% | 0 |
 | UI/Hint | Regular | 13 | 140% | 0 |
 | UI/Label | Regular | 12 | 140% | 0 |
+| Body/Lede | Regular | 20 | 140% | 0 (added Dec 8) |
+| Body/Lede Strong | Medium | 20 | 140% | 0 (added Dec 8) |
 
 ### 6.5 Grid styles
 - **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
@@ -447,6 +450,9 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
 | Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
 | Nov 25 | Claude (project setup) | Proposed a design-system agent, an audit skill, the page split and the 8 / 4 spacing rule (section 17) | Asked for the agent and made it the expert on organization; chose separate pages in one file over one page with two columns or separate library files; agreed to 8 with 4 inside components |
+| Dec 8–9 | code-builder (Claude) | Built the express drawer checkout in `site/` (section 20) and tested the full flow in a browser at 1440 and on an iPhone 13 size | Asked for the chosen concept built on the site, the final screens moved to the hi-fi pages, and everything kept to the design system as far as Apple and Shop Pay allow |
+| Dec 8–9 | code-reviewer | Two read-only reviews of the checkout build | Findings fixed before Caitlin saw it (section 20) |
+| Dec 8–9 | design-system-designer | New and updated checkout components in both library pages, the `size/lede` token and two text styles; ran `design-system-audit` | Not yet reviewed by Caitlin |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -667,3 +673,20 @@ Library split (Nov 25, Caitlin's decision): the component library is now two pag
 Phone companions for the remaining desktop screens (Nov 25, Caitlin's request): every desktop screen on Hi-Fi Wireframes now has a 390 version on **Mobile Hi-Fi Wireframes**. Two 390 checkout frames that had been left on the desktop page moved to the mobile page first. New frames: Checkout (390) · 2 Checkout opens (333:395), Checkout (390) · 4 Confirmation (333:456), Gear (390) · 1 Strap page (333:531), Gear (390) · 2 Gear listing (333:598). The checkout frames are assembled from library components (mobile header stand-in, Pay button, Drawer row, Field, Checkbox row, Summary row, Order summary); the Gear frames reuse the desktop frames' layers under the mobile Header and Footer. Layout choices made by Claude, open for review: on the confirmation the order summary stacks under the message and stays open; on the strap page the photo comes first and Add to cart is full width; on the Gear listing there are two cards per row and the price drops under the name so names are not cut off. No new components were made. The mobile storyboard shows all six checkout and Gear phone screens.
 
 AI use: Claude made every site change in `site/`, measured the scroll behaviour with scripted phone tests, built the Figma components and re-imported the frames. Copy alternatives it offered ("press. it's yours.", "wind on. take your time.") were not taken.
+
+## 20. Checkout built on the site (Dec 8–9)
+
+20. **Request:** "can we work in the checkout flow we riffed through on Figma", then "also move the finalized version to the hi fi page" and "make sure this all follows our design system (to the degree that apple and shop let us)".
+   **Choice:** build concept 3, express drawer, revision 2 (section 13) as it was chosen: a cart drawer with one teal Check out and no Apple Pay; express pay only at the top of the checkout page (Apple Pay first, Shop Pay beside it, same size, 318 wide on desktop, half width each on a phone); four drawers (Contact, Ship to, Delivery, Payment), one open at a time; guest first, with an unticked "Create an account with this email" box under the email; no discount field; a short order confirmation.
+   **Outcome:**
+   - Site (branch `claude/project-thread-1pmnag`, built on the product page branch from PR #5): new `site/checkout.html`, `site/order-confirmed.html`, `site/js/cart.js`, `site/js/checkout.js`, `site/css/cart.css`, `site/css/checkout.css`; both product pages now use the shared cart (quantities, add-ons as their own lines). On a phone the cart is a bottom sheet and the order summary folds into a bar at the top of checkout. Payment is simulated; only the last four card digits are kept.
+   - Choices Claude made, open for review: the confirmation's button reads **Keep shopping**, not "Track your order", because there is no tracking page; billing uses the shipping address (a "different billing address" box was removed because it did nothing); errors are shown with an ink mark and words, not red, since red is not in the palette.
+   - Assumptions, not real prices: add-ons (film 3-pack $36, shoulder strap $34, soft case $28, wrist strap $18, AAA battery $4), Express delivery $18, tax 8%. "[Film name]" is still a placeholder.
+   - Exceptions to the design system that Apple and Shop require: Apple Pay is black with Apple's mark and SF Pro wording (Inter Semi Bold stands in inside Figma); Shop Pay is #5433EB with Shop's logo unchanged. Both keep the system's 48 height and radius.
+   - Figma: the hi-fi screens (8 desktop on Hi-Fi Wireframes under "Checkout: express drawer", 9 phone on Mobile Hi-Fi Wireframes) are flat imports of the built pages. The revision 2 lo-fi frames moved to Playground under "Checkout: express drawer, revision 2 lo-fi (superseded Dec 8 by the hi-fi screens on Hi-Fi Wireframes)"; nothing was deleted.
+   - Library (design-system-designer, audited): Pay button 318 x 48; Field is now a set (Default, Focus, Error); new Line item, Summary row, Drawer row (Closed, Open, Not yet), Icon and Quantity stepper; Delivery option and Cart drawer updated; phone masters for the stepper, line item, drawer row, delivery option, order summary bar and bottom-sheet cart. New token `size/lede` and text styles Body/Lede and Body/Lede Strong (sections 6.3 and 6.4).
+   - Preview: https://claude.ai/artifact/64STMBKoyTgzPfUV1Lh8YV (private; opens on Model 02, runs through checkout).
+
+21. **Request (Dec 8, after reviewing the preview):** "Change to track your order"; billing: "There should be a check box or they can fill in their shipping"; errors: "Use red. Its a different experience from the web"; placeholder prices and "[Film name]": "That's fine". Then: "01 and 02 need to get rid of view and add the 3D view button", and the whole site as one prototype.
+   **Choice:** as asked. The confirmation's teal button is **Track your order**, which opens a new tracking page (`site/track-order.html`, order at "Order placed", then Packed, Shipped, Delivered). Payment has **"Billing address is the same as shipping"**, ticked by default; unticking shows the billing address fields. Errors use the new token **status/error #B3261E** (6:1 on Paper). Product pages 01 and 02 lose the View pills; **Explore in 3D** now shows on desktop too.
+   **Outcome:** code on `claude/project-thread-1pmnag`; library: `status/error`, Field Error in red, new Progress step and Order progress components; checkout hi-fi screens rebuilt from library instances (the flat imports moved to Playground). Full-site prototype (Home, four camera pages, cart, checkout, confirmation, tracking): https://claude.ai/artifact/4tBDvha4QhpMAy11BGcktS. The Model 03 and 04 pages in it are stand-ins (live 3D, look, take apart, add to cart) until their product pages are designed.
