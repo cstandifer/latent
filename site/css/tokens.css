@@ -1,0 +1,47 @@
+/* Latent design tokens.
+   Source: Assets/09 Source code/Figma variables and styles.json
+   and Latent Project Record.md, section 6. A few page sizes here (tagline, lede, header height, phone sizes, tap) are not Figma variables yet. Add them there before reusing them elsewhere. */
+:root {
+  /* Color */
+  --bone: #ECEAE5;
+  --paper: #F5F4F0;
+  --ink: #1C1C1A;
+  --stone: #7A7872;
+  --line: #D2CFC8;
+  --shutter: #17807B;            /* accent/shutter: only for the one thing to press */
+  --helper-panel: rgba(255, 255, 255, 0.62);
+  --helper-muted: rgba(28, 28, 26, 0.66);
+  --helper-line: rgba(28, 28, 26, 0.16);
+  --white: #FFFFFF;                    /* text on the teal button, and the flash */
+  --scrim: rgba(28, 28, 26, 0.4);      /* ink at 40%, behind an open sheet */
+
+  /* Spacing (base 4) */
+  --space-4: 4px;  --space-8: 8px;  --space-12: 12px; --space-16: 16px;
+  --space-20: 20px; --space-24: 24px; --space-28: 28px; --space-32: 32px; --space-40: 40px;
+  --space-48: 48px; --space-64: 64px; --space-80: 80px; --space-96: 96px;
+  --tap: 44px;   /* smallest touch target */
+  --radius-4: 4px; --radius-8: 8px; --radius-full: 999px;
+
+  /* Type */
+  --font: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --size-display: 44px;
+  --size-tagline: 64px;          /* landing tagline, approved by Caitlin Nov 22 */
+  --size-lede: 20px;
+  --size-body: 14px;
+  --size-button: 13px;
+  --size-label: 12px;
+
+  /* Grid: 1440 = 12 col / margin 48 / gutter 24. 390 = 4 col / margin 20 / gutter 16. */
+  --margin: 48px;
+  --gutter: 24px;
+  --header-h: 96px;
+
+  /* Page backdrop. Model 01 changes this per color. */
+  --backdrop: var(--bone);
+  --hairline: var(--line);
+  --panel: var(--paper);
+  --muted: var(--helper-muted);
+}
+@media (max-width: 760px) {
+  :root { --margin: 20px; --gutter: 16px; --header-h: 64px; --size-display: 36px; --size-tagline: 44px; --size-lede: 16px; }
+}
