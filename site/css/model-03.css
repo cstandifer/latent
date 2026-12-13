@@ -147,3 +147,13 @@ html.stills-on .stills { display: block; }
 .lines .mark { filter: blur(.6px); opacity: .3; }
 .bladewrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 svg.blades { position: absolute; inset: -6%; width: 112%; height: 112%; display: none; filter: blur(.3vmin); }
+
+/* ---------- The two lines of copy: one on the landing, one when the print lands beside the camera ---------- */
+.line { position: absolute; margin: 0; font-size: clamp(28px, 3.4vw, 56px); line-height: 1.05; font-weight: 500; letter-spacing: -.01em; color: var(--ink); pointer-events: none; }
+.line-start { left: 80vw; top: 50%; transform: translateY(-50%); }
+.line-end { left: 0; right: 0; top: 13vh; text-align: center; opacity: 0; }
+@media (max-width: 760px) {
+  .line-start { left: 0; right: 0; top: 71vh; transform: none; text-align: center; }
+  .line-start br { display: none; }
+  .line-end { top: 47vh; }
+}

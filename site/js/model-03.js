@@ -195,7 +195,7 @@
     rf = $('.rf', stage), rview = $('.rview', stage), main = $('.main', stage), ghost = $('.ghost', stage), ghostclip = $('.ghostclip', stage), lines = $('.lines', stage), svgB = $('.blades', stage),
     film = $('.film', stage), turn = $('.turn', stage), strip = $('.fstrip', stage), fr = $('.fr', stage), neg = $('.neg', stage), photo = $('.pic', stage), grain = $('.fr .grain', stage), edge = $('.fr .edge', stage),
     cam = $('.cam', stage), paper = $('.paper', stage), raw = $('.raw', stage), sheen = $('.sheen', stage), pshA = $('.psh.a', stage), pshB = $('.psh.b', stage),
-    status = $('.seq-status'), statusPct = $('[data-loaded]', status);
+    lineEnd = $('.line-end', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
   const DIR = '../img/model-03/', N = 48, F = [];   // the turn: 48 pictures, front corner to straight-on back
   const EYE = [0.292, 0.262];                        // where the eyepiece sits in the last picture
   const TURN = 1.5, ZOOM = 1.5, FOCUS = 1, FILM = 2.5, SPAN = TURN + ZOOM + FOCUS + FILM;
@@ -295,6 +295,7 @@
     pshA.style.transform = `translate(${PR.x * p + PR.b * .05}px,${PR.y * p + PR.b * .09}px) rotate(${-3.5 * p}deg) scale(${1 + (PR.s - 1) * p})`; pshA.style.opacity = .5 * on;
     pshB.style.transform = `translate(${PR.x * p + PR.b * .5 * PR.s}px,${PR.y * p + PR.b * .8 * PR.s}px) rotate(${-3.5 * p + 1.1 * p}deg) scale(${(1 + (PR.s - 1) * p) * .985})`; pshB.style.opacity = .34 * on;
     sheen.style.opacity = sm(.2, .6, p); sheen.style.setProperty('--sw', (sm(.35, 1, p) * 420) + '%');
+    lineEnd.style.opacity = sm(.8, 1, p);
   }
   // The header's words are Ink on the light scenes and Paper on the dark ones.
   const tone = t => { if (body.dataset.tone !== t) body.dataset.tone = t; };
@@ -355,12 +356,28 @@
     requestAnimationFrame(tick);
     if (mode !== 'live') return;
     const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
-    const w = want(); q += (w - q) * (1 - Math.exp(-dt / .14)); if (Math.abs(w - q) < .0005) q = w;
+    // The story has a top speed, so a hard scroll cannot race through it; and the page may only run a little ahead of the story.
+    govern();
+    const w = want(); q += Math.min(RATE * dt, Math.max(-BACK * dt, (w - q) * (1 - Math.exp(-dt / .14)))); if (Math.abs(w - q) < .0005) q = w;
     if (q !== drawn) { drawn = q; render(q); }
     glideAt();
   }
   freeFrom = () => top + SPAN * vh + 6;
-  addEventListener('scroll', () => { if (mode === 'live') glideAt(); }, { passive: true });
+  const RATE = .85, BACK = 2.5, LEAD = .6;   // screens of story a second at most, forwards and backwards; screens the page may be ahead of (or behind) the story
+  let prevY = scrollY, freeUntil = 0;
+  addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') freeUntil = performance.now() + 1500; });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) freeUntil = performance.now() + 1500; });
+  function govern() {
+    const y = scrollY;
+    if (Math.abs(y - prevY) > vh * 2.5 || performance.now() < freeUntil) q = want();   // a jump (the Home or End key, a link): go straight there, nothing is held
+    else {
+      const hi = top + (q + LEAD) * vh, lo = top + (q - LEAD) * vh;
+      if (q + LEAD < SPAN && y > hi) scrollTo(0, hi);
+      else if (q - LEAD > 0 && y < lo && y <= top + SPAN * vh) scrollTo(0, lo);
+    }
+    prevY = scrollY;
+  }
+  addEventListener('scroll', () => { if (mode === 'live') { govern(); glideAt(); } }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
   addEventListener('resize', () => { size(); if (mode === 'live') drawn = -1; else placeBack(0, 0); });

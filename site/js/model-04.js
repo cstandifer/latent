@@ -187,7 +187,7 @@
   const cv = $('canvas', stage), ctx = cv.getContext('2d'), finder = $('.finder', stage), film = $('.film', stage), turn = $('.turn', stage),
     strip = $('.fstrip', stage), fr = $('.fr', stage), neg = $('.neg', stage), photo = $('.pic', stage), grain = $('.fr .grain', stage), edge = $('.fr .edge', stage),
     dark = $('.dark', stage), cam = $('.cam', stage), fview = $('.fview', stage), paper = $('.paper', stage), raw = $('.raw', stage), sheen = $('.sheen', stage),
-    pshA = $('.psh.a', stage), pshB = $('.psh.b', stage), veil = $('.veil', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
+    pshA = $('.psh.a', stage), pshB = $('.psh.b', stage), veil = $('.veil', stage), lineMid = $('.line-mid', stage), lineEnd = $('.line-end', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
   const DIR = '../img/model-04/';
   const SET = innerHeight > innerWidth ? 'm' : 'd';   // phone frames (portrait) or desktop frames
   // R the camera turns to its other front corner, E it comes apart, T the room goes dark as the view swings in on the lens,
@@ -303,10 +303,11 @@
      in the story, and the picture follows your scrolling with a little smoothing. In screens of scrolling:
        0 to 1     a part turn
        1 to 3     the slow pull-apart
-       3 to 6.5   the room goes dark and the view follows the picture in through the lens, off the mirror, up through the prism, out the eyepiece
-       6.5 to 9   the press, inside the viewfinder: black, blank film, the negative, the print, then back out to the print beside the camera
-       9 to 10    the stage scrolls away and the camera glides to its place in the cart section */
-  const SPAN = 9;
+       3 to 4     a rest on the open camera, with a line of copy
+       4 to 7.5   the room goes dark and the view follows the picture in through the lens, off the mirror, up through the prism, out the eyepiece
+       7.5 to 10  the press, inside the viewfinder: black, blank film, the negative, the print, then back out to the print beside the camera
+       10 to 11   the stage scrolls away and the camera glides to its place in the cart section */
+  const SPAN = 10;
   const PATH = [['T', 20], ['A', 24], ['B', 24], ['C', 24]], PUSH = 1.7;   // frames a second each run was made for; seconds of the push into the finder
   const PATH_SECS = PATH.reduce((a, [k, fps]) => a + SEQ[k] / fps, 0) + PUSH;
   const clamp = v => Math.min(1, Math.max(0, v));
@@ -315,12 +316,13 @@
     Object.assign(V, base); let darkTone = false;
     if (q < 1) frameAt(F.R, q);
     else if (q < 3) frameAt(F.E, (q - 1) / 2);
-    else if (q < 6.5) {
-      let t = (q - 3) / 3.5 * PATH_SECS, done = false; darkTone = t > 1;
+    else if (q < 4) draw(F.E[79]);
+    else if (q < 7.5) {
+      let t = (q - 4) / 3.5 * PATH_SECS, done = false; darkTone = t > 1;
       for (const [k, fps] of PATH) { const d = SEQ[k] / fps; if (t < d) { frameAt(F[k], t / d); done = true; break; } t -= d; }
       if (!done) { draw(F.C[65]); const u = 1 - Math.pow(1 - clamp(t / PUSH), 2.4); V.fz = u; V.finder = sm(0, .22, u); }
     } else {
-      draw(F.C[65]); const u = clamp((q - 6.5) / 2.5);
+      draw(F.C[65]); const u = clamp((q - 7.5) / 2.5);
       if (u < .02) { V.finder = 1; V.dark = u / .02; }
       else { V.film = 1; V.dark = 1 - sm(.02, .1, u); }
       V.emerge = clamp((u - .14) / .26); V.dev = clamp((u - .46) / .3);
@@ -328,6 +330,7 @@
       darkTone = V.print <= .3;
     }
     view(); tone(darkTone ? 'dark' : 'light'); body.classList.toggle('seq-moved', q > .03);
+    lineMid.style.opacity = sm(2.75, 3.05, q) * (1 - sm(3.8, 4.05, q)); lineEnd.style.opacity = sm(.8, 1, V.print);
   }
 
   /* mode: 'loading' until the frames are in, then 'live', or 'stills' if they failed or took too long. The page scrolls freely in all three. */
@@ -347,12 +350,28 @@
     requestAnimationFrame(tick);
     if (mode !== 'live') return;
     const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
-    const w = want(); q += (w - q) * (1 - Math.exp(-dt / .14)); if (Math.abs(w - q) < .0005) q = w;
+    // The story has a top speed, so a hard scroll cannot race through it; and the page may only run a little ahead of the story.
+    govern();
+    const w = want(); q += Math.min(RATE * dt, Math.max(-BACK * dt, (w - q) * (1 - Math.exp(-dt / .14)))); if (Math.abs(w - q) < .0005) q = w;
     if (q !== drawn) { drawn = q; render(q); }
     glideAt();
   }
   freeFrom = () => top + SPAN * vh + 6;
-  addEventListener('scroll', () => { if (mode === 'live') glideAt(); }, { passive: true });
+  const RATE = .85, BACK = 2.5, LEAD = .6;   // screens of story a second at most, forwards and backwards; screens the page may be ahead of (or behind) the story
+  let prevY = scrollY, freeUntil = 0;
+  addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') freeUntil = performance.now() + 1500; });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) freeUntil = performance.now() + 1500; });
+  function govern() {
+    const y = scrollY;
+    if (Math.abs(y - prevY) > vh * 2.5 || performance.now() < freeUntil) q = want();   // a jump (the Home or End key, a link): go straight there, nothing is held
+    else {
+      const hi = top + (q + LEAD) * vh, lo = top + (q - LEAD) * vh;
+      if (q + LEAD < SPAN && y > hi) scrollTo(0, hi);
+      else if (q - LEAD > 0 && y < lo && y <= top + SPAN * vh) scrollTo(0, lo);
+    }
+    prevY = scrollY;
+  }
+  addEventListener('scroll', () => { if (mode === 'live') { govern(); glideAt(); } }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
   addEventListener('resize', () => { size(); if (mode === 'live') { drawn = -1; } });
