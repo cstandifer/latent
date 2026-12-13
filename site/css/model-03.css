@@ -1,0 +1,149 @@
+/* Model 03 product page. Loaded after tokens.css and product.css, which give the header, footer, buy panel, sheets and buttons.
+   This file adds the scroll sequence, Explore in 3D and the normal-flow buy section.
+   The film, finder and print colours below are the approved sequence's own and are not tokens. */
+
+/* The page really scrolls, but each stop is held in place while it plays, so the scrollbar is hidden (as in the approved preview). */
+html { overscroll-behavior: none; scrollbar-width: none; overflow-anchor: none; }
+html::-webkit-scrollbar { display: none; }
+html.explore-on, html:has(dialog[open]) { overflow: hidden; }
+main { pointer-events: auto; }
+
+/* ---------- Sequence ---------- */
+/* --seq-h is one screen height, written by model-03.js. The container is seven and a half screens tall: the stage sticks for six and a half screens of scrolling, then scrolls away. */
+.seq { position: relative; height: calc(var(--seq-h, 100vh) * 7.5); }
+.seq-stage { position: sticky; top: 0; height: var(--seq-h, 100vh); overflow: hidden; background: var(--bone); }
+html.seq-held .seq-stage { position: fixed; left: 0; right: 0; z-index: 5; }
+.seq-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* through the eyepiece */
+.finder { position: absolute; inset: 0; background: #080808; opacity: 0; will-change: opacity; }
+.fview { position: absolute; overflow: hidden; background: #0E0E0D; border-radius: .5vmin; will-change: transform; }
+.fview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fview svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: blur(.3px); }
+.fview .edge { position: absolute; inset: 0; box-shadow: inset 0 0 .5vmin .1vmin rgba(0, 0, 0, .55); }
+.leds { position: absolute; left: 1.6%; top: 50%; transform: translateY(-50%); display: grid; gap: 1.1vmin; justify-items: center; padding: 1.1vmin .8vmin; background: rgba(6, 6, 6, .78); border-radius: .6vmin; font: 600 1.7vmin/1 var(--font); color: rgba(255, 176, 64, .2); }
+.leds b { display: block; width: 1.5vmin; height: 1.5vmin; line-height: 1.5vmin; text-align: center; }
+.leds .on { color: transparent; background: radial-gradient(circle, #ffd089 0, #ffab3a 38%, rgba(255, 150, 30, 0) 70%); filter: blur(.2px); }
+.dark { position: absolute; inset: 0; background: #050505; opacity: 0; pointer-events: none; }
+/* the film */
+.film { position: absolute; inset: 0; background: #0b0b0a; opacity: 0; }
+.turn { position: absolute; inset: 0; will-change: transform; }
+.fstrip { position: absolute; left: -40%; right: -40%; background: #a85f2c url(../img/model-03/film-strip.jpg) center / auto 100% no-repeat; box-shadow: 0 1.2vmin 3vmin rgba(0, 0, 0, .55); will-change: opacity; }
+.raw { position: absolute; left: -40%; right: -40%; background: #70685a url(../img/model-03/film-raw.jpg) center / auto 100% no-repeat; will-change: opacity; }
+.fr { position: absolute; overflow: hidden; will-change: transform; }
+.paper { position: absolute; background: #F6F4EE; border-radius: 1.5px; opacity: 0; will-change: transform; overflow: hidden; }
+.paper::before { content: ""; position: absolute; inset: 0; background: url(../img/model-03/grain.png); background-size: 140px 140px; mix-blend-mode: multiply; opacity: .16; }
+.paper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .5), transparent 30%, transparent 70%, rgba(90, 80, 60, .10)); }
+.psh { position: absolute; background: rgba(38, 33, 24, .55); opacity: 0; will-change: transform; pointer-events: none; }
+.sheen { position: absolute; overflow: hidden; opacity: 0; pointer-events: none; will-change: transform; background: linear-gradient(128deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .02) 40%, transparent 62%); }
+.sheen::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .30) 45%, rgba(255, 255, 255, .10) 62%, transparent); transform: translateX(var(--sw, 0%)) skewX(-14deg); mix-blend-mode: screen; }
+.cam { position: absolute; object-fit: cover; opacity: 0; display: block; }
+.cam-fly { position: fixed; left: 0; top: 0; z-index: 10; width: 840px; height: 560px; transform-origin: 0 0; display: none; pointer-events: none; }
+.fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fr .grain { position: absolute; inset: 0; background: url(../img/model-03/grain.png); background-size: 180px 180px; mix-blend-mode: overlay; opacity: .5; pointer-events: none; }
+.fr .edge { position: absolute; inset: 0; box-shadow: inset 0 0 2px 1px rgba(70, 30, 12, .4); pointer-events: none; }
+.veil { position: absolute; inset: 0; background: #080808; opacity: 0; pointer-events: none; }
+.seq-status { position: absolute; left: 0; right: 0; bottom: var(--space-24); margin: 0; text-align: center; font-size: var(--size-button); color: var(--muted); transition: opacity .6s; pointer-events: none; }
+.seq-status.off { opacity: 0; }
+
+/* ---------- Landing text over the first frame ---------- */
+/* Same pieces and places as 01 and 02 (.caption and .buy-top come from product.css). It goes the moment the page first scrolls. */
+.landing-03 { position: absolute; inset: 0; pointer-events: none; transition: opacity .2s linear, visibility 0s; }
+.landing-03 :is(button, a) { pointer-events: auto; }
+body.seq-moved .landing-03 { opacity: 0; visibility: hidden; transition: opacity .2s linear, visibility 0s linear .2s; }
+.explore-open, .explore-close {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: var(--space-8) var(--space-20);
+  font-size: var(--size-button); font-weight: 500; white-space: nowrap;
+  border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel);
+}
+.explore-open { position: absolute; left: var(--margin); bottom: var(--space-24); }
+:is(.explore-open, .explore-close):hover { background: var(--paper); }
+
+/* ---------- Header on the dark scenes: light words, with a soft shade behind so they stay legible over the photograph ---------- */
+.site-header { transition: transform .3s ease, background-color .2s ease, color .3s linear; }
+.site-header::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(var(--header-h) + var(--space-48)); background: linear-gradient(rgba(8, 8, 8, .72), rgba(8, 8, 8, 0)); opacity: 0; transition: opacity .3s linear; pointer-events: none; }
+body[data-tone="dark"] .site-header:not(.is-open, .is-solid, :has(.cameras[open])) { color: var(--paper); }
+body[data-tone="dark"] .site-header:not(.is-open, .is-solid, :has(.cameras[open]))::before { opacity: 1; }
+body[data-tone="dark"] .site-header:not(.is-open, .is-solid, :has(.cameras[open])) .menu-toggle span { background: currentColor; }
+body[data-tone="dark"] .site-header:not(.is-open, .is-solid, :has(.cameras[open])) :focus-visible { outline-color: currentColor; }
+
+/* ---------- Explore in 3D ---------- */
+.explore { position: fixed; inset: 0; z-index: 30; background: var(--bone); }
+.explore[hidden] { display: none; }
+.explore-view, .explore-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; color-scheme: light; }
+.explore-status { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--margin); text-align: center; color: var(--muted); pointer-events: none; }
+.explore-status[hidden] { display: none; }
+.explore .explore-hint { display: block; position: absolute; left: var(--margin); top: var(--space-24); margin: 0; min-height: var(--tap); line-height: var(--tap); font-size: var(--size-label); color: var(--muted); pointer-events: none; }
+.explore-close { position: absolute; right: var(--margin); top: var(--space-24); }
+.pull { position: absolute; left: 50%; bottom: var(--space-24); transform: translateX(-50%); width: min(320px, 100% - 2 * var(--margin)); display: flex; align-items: center; gap: var(--space-16); padding: 0 var(--space-20); min-height: var(--space-48); font-size: var(--size-button); font-weight: 500; white-space: nowrap; border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel); }
+.pull input { flex: 1; min-width: 0; height: var(--tap); margin: 0; accent-color: var(--ink); }
+
+/* ---------- The print: the sequence's paper print, as a still ---------- */
+.print { position: relative; padding: 3.2%; background: #F6F4EE; border-radius: 1.5px; transform: rotate(-3.5deg); box-shadow: 1px 2px 3px rgba(38, 33, 24, .28), var(--space-8) var(--space-12) var(--space-32) rgba(38, 33, 24, .18); }
+.print img { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.print::before { content: ""; position: absolute; inset: 0; background: url(../img/model-03/grain.png); background-size: 140px 140px; mix-blend-mode: multiply; opacity: .16; pointer-events: none; }
+.print::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .5), transparent 30%, transparent 70%, rgba(90, 80, 60, .10)); pointer-events: none; }   /* both sit under the picture: grain and light on the paper border only */
+
+/* ---------- Buy: the same panel as 01 and 02, in normal page flow ---------- */
+.buy-03 { position: relative; background: var(--bone); }
+.buy-03 .buy-shot { grid-column: 1 / 8; display: flex; align-items: center; justify-content: center; padding: var(--header-h) var(--space-96); width: auto; margin: 0; }
+.buy-03 .buy-shot img { display: block; width: min(100%, 720px); height: auto; }
+.buy-03 .buy-panel { opacity: 1; }
+
+/* ---------- Stills: reduced motion, or the frames could not load. No pinning; each stop is a picture in the page. ---------- */
+.stills { display: none; }
+.stills figure { margin: 0; }
+.stills picture, .stills picture img { display: block; width: 100%; height: auto; }
+.still-finder { background: #080808; padding: var(--space-48) var(--margin); }
+.still-finder .fview { position: relative; width: min(100%, 1200px); margin: 0 auto; aspect-ratio: 3 / 2; }
+.still-print { display: grid; grid-template-columns: 56% 1fr; align-items: center; background: var(--bone); padding-right: var(--margin); }
+.still-print .print { width: min(100%, 520px); justify-self: center; }
+html.stills-on .seq { height: var(--seq-h, 100vh); }
+html.stills-on .seq-status { display: none; }
+html.stills-on .stills { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .seq { height: var(--seq-h, 100vh); }
+  .seq-status { display: none; }
+  .stills { display: block; }
+  .landing-03, .site-header, .site-header::before { transition: none !important; }
+}
+
+/* ---------- Phone (grid 390) ---------- */
+@media (max-width: 760px) {
+  /* product.css centres the Explore button near the bottom on a phone; only undo this file's desktop placement. */
+  .explore-open { left: 50%; bottom: calc(var(--space-96) + var(--space-8)); }
+  .explore .explore-hint { top: var(--space-16); }
+  .explore-close { top: var(--space-16); }
+  .buy-03 .buy-shot { padding: calc(var(--header-h) + var(--space-16)) var(--space-48) var(--space-48); }
+  .buy-03 .buy-panel { background: var(--paper); min-height: 0; padding-top: var(--space-32); }
+  .still-finder { padding: var(--space-24) var(--margin); }
+  .still-print { grid-template-columns: 1fr; padding: 0 var(--space-48) var(--space-64); }
+  .still-print picture { margin: 0 calc(var(--space-48) * -1); width: auto; }
+}
+
+/* ---------- Model 03's own stage: the camera's back, the rangefinder view, the leaf shutter ---------- */
+.back { position: absolute; left: 50%; top: 50%; aspect-ratio: 16 / 10; margin: 0; transform-origin: 0 0; will-change: transform; }
+.back .peek { position: absolute; left: 26.5%; top: 22.6%; width: 5.5%; height: 7%; object-fit: cover; border-radius: 12%; filter: blur(.4px) brightness(.92); opacity: 0; }
+.back .peekshade { position: absolute; left: 26.5%; top: 22.6%; width: 5.5%; height: 7%; border-radius: 12%; box-shadow: inset 0 0 6px 2px rgba(0, 0, 0, .75); background: linear-gradient(140deg, rgba(255, 255, 255, .14), transparent 45%); opacity: 0; }
+.dim { position: absolute; inset: 0; background: #0E0E0D; opacity: 0; pointer-events: none; }
+.rf { position: absolute; inset: 0; opacity: 0; will-change: opacity; pointer-events: none; }
+.rview { position: absolute; inset: 3.2vmin; border-radius: 7vmin; overflow: hidden; background: #0E0E0D; }
+.rview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ghostclip { position: absolute; inset: 0; --a: 10vmin; --b: 6.5vmin; --f: 1.1vmin; clip-path: inset(calc(50% - var(--b)) calc(50% - var(--a)) round 1vmin);
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(50% - var(--a)), #000 calc(50% - var(--a) + var(--f)), #000 calc(50% + var(--a) - var(--f)), transparent calc(50% + var(--a))), linear-gradient(transparent calc(50% - var(--b)), #000 calc(50% - var(--b) + var(--f)), #000 calc(50% + var(--b) - var(--f)), transparent calc(50% + var(--b)));
+  mask-image: linear-gradient(90deg, transparent calc(50% - var(--a)), #000 calc(50% - var(--a) + var(--f)), #000 calc(50% + var(--a) - var(--f)), transparent calc(50% + var(--a))), linear-gradient(transparent calc(50% - var(--b)), #000 calc(50% - var(--b) + var(--f)), #000 calc(50% + var(--b) - var(--f)), transparent calc(50% + var(--b)));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ghostclip img { opacity: .5; will-change: transform; }
+.ghostclip::after { content: ""; position: absolute; inset: 0; background: rgba(255, 210, 128, .2); mix-blend-mode: screen; }
+.glass { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: inset 0 0 5vmin 1.2vmin rgba(0, 0, 0, .7), inset 0 0 1.2vmin .3vmin #000; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(8, 9, 9, .14) 100%); }
+.glass::before { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(.8vmin) brightness(1.03); backdrop-filter: blur(.8vmin) brightness(1.03); -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, transparent 52%, #000 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, transparent 52%, #000 100%); }
+.glass::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; background:
+  radial-gradient(ellipse 46% 30% at 27% 16%, rgba(226, 232, 236, .1), transparent 70%),
+  radial-gradient(ellipse 30% 16% at 74% 86%, rgba(200, 190, 215, .04), transparent 70%),
+  linear-gradient(118deg, transparent 30%, rgba(235, 242, 245, .055) 41%, rgba(235, 242, 245, .02) 47%, transparent 55%); }
+.lines { position: absolute; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+.lines svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.lines .glow { filter: blur(.4vmin); opacity: .2; }
+.lines .core { filter: blur(.6px); opacity: .55; }
+.lines .mark { filter: blur(.6px); opacity: .3; }
+.bladewrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+svg.blades { position: absolute; inset: -6%; width: 112%; height: 112%; display: none; filter: blur(.3vmin); }

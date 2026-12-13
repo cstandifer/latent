@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model 03 | Latent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/product.css">
+<link rel="stylesheet" href="../css/model-03.css">
+</head>
+<body id="top" data-model="03" data-price="299" data-tone="light">
+<header class="site-header">
+  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <div class="right">
+    <nav aria-label="Main">
+      <details class="cameras">
+        <summary>Cameras</summary>
+        <ul><li><a href="model-01.html"><span class="tile"><img src="../img/model-01.png" alt="" width="480" height="320" loading="lazy"></span><span class="what"><span class="n">01</span><span class="kind">Half-frame</span><span class="price">$79</span></span></a></li><li><a href="model-02.html"><span class="tile"><img src="../img/model-02.png" alt="" width="480" height="320" loading="lazy"></span><span class="what"><span class="n">02</span><span class="kind">Zone-focus compact</span><span class="price">$179</span></span></a></li><li><a href="model-03.html" aria-current="page"><span class="tile"><img src="../img/model-03.png" alt="" width="480" height="320" loading="lazy"></span><span class="what"><span class="n">03</span><span class="kind">Rangefinder</span><span class="price">$299</span></span></a></li><li><a href="model-04.html"><span class="tile"><img src="../img/model-04.png" alt="" width="480" height="320" loading="lazy"></span><span class="what"><span class="n">04</span><span class="kind">Manual SLR</span><span class="price">$499</span></span></a></li></ul>
+      </details>
+      <a href="#top">Film</a>
+      <a href="#top">Gear</a>
+      <a href="#top">Journal</a>
+      <button class="cart-link" type="button" data-open="cart">Cart (<span data-cart-count>0</span>)</button>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- The scroll sequence. The stage sticks to the top of the screen while the tall container scrolls behind it.
+     model-03.js turns how far the container has scrolled into where the story is, with a little smoothing. Nothing is held. -->
+<div class="seq">
+  <div class="seq-stage">
+    <div class="back"><canvas width="1440" height="900" role="img" aria-label="Model 03, a rangefinder camera with a 40mm lens, turning to show its back"></canvas><img class="peek" src="../img/model-03/horse.jpg" alt=""><i class="peekshade"></i></div>
+    <div class="dim"></div>
+    <div class="rf"><div class="rview"><img class="main" src="../img/model-03/horse.jpg" alt="A chestnut horse in a meadow, seen through the viewfinder"><div class="ghostclip"><img class="ghost" src="../img/model-03/horse.jpg" alt=""></div><div class="lines"><svg aria-hidden="true"><g class="glow"></g><g class="core"></g><g class="mark"></g></svg></div><div class="glass"></div></div></div>
+    <div class="film"><img class="cam" alt="Model 03"><div class="turn"><div class="fstrip"></div><div class="raw"></div><div class="psh a"></div><div class="psh b"></div><div class="paper"></div><div class="fr"><img class="neg" src="../img/model-03/horse-frame-neg.jpg" alt="" style="opacity:0"><img class="pic" src="../img/model-03/horse-frame.jpg" alt="The photograph: a chestnut horse in a meadow" style="opacity:0"><i class="grain"></i><i class="edge"></i></div><div class="sheen"></div></div></div>
+    <div class="bladewrap"><svg class="blades" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+    <section class="landing-03" aria-label="Model 03">
+      <div class="caption"><h1 class="display"><span class="visually-hidden">Model </span>03</h1><p class="kind">Rangefinder</p><p class="muted">40mm f/1.7 lens, mechanical shutter that works without a battery, 35mm film</p></div>
+      <div class="buy-top"><span class="price">$299</span><button class="press" type="button" data-act="add">Add to cart<span class="with-price"> &middot; $299</span></button></div>
+      <button class="explore-open" type="button">Explore in 3D</button>
+    </section>
+    <p class="seq-status"><span role="status">Loading the camera</span> <span data-loaded aria-hidden="true"></span></p>
+  </div>
+</div>
+
+<!-- Shown instead of the moving sequence when the visitor asks for reduced motion, or when the frames cannot load. -->
+<div class="stills">
+  <figure><picture><img src="../img/model-03/still-1.webp" alt="The back of Model 03, with its viewfinder eyepiece" width="1440" height="900" loading="lazy"></picture></figure>
+  <figure class="still-print"><picture><img src="../img/model-03/still-0.webp" alt="Model 03" width="1440" height="900" loading="lazy"></picture><div class="print"><img src="../img/model-03/horse-frame.jpg" alt="The photograph as a print: a chestnut horse in a meadow" width="1616" height="1077" loading="lazy"></div></figure>
+</div>
+
+<section class="buy buy-03" aria-label="Add-ons and buy">
+  <div class="grid">
+    <div class="buy-shot"><img src="../img/model-03-buy.png" alt="Model 03 in Paper" width="840" height="560"></div>
+    <div class="buy-panel">
+      <div class="head"><h2 class="display">03</h2><span class="price">$299</span></div>
+      <div class="stack gap-12">
+        <p class="label">Add to your order</p>
+        <ul class="addons">
+      <li>
+        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>[Film name] 400, 3 rolls</strong><span class="muted">Color, 36 exposures each</span></span><span>+ [price]</span></label>
+      </li>
+      <li>
+        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Shoulder strap</strong><span class="muted">Woven. Color: <span data-name-of="strap">Stone</span></span></span><span>+ [price]</span></label><div class="swatches" role="group" aria-label="Strap color"><button type="button" data-set="strap" data-value="ink" data-name="Ink" aria-label="Ink" aria-pressed="false"><span style="background:#1C1C1A"></span></button><button type="button" data-set="strap" data-value="stone" data-name="Stone" aria-label="Stone" aria-pressed="true"><span style="background:#7A7872"></span></button><button type="button" data-set="strap" data-value="bone" data-name="Bone" aria-label="Bone" aria-pressed="false"><span style="background:#ECEAE5"></span></button></div>
+      </li>
+      <li>
+        <label><input type="checkbox"><span class="thumb">Photo</span><span class="what"><strong>Soft case</strong><span class="muted">Fits Model 03</span></span><span>+ [price]</span></label>
+      </li>
+        </ul>
+      </div>
+      <div class="buy-actions">
+        <button class="press" type="button" data-act="add"><span data-cta>Add to cart &middot; $299</span></button>
+        <div class="links"><button class="link" type="button" data-open="specs">Tech specs</button><a class="link" href="#top">See all film and gear</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <a class="mark" href="#top" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <ul>
+    <li><a href="#top">Support</a></li>
+    <li><a href="#top">Order lookup</a></li>
+    <li><a href="#top">Depth of Field</a></li>
+    <li><a href="#top">Instagram</a></li>
+    <li><a href="#top">Privacy Policy</a></li>
+  </ul>
+  <span class="copy">&copy; 2026 Latent</span>
+</footer>
+
+<!-- Explore in 3D. model-03.js adds the live camera (the unedited master file, in a frame) only when this opens, and removes it when it closes. -->
+<div class="explore" role="dialog" aria-modal="true" aria-label="Model 03 in 3D" hidden>
+  <div class="explore-view"></div>
+  <p class="explore-status" role="status">Loading the camera</p>
+  <p class="explore-hint">Drag to turn. Pinch to zoom.</p>
+  <button class="explore-close" type="button">Exit 3D</button>
+  <label class="pull"><span>Pull apart</span><input id="pull" type="range" min="0" max="1" step="0.01" value="0" disabled></label>
+</div>
+
+<dialog class="sheet" id="specs" aria-labelledby="specs-title">
+  <header><h2 id="specs-title">Model 03 tech specs</h2><button class="close" type="button" aria-label="Close tech specs">&times;</button></header>
+  <dl class="specs"><div><dt>Type</dt><dd>35 mm rangefinder with a fixed lens</dd></div><div><dt>Lens</dt><dd>40 mm f/1.7, 6 elements in 4 groups. 49 mm filter thread.</dd></div><div><dt>Aperture</dt><dd>f/1.7 to f/16, half-stop clicks</dd></div><div><dt>Focus</dt><dd>0.8 m to infinity, coupled rangefinder</dd></div><div><dt>Viewfinder</dt><dd>0.6x, bright frame with close-range marks</dd></div><div><dt>Shutter</dt><dd>Mechanical leaf shutter. B and 1/8 to 1/500. Works without a battery.</dd></div><div><dt>Flash</dt><dd>Hot shoe, sync at every speed</dd></div><div><dt>Meter</dt><dd>Three lights in the finder: over, correct, under</dd></div><div><dt>Film speed</dt><dd>ISO 25 to 800</dd></div><div><dt>Battery</dt><dd>Two SR44, for the meter only</dd></div><div><dt>Size</dt><dd>124 x 76 x 61 mm with the lens</dd></div><div><dt>Weight</dt><dd>About 520 g with batteries</dd></div></dl>
+  <details><summary>In the box</summary><p>[To write]</p></details><details><summary>Film it takes</summary><p>[To write]</p></details><details><summary>Care</summary><p>[To write]</p></details><details><summary>Shipping and returns</summary><p>[To write]</p></details>
+</dialog>
+<dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
+  <header><h2 id="cart-title">Cart</h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <p data-empty>Your cart is empty.</p>
+  <div data-full hidden>
+    <ul class="cart-lines"></ul>
+    <p class="cart-total"><span>Total</span><span data-total></span></p>
+    <button class="press" type="button">Check out</button>
+    <p class="note">Checkout is the next page to build. Add-on prices are still to set.</p>
+  </div>
+</dialog>
+<script src="../js/model-03.js" defer></script>
+</body>
+</html>
