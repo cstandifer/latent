@@ -370,11 +370,12 @@
   async function hold(playing) {
     busy = true;
     if (playing) { playingStop = true; setInert(); }   // Tab cannot reach the buy section or footer while a stop plays
+    root.classList.add('seq-held');   // the stage is fixed to the screen while the page is held, so a scroll cannot nudge it even for one frame
     const t0 = performance.now(); pin();
     try { await playing; } finally {
       const end = performance.now();
       while (performance.now() - t0 < 900 || (performance.now() - lastScroll < 140 && performance.now() - end < 1200)) await new Promise(r => setTimeout(r, 40));
-      pin(); busy = false;
+      pin(); busy = false; root.classList.remove('seq-held');
       if (playingStop) { playingStop = false; setInert(); }
     }
   }
