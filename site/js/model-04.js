@@ -401,8 +401,12 @@
   const limit = setTimeout(useStills, LOAD_LIMIT);
   ready.then(() => {
     if (mode !== 'loading') return;
-    if (scrollY >= 6) { useStills(); return; }   // already scrolled away: no sudden pinning
     mode = 'live'; clearTimeout(limit);
-    layout(); status.classList.add('off'); draw(F.R[0]);
+    layout(); status.classList.add('off');
+    // Already scrolled while the frames were coming in: the sequence still comes on, at the stop nearest to where the visitor is.
+    if (scrollY > rest(LAST) + 6) { stop = LAST; below = true; }
+    else stop = Math.min(LAST, Math.max(0, Math.round((scrollY - top) / vh)));
+    setRest(stop);
+    if (!below && Math.abs(scrollY - rest(stop)) > 1) hold(null);
   }, useStills);
 })();
