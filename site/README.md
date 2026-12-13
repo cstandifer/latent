@@ -8,6 +8,11 @@ Plain HTML, CSS and JavaScript. No build step and no libraries of its own.
 - `product/model-01.html`: Model 01 product page
 - `checkout.html`: checkout (express pay at the top, then the Contact, Ship to, Delivery and Payment drawers)
 - `order-confirmed.html`: order confirmation
+- `track-order.html`: track your order (footer: Order lookup)
+- `shop.html`: Film and gear, one grid with All, Film and Gear tabs. The header's Film and Gear links open it filtered (`shop.html#film`, `shop.html#gear`).
+- `shop-item.html`: one product page for every film and gear item. The item is picked by the address: `shop-item.html#shoulder-strap`.
+- `journal.html`: Depth of Field, the journal. A photo-led grid: the newest entry large, the rest in three columns (two on a phone).
+- `journal-entry.html`: one journal entry: title, date, camera and film, then the photos. Ends on the camera it was shot on and the next entry. Picked by the address: `journal-entry.html#low-tide`.
 
 ## How to open it
 
@@ -43,6 +48,15 @@ Scroll drives every motion directly. Chapters are tall (`.chapter { height: 320v
 - Card details are never stored. Only the last four digits are kept, for the summary line. What the shopper types stays in this browser until the order is placed; the last order (with its email) stays so the confirmation can be reloaded.
 - The billing address is always the shipping address for now (no separate billing form).
 - Size and weight in tech specs say `[to confirm]`. Accordion text says `[To write]`.
-- Film, Gear, Journal and the footer links go nowhere yet.
+- Support, Instagram and Privacy Policy in the footer go nowhere yet. Film, Gear, Journal, Depth of Field and Order lookup are wired.
+
+## Editing Film and gear and the journal
+
+Everything on `shop.html`, `shop-item.html`, `journal.html` and `journal-entry.html` comes from **`js/catalog.js`**: names, the short lines, color options, the three rows at the bottom of a product page, and every journal entry with its photos. Edit that one file; the four pages redraw from it. `js/pages.js` draws them; `css/pages.css` styles them.
+
+- **Prices** stay in `js/cart.js` (PRICES), so the cart and checkout agree. A new item needs an id in both files.
+- **Photos:** each `photo: ''` shows a labelled Paper box saying what goes there. Put a royalty-free picture in `img/` and set its path, for example `photo: 'img/gear/shoulder-strap-stone.jpg'`. Colors can each have their own photo.
+- **Assumed, not decided (Dec 13):** black and white film 3 rolls $36, cable release $16, lens cap $12. The film still has no name: `[Film name]`.
+- **Stand-in journal entries:** the seven titles, dates and photo notes are stand-ins to replace. Text in [square brackets] is still to write.
 - The small Add to cart button by the product name adds the camera alone. Add-ons go in from the buy area at the end.
 - The cart keeps quantities (up to 9 of a line) and survives moving between pages.

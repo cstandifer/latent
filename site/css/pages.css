@@ -1,0 +1,225 @@
+/* Latent: Film and gear, gear product page, Depth of Field journal and journal entry.
+   Header (Transparent) and footer (Line) match css/product.css. Figma: Gear listing and Strap page
+   (Hi-Fi Wireframes, Mobile Hi-Fi Wireframes 333:598 and 333:531). 8px layout, 4 only inside a component. */
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body {
+  margin: 0; background: var(--bone); color: var(--ink);
+  font-family: var(--font); font-size: var(--size-body); line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+h1[tabindex="-1"]:focus { outline: none; }   /* the heading takes focus after a page change; it is not a control */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--helper-muted); }
+.display { font-size: var(--size-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.lede { font-size: var(--size-lede); line-height: 1.4; }
+.text-link { text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* The one thing to press. */
+.press {
+  font-size: var(--size-button); font-weight: 500; color: var(--white); background: var(--shutter);
+  border: 0; border-radius: var(--radius-full); min-height: var(--space-48); padding: var(--space-12) var(--space-24);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+}
+.press:hover { filter: brightness(0.94); text-decoration: none; }
+
+/* ---------- Header: Transparent (same as css/product.css) ---------- */
+.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: var(--header-h);
+  padding: 0 var(--margin); display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none;
+  transition: transform 0.3s ease, background-color 0.2s ease;
+}
+.site-header > * { pointer-events: auto; }
+.site-header.is-hidden { transform: translateY(-100%); }
+.site-header.is-solid { background: var(--paper); border-bottom: 1px solid var(--line); pointer-events: auto; }
+.site-header .mark { display: flex; width: var(--tap); height: var(--tap); align-items: center; }
+.site-header nav { display: flex; align-items: center; gap: var(--space-40); }
+.site-header nav > :is(a, button), .site-header summary { display: inline-flex; align-items: center; min-height: var(--tap); }
+.site-header nav > a[aria-current] { font-weight: 500; }
+.site-header:has(.cameras[open]) { background: var(--paper); pointer-events: auto; }
+.cameras summary { list-style: none; cursor: pointer; }
+.cameras summary::-webkit-details-marker { display: none; }
+.cameras summary:hover, .cameras[open] summary { font-weight: 500; }
+.cameras ul {
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter);
+  padding: var(--space-24) var(--margin) var(--space-40);
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.cameras li > * { display: block; }
+.cameras .tile { display: block; aspect-ratio: 3 / 2; background: var(--bone); border-radius: var(--radius-4); overflow: hidden; }
+.cameras .tile img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s ease; }
+.cameras a:hover .tile img { transform: scale(1.04); }
+.cameras .what { display: flex; align-items: baseline; gap: var(--space-8); padding-top: var(--space-12); }
+.cameras .n { font-weight: 500; }
+.cameras .kind { color: var(--helper-muted); }
+.cameras .price { margin-left: auto; }
+.cameras a:hover { text-decoration: none; }
+.cameras a:hover .what { font-weight: 500; }
+.cameras a:hover .kind { color: var(--ink); }
+.menu-toggle { display: none; }
+
+/* ---------- Footer: Line ---------- */
+.site-footer { position: relative; z-index: 2; background: var(--paper); border-top: 1px solid var(--line); padding: var(--space-24) var(--margin); display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); min-height: 100px; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-32); }
+.site-footer li a { display: inline-flex; min-height: var(--tap); align-items: center; }
+.site-footer .copy { color: var(--helper-muted); font-size: var(--size-label); }
+
+/* ---------- Page frame: 12 columns at 1440, 4 at 390 ---------- */
+main { padding: calc(var(--header-h) + var(--space-32)) var(--margin) var(--space-96); min-height: 100vh; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+
+/* ---------- Photo placeholder (Figma: Photo placeholder 531:4658). Paper box, "Photo" and what goes there. ---------- */
+.ph { position: relative; display: block; background: var(--paper); border-radius: var(--radius-4); overflow: hidden; aspect-ratio: var(--ratio, 1 / 1); }
+.ph > img { width: 100%; height: 100%; object-fit: cover; }
+.ph-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-16); text-align: center; color: var(--helper-muted); font-size: var(--size-label); }
+.ph[data-ratio="3:2"] { --ratio: 3 / 2; }
+.ph[data-ratio="2:3"] { --ratio: 2 / 3; }
+
+/* ---------- Film and gear: filter tabs and the grid ---------- */
+.shop-head { display: flex; flex-direction: column; gap: var(--space-16); margin-bottom: var(--space-32); }
+.tabs { display: flex; gap: var(--space-32); }
+.tabs a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--helper-muted); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 500; }
+.tabs a:hover { color: var(--ink); text-decoration: none; }
+.cards { row-gap: var(--space-48); }
+.card { position: relative; grid-column: span 3; display: flex; flex-direction: column; gap: var(--space-16); }
+.card .ph { --ratio: 4 / 5; }
+/* The whole card opens the product page: the title link stretches over it. The + sits above it. */
+.card-text h2 a::after { content: ""; position: absolute; inset: 0; }
+.quick { position: relative; z-index: 1; }
+.card-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); row-gap: var(--space-4); }
+.card-text h2 { font-size: var(--size-body); font-weight: 500; }
+.card-text .price, .card-text .muted, .card-text .dots { grid-column: 1; }
+.quick { grid-column: 2; grid-row: 1 / span 2; align-self: start; width: var(--tap); height: var(--tap); margin: calc(var(--space-12) * -1) calc(var(--space-12) * -1) 0 0; border: 0; background: transparent; font-size: var(--size-lede); line-height: 1; border-radius: var(--radius-full); }
+.quick:hover { background: var(--helper-line); }
+.dots { display: flex; gap: var(--space-4); padding-top: var(--space-4); }
+.dots span { width: var(--space-12); height: var(--space-12); border-radius: var(--radius-full); border: 1px solid var(--helper-line); }
+
+/* ---------- Gear product page (Figma: Strap page) ---------- */
+.item { row-gap: var(--space-32); align-items: start; }
+.item-photo { grid-column: 1 / span 7; }
+.item-photo .ph { --ratio: 1 / 1; max-height: calc(100vh - var(--header-h) - var(--space-64)); width: 100%; }
+.item-info { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: var(--space-24); position: sticky; top: calc(var(--header-h) + var(--space-32)); }
+.crumbs { display: flex; align-items: center; gap: var(--space-8); font-size: var(--size-label); color: var(--helper-muted); }
+.crumbs a { color: var(--ink); display: inline-flex; align-items: center; min-height: var(--space-24); }
+.item-name { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-16); }
+.options { display: flex; flex-direction: column; gap: var(--space-8); }
+.options .label { font-size: var(--size-label); color: var(--helper-muted); }
+.option-row { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+.option { display: flex; flex-direction: column; gap: var(--space-8); width: calc(var(--space-8) * 11); border: 0; background: transparent; padding: 0; text-align: left; font-size: var(--size-label); color: var(--helper-muted); }
+.option .ph { --ratio: 1 / 1; border: 1px solid var(--line); }
+.option .swatch { position: absolute; left: 50%; top: 50%; width: var(--space-24); height: var(--space-24); margin: calc(var(--space-12) * -1) 0 0 calc(var(--space-12) * -1); border-radius: var(--radius-full); border: 1px solid var(--helper-line); }
+.option[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.option[aria-pressed="true"] .ph { border-color: var(--ink); }
+.item-info .press { width: 100%; }
+.rows details { border-top: 1px solid var(--line); }
+.rows details:last-child { border-bottom: 1px solid var(--line); }
+.rows summary { min-height: calc(var(--space-8) * 7); display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 500; }
+.rows summary::-webkit-details-marker { display: none; }
+.rows summary::after { content: "+"; font-weight: 400; }
+.rows details[open] summary::after { content: "\2212"; }
+.rows details p { padding-bottom: var(--space-20); color: var(--helper-muted); }
+.more { margin-top: var(--space-96); }
+.more > h2 { font-size: var(--size-lede); font-weight: 500; margin-bottom: var(--space-24); }
+.missing { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); }
+
+/* ---------- Depth of Field: photo-led grid ---------- */
+.journal-head { display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-48); }
+.entry-card { display: flex; flex-direction: column; gap: var(--space-12); }
+.entry-card:hover { text-decoration: none; }
+.entry-card:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.entry-card h2 { font-size: var(--size-body); font-weight: 500; }
+.entry-card .when { font-size: var(--size-label); color: var(--helper-muted); }
+.entry-card .ph > img { transition: transform 0.4s ease; }
+.entry-card:hover .ph > img { transform: scale(1.02); }
+/* The newest entry leads, large. The rest fall into three columns that keep each photo's own shape. */
+.lead { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; margin-bottom: var(--space-64); }
+.lead .ph { grid-column: 1 / span 9; }
+.lead .lead-text { grid-column: 10 / span 3; display: flex; flex-direction: column; gap: var(--space-8); }
+.lead h2 { font-size: var(--size-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.stream { columns: 3; column-gap: var(--gutter); }
+.stream > li { break-inside: avoid; margin-bottom: var(--space-48); }
+
+/* ---------- Journal entry ---------- */
+.entry-head { display: flex; flex-direction: column; gap: var(--space-16); margin-bottom: var(--space-48); padding-left: calc((100% - 11 * var(--gutter)) / 12 + var(--gutter)); }   /* lines up with the photos, which start on column 2 */
+.entry-head .when { color: var(--helper-muted); }
+.shots { row-gap: var(--space-64); }
+.shot { display: flex; flex-direction: column; gap: var(--space-12); }
+.shot figcaption { font-size: var(--size-label); color: var(--helper-muted); }
+/* Landscape photos run wide. Portrait photos sit in pairs; one left on its own is centered. Set by js/pages.js. */
+.shot.wide { grid-column: 2 / span 10; }
+.shot.pair-l { grid-column: 2 / span 5; }
+.shot.pair-r { grid-column: 7 / span 5; }
+.shot.alone { grid-column: 4 / span 6; }
+.shot-on { margin-top: var(--space-96); padding-top: var(--space-32); border-top: 1px solid var(--line); align-items: center; row-gap: var(--space-24); }
+.shot-on .tile { grid-column: 1 / span 3; aspect-ratio: 3 / 2; background: var(--paper); border-radius: var(--radius-4); overflow: hidden; }
+.shot-on .tile img { width: 100%; height: 100%; object-fit: contain; }
+.shot-on .shot-on-text { grid-column: 4 / span 5; display: flex; flex-direction: column; gap: var(--space-4); }
+.shot-on .shot-on-text strong { font-size: var(--size-lede); font-weight: 500; }
+.shot-on .press { grid-column: 10 / span 3; justify-self: end; }
+.next { display: flex; justify-content: space-between; gap: var(--space-24); margin-top: var(--space-48); }
+
+/* ---------- Phone (grid 390) ---------- */
+@media (max-width: 760px) {
+  .site-header nav { gap: var(--space-16); }
+  .site-header nav > a, .site-header .cameras { display: none; }
+  .site-header.is-open nav > a, .site-header.is-open .cameras { display: block; }
+  .site-header.is-open nav { position: fixed; inset: 0; overflow-y: auto; background: var(--paper); flex-direction: column; align-items: stretch; gap: 0; padding: var(--header-h) var(--margin) var(--space-48); }
+  .site-header.is-open :is(.mark, .menu-toggle) { position: relative; z-index: 1; }
+  body:has(.site-header.is-open) { overflow: hidden; }
+  .site-header.is-open nav > :is(a, button), .site-header.is-open summary { min-height: var(--space-48); display: flex; align-items: center; }
+  .site-header.is-open .cameras ul { position: static; display: block; border: 0; padding: 0 0 var(--space-8); background: transparent; }
+  .site-header.is-open .cameras li > * { display: flex; align-items: center; gap: var(--space-20); padding: var(--space-4) 0; }
+  .site-header.is-open .cameras .tile { flex: none; width: calc(var(--space-64) * 2); }
+  .site-header.is-open .cameras .what { font-size: var(--size-lede); flex: 1; padding-top: 0; }
+  .site-header.is-open .cameras .price { display: none; }
+  .site-header.is-open .cameras .tile:has(img) { background: transparent; }
+  .menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: var(--space-12); width: var(--tap); height: var(--tap); border: 0; background: transparent; padding: 0; order: 2; }
+  .menu-toggle span { display: block; width: var(--space-24); height: 2px; background: var(--ink); transition: transform 0.2s ease; }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+  .site-header .right { display: flex; gap: var(--space-20); align-items: center; }
+  .site-footer { flex-direction: column; align-items: flex-start; }
+
+  main { padding: calc(var(--header-h) + var(--space-24)) var(--margin) var(--space-64); }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs { gap: var(--space-24); }
+  .cards { row-gap: var(--space-32); }
+  .card { grid-column: span 2; }
+
+  /* Product page: photo first, full width to the edges, then the details. */
+  .item-photo { grid-column: 1 / -1; margin: calc(var(--space-24) * -1 - var(--header-h)) calc(var(--margin) * -1) 0; }
+  .item-photo .ph { border-radius: 0; --ratio: 1 / 1; max-height: none; }
+  .item-info { grid-column: 1 / -1; position: static; }
+  .option { width: calc(var(--space-8) * 9); }
+  .more { margin-top: var(--space-64); }
+
+  .journal-head { margin-bottom: var(--space-32); }
+  .lead { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); margin-bottom: var(--space-48); }
+  .stream { columns: 2; column-gap: var(--gutter); }
+  .stream > li { margin-bottom: var(--space-32); }
+
+  .entry-head { padding-left: 0; margin-bottom: var(--space-32); }
+  .shots { row-gap: var(--space-32); }
+  .shot.wide, .shot.alone { grid-column: 1 / -1; }
+  .shot.pair-l { grid-column: 1 / span 2; }
+  .shot.pair-r { grid-column: 3 / span 2; }
+  .shot-on { margin-top: var(--space-64); }
+  .shot-on .tile { grid-column: 1 / span 2; }
+  .shot-on .shot-on-text { grid-column: 3 / span 2; }
+  .shot-on .press { grid-column: 1 / -1; justify-self: stretch; }
+  .next { flex-direction: column; gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .menu-toggle span, .entry-card .ph > img, .cameras .tile img { transition: none !important; }
+}

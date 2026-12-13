@@ -15,6 +15,9 @@
     'soft-case': 28,
     'wrist-strap': 18,
     'aaa-battery': 4,
+    'film-bw-400-3': 36,    // assumed, same as the color film
+    'cable-release': 16,    // assumed (Dec 13)
+    'lens-cap': 12,         // assumed (Dec 13)
   };
   const SHIPPING = { standard: { name: 'Standard', when: '3 to 5 business days', price: 0 }, express: { name: 'Express', when: '1 to 2 business days', price: 18 } };
   const TAX_RATE = 0.08;   // ASSUMPTION: one flat estimated rate until a real tax service is wired in.
