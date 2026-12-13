@@ -359,11 +359,11 @@
     const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
     // The story has a top speed, so a hard scroll cannot race through it; and the page may only run a little ahead of the story.
     govern();
-    const w = want(); q += Math.min(RATE * dt, Math.max(-BACK * dt, (w - q) * (1 - Math.exp(-dt / .14)))); if (Math.abs(w - q) < .0005) q = w;
+    const w = want(); q += Math.min((q >= 3.9 && q < 7.5 ? PATH_RATE : RATE) * dt, Math.max(-BACK * dt, (w - q) * (1 - Math.exp(-dt / .14)))); if (Math.abs(w - q) < .0005) q = w;
     if (q !== drawn) { drawn = q; render(q); }
     glideAt();
   }
-  const RATE = .85, BACK = 2.5, LEAD = .6;   // screens of story a second at most, forwards and backwards; screens the page may be ahead of (or behind) the story
+  const RATE = .85, PATH_RATE = .45, BACK = 2.5, LEAD = .6;   // screens of story a second at most, forwards and backwards; screens the page may be ahead of (or behind) the story
   let prevY = scrollY, freeUntil = 0;
   addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') freeUntil = performance.now() + 1500; });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) freeUntil = performance.now() + 1500; });
