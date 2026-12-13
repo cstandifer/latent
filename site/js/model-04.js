@@ -299,124 +299,65 @@
   // The header's words are Ink on the light scenes and Paper on the dark ones.
   const tone = t => { if (body.dataset.tone !== t) body.dataset.tone = t; };
 
-  // where each stop rests
-  const REST = [
-    () => { draw(F.R[0]); Object.assign(V, base); },
-    () => { draw(F.R[24]); Object.assign(V, base); },
-    () => { draw(F.E[79]); Object.assign(V, base); },
-    () => { draw(F.C[65]); Object.assign(V, base, { finder: 1 }); },
-    () => { draw(F.C[65]); Object.assign(V, base, { film: 1, emerge: 1, dev: 1, print: 1 }); },
-  ];
-  const LAST = REST.length - 1;
-  function setRest(i) { REST[i](); view(); tone(i === 3 ? 'dark' : 'light'); body.classList.toggle('seq-moved', i !== 0); }
-  // how each stop arrives when you scroll down into it. Every one starts moving on the first frame.
-  const ENTER = [
-    async id => {},
-    async id => { await play(F.R, 18, id, t => 1 - Math.pow(1 - t, 1.35)); },                                         // a part turn, to the other front corner
-    async id => { await play(F.E, 15, id); },                                              // a slow, steady separation
-    // one run, no stops: the room goes dark as the view swings in on the lens and mirror, then the picture goes in through the lens,
-    // off the mirror, up through the prism and out the eyepiece
-    async id => { setTimeout(() => { if (id === run) tone('dark'); }, 1000);   // half way through the two seconds the room takes to go dark
-      for (const [k, fps] of [['T', 20], ['A', 24], ['B', 24], ['C', 24]]) { await play(F[k], fps, id); if (id !== run) return; }
-      await tween(1700, t => { V.fz = t; V.finder = sm(0, .22, t); view(); }, id, t => 1 - Math.pow(1 - t, 2.4)); },
-    // the press, without leaving the viewfinder: black, a strip of dark film, the negative, the picture, then back out to a print beside the camera
-    async id => { await tween(60, t => { V.dark = t; view(); }, id, lin); if (id !== run) return;
-      Object.assign(V, base, { film: 1, dark: 1 }); view(); await tween(450, t => { V.dark = 1 - t; view(); }, id, out); if (id !== run) return;
-      await wait(600); if (id !== run) return;
-      await tween(2400, t => { V.emerge = t; view(); }, id, out); if (id !== run) return;
-      await wait(300); if (id !== run) return;
-      // the negative turns into the picture and, without a pause, it pulls back to the print: one move, steady, no lingering tail
-      await tween(5200, t => { V.dev = Math.min(1, t / .58); const u = Math.min(1, Math.max(0, (t - .44) / .56)); V.print = 1 - Math.pow(1 - u, 2); view(); if (V.print > .3) tone('light'); }, id, t => t); },
-  ];
-  let stop = 0;
-  async function go(n) {
-    if (n === stop) return; const id = ++run, from = stop; stop = n; status.classList.add('off');
-    if (n === from + 1) { veil.style.opacity = 0; setRest(from); body.classList.add('seq-moved'); await ENTER[n](id); if (id === run) setRest(n); return; }
-    // any other move: a short dip, then the stop at rest
-    body.classList.add('seq-moved');
-    veil.style.background = n < 3 ? BONE : BLACK;
-    await tween(350, t => { veil.style.opacity = t; }, id); if (id !== run) return;
-    setRest(n);
-    await tween(450, t => { veil.style.opacity = 1 - t; }, id); veil.style.background = BLACK;
+  /* Scroll moves it. The page really scrolls and nothing is ever held: where you are in the tall container is where you are
+     in the story, and the picture follows your scrolling with a little smoothing. In screens of scrolling:
+       0 to 1     a part turn
+       1 to 3     the slow pull-apart
+       3 to 6.5   the room goes dark and the view follows the picture in through the lens, off the mirror, up through the prism, out the eyepiece
+       6.5 to 9   the press, inside the viewfinder: black, blank film, the negative, the print, then back out to the print beside the camera
+       9 to 10    the stage scrolls away and the camera glides to its place in the cart section */
+  const SPAN = 9;
+  const PATH = [['T', 20], ['A', 24], ['B', 24], ['C', 24]], PUSH = 1.7;   // frames a second each run was made for; seconds of the push into the finder
+  const PATH_SECS = PATH.reduce((a, [k, fps]) => a + SEQ[k] / fps, 0) + PUSH;
+  const clamp = v => Math.min(1, Math.max(0, v));
+  function frameAt(list, t) { const n = list.length - 1, f = clamp(t) * n, k = Math.min(n, Math.floor(f)); draw(list[k], k < n ? list[k + 1] : null, f - k); }
+  function render(q) {
+    Object.assign(V, base); let darkTone = false;
+    if (q < 1) frameAt(F.R, q);
+    else if (q < 3) frameAt(F.E, (q - 1) / 2);
+    else if (q < 6.5) {
+      let t = (q - 3) / 3.5 * PATH_SECS, done = false; darkTone = t > 1;
+      for (const [k, fps] of PATH) { const d = SEQ[k] / fps; if (t < d) { frameAt(F[k], t / d); done = true; break; } t -= d; }
+      if (!done) { draw(F.C[65]); const u = 1 - Math.pow(1 - clamp(t / PUSH), 2.4); V.fz = u; V.finder = sm(0, .22, u); }
+    } else {
+      draw(F.C[65]); const u = clamp((q - 6.5) / 2.5);
+      if (u < .02) { V.finder = 1; V.dark = u / .02; }
+      else { V.film = 1; V.dark = 1 - sm(.02, .1, u); }
+      V.emerge = clamp((u - .14) / .26); V.dev = clamp((u - .46) / .3);
+      V.print = 1 - Math.pow(1 - clamp((u - .64) / .36), 2);
+      darkTone = V.print <= .3;
+    }
+    view(); tone(darkTone ? 'dark' : 'light'); body.classList.toggle('seq-moved', q > .03);
   }
 
-  /* The page really scrolls, so direction, speed and device all follow the visitor's own settings.
-     Stop i rests at the top of the sequence plus i screens. Leaving a rest by more than 6px starts the next or the
-     previous stop and holds the page still until it has played. Past the last stop nothing is held: the page scrolls
-     on into the buy section. Coming back up, the page is caught once at the last stop's rest. */
-  const rest = i => top + Math.round(i * vh);
-  /* mode: 'loading' until the frames are in, then 'live' (the sequence plays and holds the page) or 'stills' (it never will on
-     this visit). Only 'live' holds the page: while loading and in stills the page scrolls freely. */
-  let mode = 'loading', busy = false, lastScroll = 0, below = false, gliding = false;
-  /* Between the last stop and the cart section the page moves itself one screen, and the camera leaves its place beside the
-     print and glides to its place in the cart section (and back again on the way up). */
-  async function glide(down) {
-    busy = gliding = true; playingStop = true; setInert();
-    const end = rest(LAST), y0 = scrollY, y1 = down ? end + vh : end;
-    const br = buyImg.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-    const a = down ? { x: sr.left + CAM.x, y: sr.top + CAM.y, w: CAM.w, h: CAM.h } : { x: br.left, y: br.top, w: br.width, h: br.height };
-    const b = down ? { x: br.left, y: br.top + y0 - y1, w: br.width, h: br.height } : { x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h };
-    const at = t => { fly.style.transform = `translate(${a.x + (b.x - a.x) * t}px,${a.y + (b.y - a.y) * t}px) scale(${(a.w + (b.w - a.w) * t) / 840})`; };
-    at(0); fly.style.display = 'block'; cam.style.visibility = buyImg.style.visibility = 'hidden';
-    const t0 = performance.now();
-    await new Promise(res => { const tick = now => { const t = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - t, 2.2); at(e); scrollTo(0, y0 + (y1 - y0) * e); t < 1 ? requestAnimationFrame(tick) : res(); }; requestAnimationFrame(tick); });
-    const done = performance.now();
-    while (performance.now() - lastScroll < 140 && performance.now() - done < 900) { scrollTo(0, y1); await new Promise(r => setTimeout(r, 40)); }
-    scrollTo(0, y1); below = down;
-    cam.style.visibility = buyImg.style.visibility = ''; fly.style.display = 'none';
-    gliding = busy = false; playingStop = false; setInert();
+  /* mode: 'loading' until the frames are in, then 'live', or 'stills' if they failed or took too long. The page scrolls freely in all three. */
+  let mode = 'loading', q = 0, drawn = -1, lastT = 0;
+  const want = () => Math.min(SPAN, Math.max(0, (scrollY - top) / vh));
+  // The camera's last screen: it leaves its place beside the print and travels to its place in the cart section, exactly with the scroll.
+  function glideAt() {
+    const u = (scrollY - (top + SPAN * vh)) / vh, on = u > 0 && u < 1 && q > SPAN - .02;
+    fly.style.display = on ? 'block' : 'none';
+    cam.style.visibility = u > 0 && q > SPAN - .02 ? 'hidden' : ''; buyImg.style.visibility = u < 1 && q > SPAN - .02 ? 'hidden' : '';
+    if (!on) return;
+    const br = buyImg.getBoundingClientRect(), by = br.top - (1 - u) * vh, e = u * u * (3 - 2 * u);   // by: where the cart picture will be when the cart section has arrived
+    const x = CAM.x + (br.left - CAM.x) * e, y = CAM.y + (by - CAM.y) * e, w = CAM.w + (br.width - CAM.w) * e;
+    fly.style.transform = `translate(${x}px,${y}px) scale(${w / 840})`;
   }
-  const pin = () => { if (Math.abs(scrollY - rest(stop)) > 1) scrollTo(0, rest(stop)); };
-  async function hold(playing) {
-    busy = true;
-    if (playing) { playingStop = true; setInert(); }   // Tab cannot reach the buy section or footer while a stop plays
-    root.classList.add('seq-held');   // the stage is fixed to the screen while the page is held, so a scroll cannot nudge it even for one frame
-    const t0 = performance.now(); pin();
-    try { await playing; } finally {
-      const end = performance.now();
-      while (performance.now() - t0 < 900 || (performance.now() - lastScroll < 140 && performance.now() - end < 1200)) await new Promise(r => setTimeout(r, 40));
-      pin(); busy = false; root.classList.remove('seq-held');
-      if (playingStop) { playingStop = false; setInert(); }
-    }
-  }
-  function step(n) {
-    if (busy) return; if (n === stop) { pin(); return; }
-    hold(go(n));   // go() changes the stop at once, so the page is held at the new stop's rest while it plays
-  }
-  freeFrom = () => rest(LAST) + 6;
-  addEventListener('scroll', () => {
+  function tick(now) {
+    requestAnimationFrame(tick);
     if (mode !== 'live') return;
-    lastScroll = performance.now();
-    if (gliding) return;
-    if (busy) { pin(); return; }
-    const y = scrollY, end = rest(LAST);
-    if (y > end + 6) {
-      // below the sequence. If the page got here in one jump (a link, the keyboard), leave the sequence at its last stop.
-      if (stop !== LAST) { run++; stop = LAST; veil.style.opacity = 0; status.classList.add('off'); setRest(LAST); below = true; return; }
-      if (!below) { if (y < end + vh * .75) glide(true); else below = true; }   // a small move down from the print: the camera glides to the cart
-      else if (y < end + vh - 6) glide(false);                                  // back up out of the cart section: it glides back beside the print
-      return;
-    }
-    if (below) {
-      below = false;
-      if (y > end - vh * .75) { hold(null); return; }   // back up from the buy section: caught at the last stop's rest
-    }
-    if (stop === LAST && y >= end) return;
-    const d = y - rest(stop);
-    if (Math.abs(d) > vh * .75) step(Math.min(LAST, Math.max(0, Math.round((y - top) / vh))));   // a jump (a link to the top, Home): straight to the nearest stop
-    else if (Math.abs(d) > 6) step(stop + (d > 0 ? 1 : -1));
-  }, { passive: true });
+    const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now;
+    const w = want(); q += (w - q) * (1 - Math.exp(-dt / .14)); if (Math.abs(w - q) < .0005) q = w;
+    if (q !== drawn) { drawn = q; render(q); }
+    glideAt();
+  }
+  freeFrom = () => top + SPAN * vh + 6;
+  addEventListener('scroll', () => { if (mode === 'live') glideAt(); }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
-  addEventListener('resize', () => {
-    if (mode !== 'live') { size(); return; }
-    const off = scrollY - rest(LAST);
-    size(); view();
-    if (below || off > 6) scrollTo(0, rest(LAST) + off);   // below the sequence: stay on the same content
-    else if (!busy) scrollTo(0, rest(stop));
-  });
+  addEventListener('resize', () => { size(); if (mode === 'live') { drawn = -1; } });
   size(); view();
-  // The stills, for the rest of this visit: the frames failed, took too long, or arrived after the visitor had scrolled on.
+  // The stills, for the rest of this visit: the frames failed or took too long.
   function useStills() {
     if (mode !== 'loading') return;
     mode = 'stills'; clearTimeout(limit); giveUp.abort();
@@ -430,11 +371,7 @@
   ready.then(() => {
     if (mode !== 'loading') return;
     mode = 'live'; clearTimeout(limit);
-    layout(); status.classList.add('off');
-    // Already scrolled while the frames were coming in: the sequence still comes on, at the stop nearest to where the visitor is.
-    if (scrollY > rest(LAST) + 6) { stop = LAST; below = true; }
-    else stop = Math.min(LAST, Math.max(0, Math.round((scrollY - top) / vh)));
-    setRest(stop);
-    if (!below && Math.abs(scrollY - rest(stop)) > 1) hold(null);
+    layout(); status.classList.add('off'); q = want();   // wherever the visitor has scrolled to while the frames came in, the story is already there
+    requestAnimationFrame(tick);
   }, useStills);
 })();

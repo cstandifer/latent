@@ -9,8 +9,8 @@ html.explore-on, html:has(dialog[open]) { overflow: hidden; }
 main { pointer-events: auto; }
 
 /* ---------- Sequence ---------- */
-/* --seq-h is one screen height, written by model-04.js. Five stops: the container is five screens tall and the stage sticks for four. */
-.seq { position: relative; height: calc(var(--seq-h, 100vh) * 5); }
+/* --seq-h is one screen height, written by model-04.js. The container is ten screens tall: the stage sticks for nine screens of scrolling, then scrolls away. */
+.seq { position: relative; height: calc(var(--seq-h, 100vh) * 10); }
 .seq-stage { position: sticky; top: 0; height: var(--seq-h, 100vh); overflow: hidden; background: var(--bone); }
 html.seq-held .seq-stage { position: fixed; left: 0; right: 0; z-index: 5; }
 .seq-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
