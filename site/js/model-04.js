@@ -344,10 +344,11 @@
   let mode = 'loading', q = 0, drawn = -1, lastT = 0;
   const want = () => Math.min(SPAN, Math.max(0, (scrollY - top) / vh));
   // The camera's last screen: it leaves its place beside the print and travels to its place in the cart section, exactly with the scroll.
+  const HOLD_END = .98;   // the last screen of the story is a rest on the finished print, so the glide may start from anywhere in it
   function glideAt() {
-    const u = (scrollY - (top + SPAN * vh)) / vh, on = u > 0 && u < 1 && q > SPAN - .02;
+    const u = (scrollY - (top + SPAN * vh)) / vh, on = u > 0 && u < 1 && q >= SPAN - HOLD_END;
     fly.style.display = on ? 'block' : 'none';
-    cam.style.visibility = u > 0 && q > SPAN - .02 ? 'hidden' : ''; buyImg.style.visibility = u < 1 && q > SPAN - .02 ? 'hidden' : '';
+    cam.style.visibility = u > 0 && q >= SPAN - HOLD_END ? 'hidden' : ''; buyImg.style.visibility = u < 1 && q >= SPAN - HOLD_END ? 'hidden' : '';
     if (!on) return;
     const br = buyImg.getBoundingClientRect(), by = br.top - (1 - u) * vh, e = u * u * (3 - 2 * u);   // by: where the cart picture will be when the cart section has arrived
     const x = CAM.x + (br.left - CAM.x) * e, y = CAM.y + (by - CAM.y) * e, w = CAM.w + (br.width - CAM.w) * e;
