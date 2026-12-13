@@ -91,10 +91,11 @@
     document.addEventListener('click', (e) => { if (cameras.open && !cameras.contains(e.target) && !e.target.closest('.menu-toggle')) cameras.open = false; });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cameras.open) { cameras.open = false; $('summary', cameras).focus(); } });
   }
-  let freeFrom = () => 8;
+  let freeFrom = () => 8, quietUntil = 0;   // quietUntil: the page script has just nudged the scroll itself, which is not the visitor scrolling up
   let lastY = window.scrollY;
   function headerOnScroll() {
     const y = window.scrollY;
+    if (performance.now() < quietUntil) { lastY = y; return; }
     if (y < freeFrom()) header.classList.remove('is-hidden', 'is-solid');
     else if (header.classList.contains('is-open')) { /* menu is open: leave it alone */ }
     else if (y > lastY + 4) { header.classList.add('is-hidden'); if (cameras) cameras.open = false; }
@@ -225,8 +226,12 @@
     for (const el of [strip, raw]) Object.assign(el.style, { top: (ft - rb) + 'px', height: (fh + 2 * rb) + 'px' });
     { const W = Math.min(vw * .94, vh * .9 * 1.5), Hh = W / 1.5; Object.assign(fview.style, { left: (vw - W) / 2 + 'px', top: (vh - Hh) / 2 + 'px', width: W + 'px', height: Hh + 'px' }); }
     // where the print comes to rest beside the camera
-    const tall = vh > vw, tw = tall ? vw * .72 : vw * .37, cx = tall ? vw * .5 : vw * .75, cy = tall ? vh * .72 : vh * .52, b = fw * .034;
+    const tall = vh > vw, tw = tall ? vw * .72 : vw * .37, cx = tall ? vw * .5 : vw * .75, b = fw * .034;
+    // the print and the line under it are one group, centred on the camera's height (on a phone: under the camera)
+    const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = tall ? 24 : 40;
+    const cy = (tall ? vh * .68 : vh * .5) - (gap + lh) / 2;
     PR = { x: cx - vw / 2, y: cy - vh / 2, s: tw / fw, b };
+    Object.assign(lineEnd.style, { left: (cx - tw / 2 - b) + 'px', width: (tw + 2 * b) + 'px', top: (cy + ph / 2 + gap) + 'px' });
     const box = { left: (fl - b) + 'px', top: (ft - b) + 'px', width: (fw + 2 * b) + 'px', height: (fh + 2 * b) + 'px' };
     for (const el of [paper, sheen, pshA, pshB]) Object.assign(el.style, box);
     pshA.style.filter = `blur(${b * .16}px)`; pshB.style.filter = `blur(${b * 1.3}px)`;
@@ -331,7 +336,7 @@
       darkTone = V.print <= .3;
     }
     view(); tone(darkTone ? 'dark' : 'light'); body.classList.toggle('seq-moved', q > .03);
-    { const o = sm(2.75, 3.05, q) * (1 - sm(3.8, 4.05, q)); lineMid.style.opacity = breakdown.style.opacity = o; breakdown.style.visibility = o > .5 ? 'visible' : 'hidden'; } lineEnd.style.opacity = sm(.8, 1, V.print);
+    { const o = sm(2.75, 3.05, q) * (1 - sm(3.8, 4.05, q)); lineMid.style.opacity = o; breakdown.style.visibility = o > .5 ? 'visible' : 'hidden'; } lineEnd.style.opacity = sm(.8, 1, V.print);
   }
 
   /* mode: 'loading' until the frames are in, then 'live', or 'stills' if they failed or took too long. The page scrolls freely in all three. */
@@ -357,7 +362,6 @@
     if (q !== drawn) { drawn = q; render(q); }
     glideAt();
   }
-  freeFrom = () => top + SPAN * vh + 6;
   const RATE = .85, BACK = 2.5, LEAD = .6;   // screens of story a second at most, forwards and backwards; screens the page may be ahead of (or behind) the story
   let prevY = scrollY, freeUntil = 0;
   addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') freeUntil = performance.now() + 1500; });
@@ -367,8 +371,8 @@
     if (Math.abs(y - prevY) > vh * 2.5 || performance.now() < freeUntil) q = want();   // a jump (the Home or End key, a link): go straight there, nothing is held
     else {
       const hi = top + (q + LEAD) * vh, lo = top + (q - LEAD) * vh;
-      if (q + LEAD < SPAN && y > hi) scrollTo(0, hi);
-      else if (q - LEAD > 0 && y < lo && y <= top + SPAN * vh) scrollTo(0, lo);
+      if (q + LEAD < SPAN && y > hi) { quietUntil = performance.now() + 200; scrollTo(0, hi); }
+      else if (q - LEAD > 0 && y < lo && y <= top + SPAN * vh) { quietUntil = performance.now() + 200; scrollTo(0, lo); }
     }
     prevY = scrollY;
   }
