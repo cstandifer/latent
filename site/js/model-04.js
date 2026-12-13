@@ -318,9 +318,9 @@
       Object.assign(V, base, { film: 1, dark: 1 }); view(); await tween(450, t => { V.dark = 1 - t; view(); }, id, out); if (id !== run) return;
       await wait(600); if (id !== run) return;
       await tween(2400, t => { V.emerge = t; view(); }, id, out); if (id !== run) return;
-      await wait(500); if (id !== run) return;
-      await tween(7000, t => { V.dev = t; view(); }, id, out); if (id !== run) return;
-      await tween(2600, t => { V.print = t; view(); if (t > .3) tone('light'); }, id, t => 1 - Math.pow(1 - t, 2.2)); },
+      await wait(300); if (id !== run) return;
+      // the negative turns into the picture and, without a pause, it pulls back to the print: one move, steady, no lingering tail
+      await tween(5200, t => { V.dev = Math.min(1, t / .58); const u = Math.min(1, Math.max(0, (t - .44) / .56)); V.print = 1 - Math.pow(1 - u, 2); view(); if (V.print > .3) tone('light'); }, id, t => t); },
   ];
   let stop = 0;
   async function go(n) {

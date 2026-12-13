@@ -84,7 +84,7 @@ body[data-tone="dark"] .site-header:not(.is-open, .is-solid, :has(.cameras[open]
 /* ---------- Buy: the same panel as 01 and 02, in normal page flow ---------- */
 .buy-04 { position: relative; background: var(--bone); }
 .buy-04 .buy-shot { grid-column: 1 / 8; display: flex; align-items: center; justify-content: center; padding: var(--header-h) var(--space-96); width: auto; margin: 0; }
-.buy-04 .buy-shot .print { width: min(100%, 560px); }
+.buy-04 .buy-shot img { display: block; width: min(100%, 720px); height: auto; }
 .buy-04 .buy-panel { opacity: 1; }
 
 /* ---------- Stills: reduced motion, or the frames could not load. No pinning; each stop is a picture in the page. ---------- */
