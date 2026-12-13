@@ -227,7 +227,7 @@
   function frameAt(t) { const n = N - 1, f = clamp(t) * n, k = Math.min(n, Math.floor(f)); draw(F[k], k < n ? F[k + 1] : null, f - k); }
   // The camera picture: fitted to the screen at the landing, and by the end of the turn as big as the approved finder sequence had it.
   function placeBack(tt, z) {
-    const tall = vh > vw, bw1 = Math.max(vw, Math.min(vh * 1.5, vw * 2.2)), bw0 = tall ? vw * 1.5 : bw1, bw = bw0 + (bw1 - bw0) * tt, bh = bw / 1.6;
+    const tall = vh > vw, bw1 = Math.max(vw, Math.min(vh * 1.5, vw * 2.2)), bw0 = tall ? vw * 1.22 : bw1 * .76, bw = bw0 + (bw1 - bw0) * tt, bh = bw / 1.6;
     const sx = .5 + ((bw1 > vw * 1.2 ? .36 : .5) - .5) * tt;
     back.style.width = bw + 'px';
     const k = 1 + Math.pow(z, 2.2) * 22, ex = EYE[0] * bw, ey = EYE[1] * bh;
@@ -273,7 +273,7 @@
     for (const el of [strip, raw]) Object.assign(el.style, { top: (ft - rb) + 'px', height: (fh + 2 * rb) + 'px' });
     const up = vh > vw, tw = up ? vw * .72 : vw * .37, cx = up ? vw * .5 : vw * .75, b = fw * .034;
     // the print and the line under it are one group, centred on the camera's height (on a phone: under the camera)
-    const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = up ? 24 : 40;
+    const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = up ? 40 : 64;
     const cy = (up ? vh * .68 : vh * .5) - (gap + lh) / 2;
     PR = { x: cx - vw / 2, y: cy - vh / 2, s: tw / fw, b };
     // right-aligned to the print's right edge (the print is tilted 3.5 degrees, so its lower right corner sits a little further out)

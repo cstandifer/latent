@@ -228,7 +228,7 @@
     // where the print comes to rest beside the camera
     const tall = vh > vw, tw = tall ? vw * .72 : vw * .37, cx = tall ? vw * .5 : vw * .75, b = fw * .034;
     // the print and the line under it are one group, centred on the camera's height (on a phone: under the camera)
-    const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = tall ? 24 : 40;
+    const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = tall ? 40 : 64;
     const cy = (tall ? vh * .68 : vh * .5) - (gap + lh) / 2;
     PR = { x: cx - vw / 2, y: cy - vh / 2, s: tw / fw, b };
     // right-aligned to the print's right edge (the print is tilted 3.5 degrees, so its lower right corner sits a little further out)
