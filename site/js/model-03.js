@@ -276,7 +276,8 @@
     const ph = (fh + 2 * b) * tw / fw, lh = parseFloat(getComputedStyle(lineEnd).fontSize) * 1.05, gap = up ? 24 : 40;
     const cy = (up ? vh * .68 : vh * .5) - (gap + lh) / 2;
     PR = { x: cx - vw / 2, y: cy - vh / 2, s: tw / fw, b };
-    Object.assign(lineEnd.style, { left: (cx - tw / 2 - b) + 'px', width: (tw + 2 * b) + 'px', top: (cy + ph / 2 + gap) + 'px' });
+    // right-aligned to the print's right edge (the print is tilted 3.5 degrees, so its lower right corner sits a little further out)
+    { const pw = (fw + 2 * b) * tw / fw, edge = cx + pw / 2 + ph / 2 * .061; Object.assign(lineEnd.style, { left: (edge - pw) + 'px', width: pw + 'px', top: (cy + ph / 2 + gap) + 'px' }); }
     const box = { left: (fl - b) + 'px', top: (ft - b) + 'px', width: (fw + 2 * b) + 'px', height: (fh + 2 * b) + 'px' };
     for (const el of [paper, sheen, pshA, pshB]) Object.assign(el.style, box);
     pshA.style.filter = `blur(${b * .16}px)`; pshB.style.filter = `blur(${b * 1.3}px)`;

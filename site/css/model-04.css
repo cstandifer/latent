@@ -55,7 +55,8 @@ body.seq-moved .landing-04 { opacity: 0; visibility: hidden; transition: opacity
   font-size: var(--size-button); font-weight: 500; white-space: nowrap;
   border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel);
 }
-.explore-open { position: absolute; left: var(--margin); bottom: var(--space-24); }
+/* Explore in 3D sits under the product info, top left */
+.caption .explore-open { position: static; transform: none; align-self: flex-start; margin-top: var(--space-16); }
 :is(.explore-open, .explore-close):hover { background: var(--paper); }
 
 /* ---------- Header on the dark scenes: light words, with a soft shade behind so they stay legible over the photograph ---------- */
@@ -110,7 +111,6 @@ html.stills-on .stills { display: block; }
 /* ---------- Phone (grid 390) ---------- */
 @media (max-width: 760px) {
   /* product.css centres the Explore button near the bottom on a phone; only undo this file's desktop placement. */
-  .explore-open { left: 50%; bottom: calc(var(--space-96) + var(--space-8)); }
   .explore .explore-hint { top: var(--space-16); }
   .explore-close { top: var(--space-16); }
   .buy-04 .buy-shot { padding: calc(var(--header-h) + var(--space-16)) var(--space-48) var(--space-48); }
@@ -126,11 +126,11 @@ html.stills-on .stills { display: block; }
 /* on the open camera: top left, in from the edge, with its button right under it */
 .line-mid { position: absolute; left: calc(var(--margin) + var(--space-48)); top: calc(var(--header-h) + var(--space-64)); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); pointer-events: none; }
 .line-mid .line { position: static; }
-.line-end { bottom: auto; text-align: center; }   /* placed under the print by the page script */
+.line-end { bottom: auto; text-align: right; }   /* placed under the print by the page script */
 .line-mid, .line-end { opacity: 0; }
 .breakdown { display: inline-flex; align-items: center; min-height: var(--tap); padding: var(--space-8) var(--space-20); font-size: var(--size-button); font-weight: 500; white-space: nowrap; border: 1px solid var(--helper-line); border-radius: var(--radius-full); background: var(--helper-panel); visibility: hidden; pointer-events: auto; }
 .breakdown:hover { background: var(--paper); }
 @media (max-width: 760px) {
-  .line-start { right: auto; left: var(--margin); text-align: left; bottom: calc(var(--space-96) + var(--space-64) + var(--space-8)); }
+  .line-start { right: auto; left: var(--margin); text-align: left; bottom: var(--space-96); }
   .line-mid { left: var(--margin); top: calc(var(--header-h) + var(--space-24)); gap: var(--space-16); }
 }
