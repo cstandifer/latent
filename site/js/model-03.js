@@ -189,7 +189,8 @@
        1.5 to 3    in through the eyepiece
        3 to 4      the double image in the rangefinder patch slides together: in focus
        4 to 6.5    the press: the leaf shutter closes and opens on blank film, then the negative, the print, and back out to the print beside the camera
-       6.5 to 7.5  the stage scrolls away and the camera glides to its place in the cart section */
+       6.5 to 7.5  a rest on the print beside the camera
+       7.5 to 8.5  the stage scrolls away and the camera glides to its place in the cart section */
   const seq = $('.seq'), stage = $('.seq-stage');
   const back = $('.back', stage), cv = $('canvas', back), ctx = cv.getContext('2d'), peek = $('.peek', back), peekshade = $('.peekshade', back), dim = $('.dim', stage),
     rf = $('.rf', stage), rview = $('.rview', stage), main = $('.main', stage), ghost = $('.ghost', stage), ghostclip = $('.ghostclip', stage), lines = $('.lines', stage), svgB = $('.blades', stage),
@@ -198,7 +199,7 @@
     lineEnd = $('.line-end', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
   const DIR = '../img/model-03/', N = 48, F = [];   // the turn: 48 pictures, front corner to straight-on back
   const EYE = [0.292, 0.262];                        // where the eyepiece sits in the last picture
-  const TURN = 1.5, ZOOM = 1.5, FOCUS = 1, FILM = 2.5, SPAN = TURN + ZOOM + FOCUS + FILM;
+  const TURN = 1.5, ZOOM = 1.5, FOCUS = 1, FILM = 2.5, HOLD = 1, SPAN = TURN + ZOOM + FOCUS + FILM + HOLD;   // HOLD: a rest on the print beside the camera
   const sm = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t*t*(3 - 2*t); };
   const clamp = v => Math.min(1, Math.max(0, v));
   // how far out of focus the patch is (1 = fully, 0 = sharp, negative = just past it) for a focus progress 0..1
@@ -310,8 +311,8 @@
     main.style.filter = soft > .004 ? `blur(${(soft * 0.9).toFixed(2)}vmin)` : 'none';
     ghost.style.transform = `translateX(${(hunt(f) * 7).toFixed(2)}vmin)`;
     let shut = 0;
-    if (q >= SPAN - FILM) {
-      const u = clamp((q - (SPAN - FILM)) / FILM);
+    if (q >= TURN + ZOOM + FOCUS) {
+      const u = clamp((q - (TURN + ZOOM + FOCUS)) / FILM);
       // the swap between the finder and the film happens behind the closed blades
       shut = u < .02 ? u / .02 : 1 - sm(.02, .07, u);
       if (u >= .02) V.film = 1;

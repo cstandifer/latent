@@ -187,7 +187,7 @@
   const cv = $('canvas', stage), ctx = cv.getContext('2d'), finder = $('.finder', stage), film = $('.film', stage), turn = $('.turn', stage),
     strip = $('.fstrip', stage), fr = $('.fr', stage), neg = $('.neg', stage), photo = $('.pic', stage), grain = $('.fr .grain', stage), edge = $('.fr .edge', stage),
     dark = $('.dark', stage), cam = $('.cam', stage), fview = $('.fview', stage), paper = $('.paper', stage), raw = $('.raw', stage), sheen = $('.sheen', stage),
-    pshA = $('.psh.a', stage), pshB = $('.psh.b', stage), veil = $('.veil', stage), lineMid = $('.line-mid', stage), lineEnd = $('.line-end', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
+    pshA = $('.psh.a', stage), pshB = $('.psh.b', stage), veil = $('.veil', stage), lineMid = $('.line-mid', stage), breakdown = $('.breakdown', stage), lineEnd = $('.line-end', stage), status = $('.seq-status'), statusPct = $('[data-loaded]', status);
   const DIR = '../img/model-04/';
   const SET = innerHeight > innerWidth ? 'm' : 'd';   // phone frames (portrait) or desktop frames
   // R the camera turns to its other front corner, E it comes apart, T the room goes dark as the view swings in on the lens,
@@ -306,8 +306,9 @@
        3 to 4     a rest on the open camera, with a line of copy
        4 to 7.5   the room goes dark and the view follows the picture in through the lens, off the mirror, up through the prism, out the eyepiece
        7.5 to 10  the press, inside the viewfinder: black, blank film, the negative, the print, then back out to the print beside the camera
-       10 to 11   the stage scrolls away and the camera glides to its place in the cart section */
-  const SPAN = 10;
+       10 to 11   a rest on the print beside the camera
+       11 to 12   the stage scrolls away and the camera glides to its place in the cart section */
+  const SPAN = 11;   // the last screen before the stage scrolls away is a rest on the print beside the camera
   const PATH = [['T', 20], ['A', 24], ['B', 24], ['C', 24]], PUSH = 1.7;   // frames a second each run was made for; seconds of the push into the finder
   const PATH_SECS = PATH.reduce((a, [k, fps]) => a + SEQ[k] / fps, 0) + PUSH;
   const clamp = v => Math.min(1, Math.max(0, v));
@@ -330,7 +331,7 @@
       darkTone = V.print <= .3;
     }
     view(); tone(darkTone ? 'dark' : 'light'); body.classList.toggle('seq-moved', q > .03);
-    lineMid.style.opacity = sm(2.75, 3.05, q) * (1 - sm(3.8, 4.05, q)); lineEnd.style.opacity = sm(.8, 1, V.print);
+    { const o = sm(2.75, 3.05, q) * (1 - sm(3.8, 4.05, q)); lineMid.style.opacity = breakdown.style.opacity = o; breakdown.style.visibility = o > .5 ? 'visible' : 'hidden'; } lineEnd.style.opacity = sm(.8, 1, V.print);
   }
 
   /* mode: 'loading' until the frames are in, then 'live', or 'stills' if they failed or took too long. The page scrolls freely in all three. */
