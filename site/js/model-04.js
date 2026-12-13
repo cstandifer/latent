@@ -213,7 +213,10 @@
   const poster = new Image(); poster.bg = BONE;
   poster.onload = () => { if (!shown) draw(poster); };
   poster.src = DIR + 'still-' + SET + '-0.webp';
-  cam.src = poster.src;   // the camera beside the print at the last stop
+  // The camera beside the print at the last stop is the cart section's own picture, so it can glide into its place there.
+  const buyImg = $('.buy-04 .buy-shot img'), fly = new Image();
+  cam.src = fly.src = buyImg.src; fly.className = 'cam-fly'; fly.alt = ''; body.append(fly);
+  let CAM = { x: 0, y: 0, w: 0, h: 0 };
 
   function layout() {
     let fw = Math.min(vw * .9, vh * .66 * 1.5), fh = fw / 1.5; grow = Math.min(vw * .94 / fw, vh * .9 / fh);
@@ -227,7 +230,10 @@
     const box = { left: (fl - b) + 'px', top: (ft - b) + 'px', width: (fw + 2 * b) + 'px', height: (fh + 2 * b) + 'px' };
     for (const el of [paper, sheen, pshA, pshB]) Object.assign(el.style, box);
     pshA.style.filter = `blur(${b * .16}px)`; pshB.style.filter = `blur(${b * 1.3}px)`;
-    Object.assign(cam.style, tall ? { left: 0, top: '3%', width: '100%', height: '46%' } : { left: 0, top: 0, width: '56%', height: '100%' });
+    // the camera sits where it did in the full-screen still (a 1440 x 900 or 720 x 1280 picture filling its box); the cart picture is an 840 x 560 cut of it
+    if (tall) { const bw = vw, bh = vh * .46, k = Math.max(bw / 720, bh / 1280), q = 517 * k / 755; CAM = { x: (bw - 720 * k) / 2 + 60 * k - 42.5 * q, y: vh * .03 + (bh - 1280 * k) / 2 + 481 * k - 14 * q, w: 840 * q, h: 560 * q }; }
+    else { const bw = vw * .56, k = Math.max(bw / 1440, vh / 900); CAM = { x: (bw - 1440 * k) / 2 + 229.5 * k, y: (vh - 900 * k) / 2 + 205 * k, w: 840 * k, h: 560 * k }; }
+    Object.assign(cam.style, { left: CAM.x + 'px', top: CAM.y + 'px', width: CAM.w + 'px', height: CAM.h + 'px' });
     // how much bigger the picture is in the last eyepiece frame than in the finder at rest
     const fm = F.C && F.C[65], fwD = fm && fm.naturalWidth ? fm.naturalWidth * (SET === 'm' ? Math.min(vw / fm.naturalWidth, vh / fm.naturalHeight) : Math.max(vw / fm.naturalWidth, vh / fm.naturalHeight)) : vw;
     S0 = Math.max(1, fwD * (SET === 'm' ? 3.017 : 1.552) / Math.max(fview.clientWidth, fview.clientHeight * 1.5));
@@ -341,7 +347,25 @@
   const rest = i => top + Math.round(i * vh);
   /* mode: 'loading' until the frames are in, then 'live' (the sequence plays and holds the page) or 'stills' (it never will on
      this visit). Only 'live' holds the page: while loading and in stills the page scrolls freely. */
-  let mode = 'loading', busy = false, lastScroll = 0, below = false;
+  let mode = 'loading', busy = false, lastScroll = 0, below = false, gliding = false;
+  /* Between the last stop and the cart section the page moves itself one screen, and the camera leaves its place beside the
+     print and glides to its place in the cart section (and back again on the way up). */
+  async function glide(down) {
+    busy = gliding = true; playingStop = true; setInert();
+    const end = rest(LAST), y0 = scrollY, y1 = down ? end + vh : end;
+    const br = buyImg.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const a = down ? { x: sr.left + CAM.x, y: sr.top + CAM.y, w: CAM.w, h: CAM.h } : { x: br.left, y: br.top, w: br.width, h: br.height };
+    const b = down ? { x: br.left, y: br.top + y0 - y1, w: br.width, h: br.height } : { x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h };
+    const at = t => { fly.style.transform = `translate(${a.x + (b.x - a.x) * t}px,${a.y + (b.y - a.y) * t}px) scale(${(a.w + (b.w - a.w) * t) / 840})`; };
+    at(0); fly.style.display = 'block'; cam.style.visibility = buyImg.style.visibility = 'hidden';
+    const t0 = performance.now();
+    await new Promise(res => { const tick = now => { const t = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - t, 2.2); at(e); scrollTo(0, y0 + (y1 - y0) * e); t < 1 ? requestAnimationFrame(tick) : res(); }; requestAnimationFrame(tick); });
+    const done = performance.now();
+    while (performance.now() - lastScroll < 140 && performance.now() - done < 900) { scrollTo(0, y1); await new Promise(r => setTimeout(r, 40)); }
+    scrollTo(0, y1); below = down;
+    cam.style.visibility = buyImg.style.visibility = ''; fly.style.display = 'none';
+    gliding = busy = false; playingStop = false; setInert();
+  }
   const pin = () => { if (Math.abs(scrollY - rest(stop)) > 1) scrollTo(0, rest(stop)); };
   async function hold(playing) {
     busy = true;
@@ -362,12 +386,15 @@
   addEventListener('scroll', () => {
     if (mode !== 'live') return;
     lastScroll = performance.now();
+    if (gliding) return;
     if (busy) { pin(); return; }
     const y = scrollY, end = rest(LAST);
     if (y > end + 6) {
       // below the sequence. If the page got here in one jump (a link, the keyboard), leave the sequence at its last stop.
-      if (stop !== LAST) { run++; stop = LAST; veil.style.opacity = 0; status.classList.add('off'); setRest(LAST); }
-      below = true; return;
+      if (stop !== LAST) { run++; stop = LAST; veil.style.opacity = 0; status.classList.add('off'); setRest(LAST); below = true; return; }
+      if (!below) { if (y < end + vh * .75) glide(true); else below = true; }   // a small move down from the print: the camera glides to the cart
+      else if (y < end + vh - 6) glide(false);                                  // back up out of the cart section: it glides back beside the print
+      return;
     }
     if (below) {
       below = false;

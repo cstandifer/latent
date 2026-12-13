@@ -36,6 +36,7 @@ main { pointer-events: auto; }
 .sheen { position: absolute; overflow: hidden; opacity: 0; pointer-events: none; will-change: transform; background: linear-gradient(128deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .02) 40%, transparent 62%); }
 .sheen::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .30) 45%, rgba(255, 255, 255, .10) 62%, transparent); transform: translateX(var(--sw, 0%)) skewX(-14deg); mix-blend-mode: screen; }
 .cam { position: absolute; object-fit: cover; opacity: 0; display: block; }
+.cam-fly { position: fixed; left: 0; top: 0; z-index: 10; width: 840px; height: 560px; transform-origin: 0 0; display: none; pointer-events: none; }
 .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .fr .grain { position: absolute; inset: 0; background: url(../img/model-04/grain.png); background-size: 180px 180px; mix-blend-mode: overlay; opacity: .5; pointer-events: none; }
 .fr .edge { position: absolute; inset: 0; box-shadow: inset 0 0 2px 1px rgba(70, 30, 12, .4); pointer-events: none; }
