@@ -383,6 +383,25 @@
   scrollTo(0, 0);
   addEventListener('resize', () => { size(); if (mode === 'live') { drawn = -1; } });
   size(); view();
+  const PRESS_SRC = i => `../img/model-04/press-${SET}-${i}.webp`, PRESS_AT = SET === 'm' ? [163, 543, 65, 46] : [428, 311, 85, 71];   // the patch's place in the frame
+  const fit = () => { const W = SET === 'm' ? 720 : 1440, H = SET === 'm' ? 1280 : 900, s = SET === 'm' ? Math.min(cv.width / W, cv.height / H) : Math.max(cv.width / W, cv.height / H); return { s, x: (cv.width - W * s) / 2, y: (cv.height - H * s) / 2 }; };
+  const tapMap = () => { const f = fit(), k = vw / cv.width; return { x: f.x * k, y: f.y * k, s: f.s * k }; };
+  function pressDraw(k) { if (!shown) return; draw(shown); const im = PRESS[k - 1]; if (k && im.complete && im.naturalWidth) { const f = fit(); ctx.drawImage(im, f.x + PRESS_AT[0] * f.s, f.y + PRESS_AT[1] * f.s, im.naturalWidth * f.s, im.naturalHeight * f.s); } }
+  /* Press the capture button: on the landing, a tap on the camera's own button pushes it down and lets it spring back.
+     The pressed button is three small pictures rendered at the landing's angle, drawn over the frame. */
+  const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'shutter-tap'; tap.setAttribute('aria-label', 'Press the shutter button'); stage.append(tap);
+  const PRESS = [1, 2, 3].map(i => { const im = new Image(); im.src = PRESS_SRC(i); return im; });
+  let pressing = 0;
+  function placeTap() {
+    const m = tapMap(), w = Math.max(48, PRESS_AT[2] * m.s), h = Math.max(48, PRESS_AT[3] * m.s), cx = m.x + (PRESS_AT[0] + PRESS_AT[2] / 2) * m.s, cy = m.y + (PRESS_AT[1] + PRESS_AT[3] / 2) * m.s;
+    Object.assign(tap.style, { width: w + 'px', height: h + 'px', transform: `translate(${cx - w / 2}px,${cy - h / 2}px)` });
+  }
+  tap.addEventListener('click', () => {
+    if (pressing || q > .03 || mode === 'stills') return;
+    const steps = [1, 2, 3, 3, 3, 2, 1, 0]; let i = 0; pressing = 1;
+    (function step() { if (q > .03 || i >= steps.length) { pressing = 0; if (q <= .03) pressDraw(0); return; } pressDraw(steps[i++]); setTimeout(step, 38); })();
+  });
+  addEventListener('resize', () => requestAnimationFrame(placeTap)); addEventListener('load', placeTap); requestAnimationFrame(placeTap);
   // The stills, for the rest of this visit: the frames failed or took too long.
   function useStills() {
     if (mode !== 'loading') return;

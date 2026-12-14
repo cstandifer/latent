@@ -160,3 +160,8 @@ svg.blades { position: absolute; inset: -6%; width: 112%; height: 112%; display:
   .line-mid { bottom: calc(var(--space-32) + var(--tap) + var(--space-16)); right: auto; left: var(--margin); text-align: left; }
   .breakdown { right: auto; left: var(--margin); }
 }
+
+/* The capture button on the landing camera can be pressed: an unseen button over it, there only while the landing shows. */
+.shutter-tap { position: absolute; left: 0; top: 0; z-index: 3; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.shutter-tap:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+body.seq-moved .shutter-tap, html.stills-on .shutter-tap { display: none; }

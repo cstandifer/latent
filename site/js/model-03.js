@@ -390,6 +390,24 @@
   addEventListener('resize', () => { size(); if (mode === 'live') drawn = -1; else placeBack(0, 0); });
   main.addEventListener('load', () => { layout(); drawn = -1; });
   size(); placeBack(0, 0); view();
+  const PRESS_SRC = i => `../img/model-03/press-${i}.webp`, PRESS_AT = [407, 194, 96, 57];   // the patch's place in the 1440 by 900 frame
+  const tapMap = () => { const r = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top, s: r.width / 1440 }; };
+  function pressDraw(k) { frameAt(0); const im = PRESS[k - 1]; if (k && im.complete && im.naturalWidth) ctx.drawImage(im, PRESS_AT[0], PRESS_AT[1]); }
+  /* Press the capture button: on the landing, a tap on the camera's own button pushes it down and lets it spring back.
+     The pressed button is three small pictures rendered at the landing's angle, drawn over the frame. */
+  const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'shutter-tap'; tap.setAttribute('aria-label', 'Press the shutter button'); stage.append(tap);
+  const PRESS = [1, 2, 3].map(i => { const im = new Image(); im.src = PRESS_SRC(i); return im; });
+  let pressing = 0;
+  function placeTap() {
+    const m = tapMap(), w = Math.max(48, PRESS_AT[2] * m.s), h = Math.max(48, PRESS_AT[3] * m.s), cx = m.x + (PRESS_AT[0] + PRESS_AT[2] / 2) * m.s, cy = m.y + (PRESS_AT[1] + PRESS_AT[3] / 2) * m.s;
+    Object.assign(tap.style, { width: w + 'px', height: h + 'px', transform: `translate(${cx - w / 2}px,${cy - h / 2}px)` });
+  }
+  tap.addEventListener('click', () => {
+    if (pressing || q > .03 || mode === 'stills') return;
+    const steps = [1, 2, 3, 3, 3, 2, 1, 0]; let i = 0; pressing = 1;
+    (function step() { if (q > .03 || i >= steps.length) { pressing = 0; if (q <= .03) pressDraw(0); return; } pressDraw(steps[i++]); setTimeout(step, 38); })();
+  });
+  addEventListener('resize', () => requestAnimationFrame(placeTap)); addEventListener('load', placeTap); requestAnimationFrame(placeTap);
   // The stills, for the rest of this visit: the pictures failed or took too long.
   function useStills() {
     if (mode !== 'loading') return;
