@@ -111,6 +111,9 @@ main { position: relative; z-index: 1; pointer-events: none; }
   display: flex; align-items: center; justify-content: center; padding: var(--space-16);
 }
 body[data-model="01"] .photo { background: var(--helper-line); color: var(--ink); }
+/* A real photo fills its box; the box keeps the shape the layout gives it. */
+.photo.has-img { padding: 0; overflow: hidden; }
+.photo.has-img > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Landing: the live 3D page */
 .landing .pin { pointer-events: none; }

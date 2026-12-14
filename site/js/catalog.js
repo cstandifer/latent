@@ -95,59 +95,57 @@ window.LatentCatalog = {
      The first photo is the entry's cover on the journal page. */
   journal: [
     {
-      id: 'low-tide', title: 'Low tide', date: '2026-12-04', camera: '03', film: '[Film name] 400', place: '[Place]',
+      id: 'the-lake', title: 'The lake', date: '2026-09-12', camera: '02', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '3:2', photo: '', note: 'Wide beach at low tide', caption: '' },
-        { ratio: '2:3', photo: '', note: 'Footprints in wet sand', caption: '[Caption]' },
-        { ratio: '2:3', photo: '', note: 'Someone walking a dog', caption: '' },
-        { ratio: '3:2', photo: '', note: 'Pier from below', caption: '[Caption]' },
+        { ratio: '3:2', photo: 'img/photos/febe-vanermen-195p-urlhh4.webp', note: 'Friends on towels by a lake with a cut watermelon', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/kadri-karmo-bepypo77zdw.webp', note: 'Someone reading in a rocking chair above a blue lake', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/annie-spratt-74hpe9voequ.webp', note: 'A woman in a white cardigan watching water run through a lock', caption: '' },
       ],
     },
     {
-      id: 'first-roll', title: 'First roll', date: '2026-11-20', camera: '02', film: '[Film name] 400', place: '[Place]',
+      id: 'first-roll', title: 'First roll', date: '2026-08-30', camera: '01', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '2:3', photo: '', note: 'Friend in a doorway', caption: '' },
-        { ratio: '3:2', photo: '', note: 'Street corner, late light', caption: '[Caption]' },
-        { ratio: '3:2', photo: '', note: 'Kitchen table', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/krisjanis-kazaks-6tspfvq0zcg.webp', note: 'A friend with spiked hair and sunglasses on the phone, shot with flash', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/krisjanis-kazaks-leh7ipe0bky.webp', note: 'Bright sneakers next to guitar pedals, shot with flash', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/iryna-marmeladse-anoljxpab3o.webp', note: 'A friend in sunglasses against a wall of posters, shot with flash', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/wan-san-yip-quhcre2vzso.webp', note: 'A hand holding a bunch of flowers up to a blue sky', caption: '' },
       ],
     },
     {
-      id: 'night-market', title: 'Night market', date: '2026-11-06', camera: '01', film: '[Film name] 400', place: '[Place]',
+      id: 'the-fair', title: 'The fair', date: '2026-08-16', camera: '01', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '3:2', photo: '', note: 'Stall lights, flash', caption: '' },
-        { ratio: '2:3', photo: '', note: 'Half-frame pair, left', caption: '' },
-        { ratio: '2:3', photo: '', note: 'Half-frame pair, right', caption: '[Caption]' },
+        { ratio: '3:2', photo: 'img/photos/raygar-he-2qkbfeh3jmm.webp', note: 'A swing ride at a fair against a pale sky', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/lawrence-chismorie-a9d5la4nfm4.webp', note: 'Someone by a pool holding a slice of watermelon over their face', caption: '' },
       ],
     },
     {
-      id: 'first-snow', title: 'First snow', date: '2026-10-29', camera: '04', film: '[Film name] 400 B&W', place: '[Place]',
+      id: 'low-tide', title: 'Low tide', date: '2026-08-02', camera: '03', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '2:3', photo: '', note: 'Trees in snow, black and white', caption: '' },
-        { ratio: '3:2', photo: '', note: 'Empty park bench', caption: '[Caption]' },
-        { ratio: '3:2', photo: '', note: 'Window, frost', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/tanya-prodaan-u4mgbp7lmja.webp', note: 'A beach under grassy cliffs, people small on the sand', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/robert-bye-omgar5mssm8.webp', note: 'Swimmers around a green sea pool in the rock', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/letizia-agosta-flv47dwcyri.webp', note: 'A swimming ladder on rocks over bright water', caption: '' },
       ],
     },
     {
-      id: 'road-trip', title: 'Road trip', date: '2026-10-12', camera: '01', film: '[Film name] 400', place: '[Place]',
+      id: 'in-transit', title: 'In transit', date: '2026-07-19', camera: '02', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '3:2', photo: '', note: 'Highway through the windshield', caption: '' },
-        { ratio: '2:3', photo: '', note: 'Motel sign', caption: '[Caption]' },
-        { ratio: '2:3', photo: '', note: 'Friend asleep in the back seat', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/marius-spita-rgmvjuboojo.webp', note: 'A couple by a train window, the view blurred past', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/jakob-cotton-wdm6lqhoc2q.webp', note: 'An underground platform in green light', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/olenka-v-jyareljjjmo.webp', note: 'A wing seen through a plane window', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/tanya-prodaan-jebakguxovq.webp', note: 'A cyclist crossing a sunlit city street', caption: '' },
       ],
     },
     {
-      id: 'kitchen-light', title: 'Kitchen light', date: '2026-09-28', camera: '03', film: '[Film name] 400 B&W', place: '[Place]',
+      id: 'on-the-rocks', title: 'On the rocks', date: '2026-07-05', camera: '04', film: '[Film name] 400 B&W', place: '[Place]',
       photos: [
-        { ratio: '2:3', photo: '', note: 'Morning light on a counter', caption: '' },
-        { ratio: '3:2', photo: '', note: 'Hands, coffee', caption: '[Caption]' },
+        { ratio: '3:2', photo: 'img/photos/szm-4-ipqdyl6tak0.webp', note: 'Two people on a rock above a stony shore, in black and white', caption: '' },
       ],
     },
     {
-      id: 'the-lake', title: 'The lake', date: '2026-09-14', camera: '04', film: '[Film name] 400', place: '[Place]',
+      id: 'in-bloom', title: 'In bloom', date: '2026-06-21', camera: '03', film: '[Film name] 400', place: '[Place]',
       photos: [
-        { ratio: '3:2', photo: '', note: 'Lake, mirrored hills', caption: '' },
-        { ratio: '3:2', photo: '', note: 'Dock at dusk', caption: '[Caption]' },
-        { ratio: '2:3', photo: '', note: 'Swimmer on the ladder', caption: '' },
+        { ratio: '3:2', photo: 'img/photos/felipe-prieto-ixgttjwac50.webp', note: 'A red flower against a turquoise sky', caption: '' },
+        { ratio: '2:3', photo: 'img/photos/annie-spratt-vtay7t8zpz4.webp', note: 'A double exposure of pink flowers and leaves', caption: '' },
       ],
     },
   ],
