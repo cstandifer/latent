@@ -73,6 +73,7 @@
         clearInterval(wait);
         applyLook();
         hookFocus(win['cam' + model]);
+        watchShutterTaps();
         body.classList.add('cam-ready');
       } else if (tries > 200) {
         clearInterval(wait);
@@ -83,6 +84,49 @@
   if (frame) {
     const ready = () => { try { return frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } };
     if (ready()) connectCamera(); else frame.addEventListener('load', connectCamera, { once: true });
+  }
+
+  /* ---------- Tap the shutter button ----------
+     A tap (not a drag) that lands on the shutter button presses it. Taps are read from the page and from inside the
+     camera page, because the stage only takes input on the desktop landing and in Explore; on a phone the tap reaches
+     the page instead. The target grows to at least 48 px so a finger can find it. */
+  function shutterHit(x, y) {
+    if (!camDoc || !cam3 || !body.classList.contains('cam-ready')) return false;
+    const obj = partObject('Shutter release');
+    const canvas = camDoc.querySelector(`#cam-${model} canvas`);
+    if (!obj || !canvas) return false;
+    const fr = frame.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+    const sx = fr.width / (frame.clientWidth || fr.width), sy = fr.height / (frame.clientHeight || fr.height);
+    const left = fr.left + cr.left * sx, top = fr.top + cr.top * sy, w = cr.width * sx, h = cr.height * sy;
+    const box = partOnStage(obj);
+    if (!box) return false;
+    const cx = left + box.u * w, cy = top + box.v * h;
+    const hw = Math.max(24, box.w * w / 2), hh = Math.max(24, box.h * h / 2);
+    return Math.abs(x - cx) <= hw && Math.abs(y - cy) <= hh;
+  }
+  function watchTaps(doc, toPage) {
+    let down = null;
+    doc.addEventListener('pointerdown', (e) => { down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+    doc.addEventListener('pointerup', (e) => {
+      const d = down; down = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 500) return;
+      if (e.target.closest && e.target.closest('a, button, input, label, select, summary, dialog, .site-header')) return;
+      const [x, y] = toPage(e.clientX, e.clientY);
+      if (shutterHit(x, y)) pressShutter();
+    }, true);
+    doc.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons) return;
+      const [x, y] = toPage(e.clientX, e.clientY);
+      const over = shutterHit(x, y);
+      doc.documentElement.style.cursor = over ? 'pointer' : '';
+    }, { passive: true });
+  }
+  function watchShutterTaps() {
+    watchTaps(document, (x, y) => [x, y]);
+    watchTaps(camDoc, (x, y) => {
+      const fr = frame.getBoundingClientRect();
+      return [fr.left + x * fr.width / (frame.clientWidth || fr.width), fr.top + y * fr.height / (frame.clientHeight || fr.height)];
+    });
   }
 
   /* ---------- Controls shared by the landing rail and the buy area ---------- */
@@ -142,7 +186,7 @@
     const step = (now) => {
       const t = Math.min(1, (now - t0) / 700);
       const k = Math.sin(Math.PI * t);
-      btn.position.y = y0 - 2.4 * k;
+      btn.position.y = y0 - (model === '02' ? 1.4 : 2.4) * k;   // 02's button is shorter, so it travels less
       btn.scale.setScalar(1 - 0.12 * k);
       camApi.set({});   // asks the camera page to draw a new frame
       if (t < 1) requestAnimationFrame(step); else btn.userData.pressing = false;
