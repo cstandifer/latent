@@ -129,6 +129,20 @@
     });
   }
 
+  /* Near, Middle, Far can be pressed: the page scrolls to that zone's part of the section, and the scroll does the rest. */
+  for (const zone of $$('.chapter.zone')) {
+    const rows = $$('.zones > li', zone);
+    rows.forEach((row, i) => {
+      row.setAttribute('role', 'button'); row.tabIndex = 0;
+      const go = () => {
+        const top = zone.getBoundingClientRect().top + window.scrollY, span = Math.max(1, zone.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: top + span * (i + 0.5) / rows.length, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      };
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+  }
+
   /* ---------- Controls shared by the landing rail and the buy area ---------- */
   for (const b of $$('[data-set]')) {
     b.addEventListener('click', () => {
@@ -325,6 +339,38 @@
 
   function setIndex(items, index) { items.forEach((el, i) => el.classList.toggle('is-on', i === index)); }
 
+  /* Zone focus (Model 02): the distance scale and the focus ring turn so the picked distance meets the index mark.
+     The numbers are engraved at set angles on the master (1 at -40, 1.5 at -18, 3 at 4, infinity at 26 degrees). */
+  let focusNow = null, focusAnim = 0;
+  function focusParts() {
+    const scale = partObject('Distance scale'), ring = partObject('Focus ring');
+    if (!scale || !ring) return null;
+    const list = [scale, ring];
+    // the engraved numbers are a plain mesh beside the scale, not a named part: the label that sits on the scale's length
+    for (const o of scale.parent.children) {
+      if (!o.isMesh || !o.geometry) continue;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox, z0 = b.min.z + o.position.z, z1 = b.max.z + o.position.z;
+      if (z0 > 10.2 && z1 < 13.7 && (b.max.x - b.min.x) > 38) list.push(o);
+    }
+    return list;
+  }
+  function turnFocus(deg) {
+    const parts = focusParts();
+    if (!parts || !camApi) return;
+    const to = deg * Math.PI / 180, from = focusNow === null ? to : parts[0].rotation.z, t0 = performance.now();
+    focusNow = to;
+    const id = ++focusAnim;
+    const step = (now) => {
+      if (id !== focusAnim) return;
+      const t = reduceMotion.matches ? 1 : Math.min(1, (now - t0) / 450), e = t * t * (3 - 2 * t);
+      for (const o of parts) o.rotation.z = from + (to - from) * e;
+      camApi.set({});
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   const scenes = {
     zone(el, p) {
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
@@ -334,6 +380,14 @@
       setIndex(rows, i);
       setIndex($$('.progress span', el), i);
       for (const out of $$('[data-zone-dist]', el)) out.textContent = rows[i].dataset.dist;
+      // The picture follows the zone, and the lens turns to it.
+      const shot = $('.zone-photo img', el);
+      if (shot && rows[i].dataset.photo) {
+        shot.src = rows[i].dataset.photo; shot.alt = rows[i].dataset.alt || '';
+        shot.style.objectPosition = rows[i].dataset.pos || '';
+        const by = $('.zone-photo [data-credit]', el); if (by) by.textContent = rows[i].dataset.credit || '';
+      }
+      turnFocus(Number(rows[i].dataset.turn || 0));
     },
     advance(el, p) {
       const step = clamp(p * 4.4, 0, 4);
