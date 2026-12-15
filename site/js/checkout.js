@@ -57,7 +57,7 @@
       box.textContent = '';
       const ul = document.createElement('ul');
       ul.className = 'cart-lines';
-      Cart.lines().forEach((l, i) => ul.appendChild(Cart.lineItem(l, i, '', false)));
+      Cart.lines().forEach((l, i) => ul.appendChild(Cart.lineItem(l, i, '', true)));
       const rows = document.createElement('div');
       rows.className = 'sum-rows';
       rows.append(

@@ -131,3 +131,58 @@
 
   window.LatentCart = { PRICES, SHIPPING, TAX_RATE, lines, count, subtotal, money, add, setQty, clear, get, set, lineItem, mountDrawer, mountCounts };
 })();
+
+/* Quantity beside Add to cart, in the buy area of a camera page and on a film or gear page.
+   The page's own button still adds one; this adds the rest of the chosen quantity to that same line.
+   Add-ons are not multiplied: the quantity is for the main item. */
+(function () {
+  const Cart = window.LatentCart;
+  const SEL = '.buy-panel [data-act="add"], [data-add-main]';
+  let n = 1, before = null, mine = false;
+  const mainSku = () => { const m = location.pathname.match(/model-(\d\d)\.html/); return m ? 'model-' + m[1] : decodeURIComponent(location.hash.slice(1)); };
+  const key = (l) => l.sku + '|' + (l.meta || '');
+  function label(btn) {
+    // The button shows the total: the page's own figure plus the extra units of the main item.
+    const el = btn.querySelector('[data-cta]') || btn;
+    if (!btn.dataset.base) btn.dataset.base = el.textContent;
+    const unit = Cart.PRICES[mainSku()] || 0;
+    const text = btn.dataset.base.replace(/\$(\d+(?:\.\d+)?)/, (m, v) => Cart.money(Number(v) + (n - 1) * unit));
+    if (el.textContent !== text) { mine = true; el.textContent = text; }
+  }
+  function paint(btn) {
+    const q = btn.parentElement.querySelector('.buy-qty');
+    q.querySelector('output').textContent = n;
+    q.querySelector('output').setAttribute('aria-label', 'Quantity ' + n);
+    q.querySelector('[data-q="-1"]').disabled = n <= 1;
+    q.querySelector('[data-q="1"]').disabled = n >= 9;
+    label(btn);
+  }
+  function mount(btn) {
+    if (btn.dataset.qty) return;
+    btn.dataset.qty = '1'; n = 1;
+    const row = document.createElement('div'); row.className = 'buy-row';
+    const q = document.createElement('span'); q.className = 'qty buy-qty';
+    q.innerHTML = '<button type="button" data-q="-1" aria-label="One fewer">−</button><output></output><button type="button" data-q="1" aria-label="One more">+</button>';
+    btn.before(row); row.append(q, btn);
+    for (const b of q.querySelectorAll('button')) b.addEventListener('click', () => { n = Math.min(9, Math.max(1, n + Number(b.dataset.q))); paint(btn); });
+    // When the page rewrites the button (an add-on ticked, another colour), take its new text as the base.
+    new MutationObserver(() => { if (mine) { mine = false; return; } const el = btn.querySelector('[data-cta]') || btn; btn.dataset.base = el.textContent; label(btn); })
+      .observe(btn, { childList: true, characterData: true, subtree: true });
+    paint(btn);
+  }
+  function scan() { for (const b of document.querySelectorAll(SEL)) mount(b); }
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest(SEL)) before = new Map(Cart.lines().map((l) => [key(l), l.qty])); }, true);
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest(SEL);
+    if (!btn || !before) return;
+    const all = Cart.lines();
+    const grew = (l) => l.qty > (before.get(key(l)) || 0);
+    let i = all.findIndex((l) => l.sku === mainSku() && grew(l));
+    if (i < 0) i = all.findIndex(grew);
+    before = null;
+    if (i >= 0 && n > 1) Cart.setQty(i, all[i].qty + n - 1);
+    n = 1; paint(btn);
+  });
+  const start = () => { scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
