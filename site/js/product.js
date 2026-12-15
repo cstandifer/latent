@@ -556,7 +556,7 @@
     const pressed = $(`[data-set="${colorKey}"][aria-pressed="true"]`);
     const shot = pressed ? $(`.buy-shot img[data-shot="${pressed.dataset.value}"]`) : null;
     const img = shot ? shot.getAttribute('src').split('../').pop() : `img/model-${model}.png`;
-    Cart.add({ sku: `model-${model}`, name: `Model ${model}`, meta: pressed ? pressed.dataset.name : '', img });
+    Cart.add({ sku: `model-${model}`, name: (model + ' ' + ({ '01': 'Half-frame', '02': 'Zone-focus compact', '03': 'Rangefinder', '04': 'Manual SLR' }[model] || '')).trim(), meta: pressed ? pressed.dataset.name : '', img });
     if (withAddons) for (const a of chosenAddons()) Cart.add(a);
     Cart.set('shop', `product/model-${model}.html`);
     openSheet(cart);

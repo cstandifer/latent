@@ -25,7 +25,7 @@ h1[tabindex="-1"]:focus { outline: none; }   /* the heading takes focus after a 
 /* The one thing to press. */
 .press {
   font-size: var(--size-button); font-weight: 500; color: var(--white); background: var(--shutter);
-  border: 0; border-radius: var(--radius-full); min-height: var(--space-48); padding: var(--space-12) var(--space-24);
+  border: 0; border-radius: var(--radius-full); min-height: var(--space-48); min-width: calc(var(--space-40) * 3); padding: var(--space-12) var(--space-24);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
 }
 .press:hover { filter: brightness(0.94); text-decoration: none; }

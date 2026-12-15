@@ -113,7 +113,7 @@
   /* ---------- Depth of Field ---------- */
   function entryCard(j, lead) {
     const cover = j.photos[0] || { ratio: '3:2', photo: '', note: '' };
-    const what = `<span class="when">${date(j.date)} · Model ${j.camera}</span>`;
+    const what = `<span class="when">${date(j.date)} · Shot on ${j.camera}</span>`;
     if (lead) {
       return `<a class="entry-card lead" href="journal-entry.html#${j.id}">${photo(cover.photo, cover.note, cover.ratio, cover.note)}<span class="lead-text"><h2>${esc(j.title)}</h2>${what}</span></a>`;
     }
@@ -132,7 +132,7 @@
     if (!j) return;
     document.title = `${j.title} | Depth of Field | Latent`;
     main.querySelector('[data-title]').textContent = j.title;
-    main.querySelector('[data-when]').textContent = [date(j.date), `Model ${j.camera}`, j.film, j.place].filter(Boolean).join(' · ');
+    main.querySelector('[data-when]').textContent = [date(j.date), `Shot on ${j.camera}`, j.film, j.place].filter(Boolean).join(' · ');
     // Lay out: landscape wide; portraits in pairs; a portrait with no partner centered on its own.
     const shots = [];
     for (let i = 0; i < j.photos.length; i++) {
@@ -150,8 +150,8 @@
     const kind = CAMERAS[j.camera] || '';
     main.querySelector('.shot-on').innerHTML = `
       <span class="tile"><img src="img/home/lineup/lineup_${j.camera}.webp" alt="" width="662" height="494" loading="lazy"></span>
-      <span class="shot-on-text"><span class="muted">Shot on</span><strong>Model ${j.camera}</strong><span class="muted">${kind} · ${price('model-' + j.camera)}</span></span>
-      <a class="press" href="product/model-${j.camera}.html">Shop Model ${j.camera}</a>`;
+      <span class="shot-on-text"><span class="muted">Shot on</span><strong>${j.camera}</strong><span class="muted">${kind} · ${price('model-' + j.camera)}</span></span>
+      <a class="press" href="product/model-${j.camera}.html">Shop ${j.camera}</a>`;
     const i = all.indexOf(j);
     const newer = all[i - 1], older = all[i + 1];
     main.querySelector('.next').innerHTML = `
