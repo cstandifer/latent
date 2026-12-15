@@ -149,6 +149,7 @@
         cam3d = win['cam' + model];
         pull.disabled = false;
         exploreStatus.hidden = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => { frame.style.visibility = ''; }));
       } else if (tries > 200) {
         clearInterval(exWait);
         exploreStatus.textContent = 'The live camera is taking too long to load. Close this and try again.';
@@ -158,6 +159,7 @@
   function openExplore() {
     if (exFrame) return;
     exFrame = document.createElement('iframe');
+    exFrame.style.visibility = 'hidden';   // shown once the right camera is up
     exFrame.title = `Live 3D model of camera ${model}. Drag to turn.`;
     exFrame.addEventListener('load', connectExplore, { once: true });
     exFrame.src = MASTER;
