@@ -23,6 +23,10 @@
 .compare thead a { display: flex; flex-direction: column; gap: var(--space-4); text-decoration: none; color: inherit; }
 .compare .tile { display: block; margin-bottom: var(--space-12); }
 .compare .tile img { display: block; width: 100%; height: auto; }
+.compare thead a:hover { text-decoration: none; }
+.compare .tile img { transition: transform 0.3s ease; }
+.compare thead a:hover img, .compare thead a:focus-visible img { transform: translateY(calc(var(--space-8) * -1)); }
+@media (prefers-reduced-motion: reduce) { .compare .tile img { transition: none; } }
 .compare .n { font-weight: 500; font-size: var(--size-lede); }
 .compare .kind { color: var(--helper-muted); }
 .compare .go td, .compare .go th { border-bottom: 0; padding-top: var(--space-24); }
