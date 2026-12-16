@@ -381,6 +381,12 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Label | Regular | 12 | 140% | 0 |
 | Body/Lede | Regular | 20 | 140% | 0 (added Dec 8) |
 | Body/Lede Strong | Medium | 20 | 140% | 0 (added Dec 8) |
+| UI/Label Strong (added Dec 8) | Medium | 12 | 140% | 0 |
+| Mobile/Display (added Dec 8) | Medium | 36 | 100% | −2% |
+| Mobile/Body (added Dec 8) | Regular | 16 | 140% | 0 |
+| Mobile/Body Strong (added Dec 8) | Medium | 16 | 140% | 0 |
+| Mobile/Fact (added Dec 8) | Medium | 28 | 100% | as used |
+| Display/Frame count (added Dec 8) | Medium | 64 | auto | as used |
 
 ### 6.5 Grid styles
 - **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
@@ -444,8 +450,6 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Nov 22 | hardware-engineer | Rewind shaft vs viewfinder cross-section; gear-train check behind the moved lever | Accepted moving the finder, light cell and logo 2.5 mm toward the middle |
 | Nov 22 | 3d-designer (with Claude) | Applied the lever, finder, cell and logo moves; rendered two lever options; deepened the tripod thread | Chose the shorter arm (option B); approved the tripod fix |
 | Nov 22 | brand-ux-designer (Claude) | Four lo-fi checkout wireframes in Figma, an express drawer revision, Apple Pay and Shop Pay rules from their official guidelines, and their official button artwork | Chose the express drawer; moved express pay to the top of checkout only; asked for smaller pay buttons, Shop Pay beside Apple Pay, and the account checkbox (unticked); dropped discounts (section 13) |
-| Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 18) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
-| Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 18.2) |
 | Nov 22 | Claude (product page plan) | Storyboard stills for the Model 01 and 02 product pages, copy options, a strap and Gear page pattern modelled on Polaroid's strap pages, and the stills sent to a new Figma Wireframes page | Chose the scroll story per camera; rewrote or rejected several copy lines; rejected hand-drawn straps on the renders; chose Transparent header and Line footer; asked for real photos, not renders, for add-ons |
 | Nov 22 | code-builder (with Claude) | Built both product pages in `site/` and tested them in a browser at 1440 and 390 wide | Asked that scroll drive the motion directly, but slowly; approved building both pages and opening a pull request |
 | Nov 22 | code-reviewer | Read-only review of `site/` on a lighter model | Approved using a lighter model for review; findings fixed before the pull request |
@@ -453,6 +457,22 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Dec 8–9 | code-builder (Claude) | Built the express drawer checkout in `site/` (section 20) and tested the full flow in a browser at 1440 and on an iPhone 13 size | Asked for the chosen concept built on the site, the final screens moved to the hi-fi pages, and everything kept to the design system as far as Apple and Shop Pay allow |
 | Dec 8–9 | code-reviewer | Two read-only reviews of the checkout build | Findings fixed before Caitlin saw it (section 20) |
 | Dec 8–9 | design-system-designer | New and updated checkout components in both library pages, the `size/lede` token and two text styles; ran `design-system-audit` | Not yet reviewed by Caitlin |
+| Dec 8 | design-system-designer (Claude) | Audited every non-checkout hi-fi screen against the two library pages, built the missing masters (section 23), relinked the web and phone screens to them, ran `design-system-audit` and fixed its findings | Asked for the missing parts ("the component library is missing stuff like the menu") and for every hi-fi part to link to its master; review of the result pending |
+| Nov 25 | film-camera-expert | Tested the proposed line-up (rangefinder 03, SLR 04) against the market and the brief; pushed back that 03 needed more than a focus patch, that the Gen Z rangefinder claim was unsourced, and that a new $499 SLR is not plausible; offered an autofocus 03 as the alternative; then wrote the 03 and 04 spec files (section 19) | Chose rangefinder 03 and SLR 04; set the audience (Gen Z for 01 only; 02 to 04 for film lovers with taste) |
+| Nov 25 | hardware-engineer | Paper cross-sections for 03 (top plate, passes at 124 mm with 1 mm spare) and 04 (lens axis, passes with a 46 mm flange); found no current leaf or cloth focal-plane shutter supplier, CdS cells out under EU RoHS, cream not possible by anodising; recommended spec changes listed in `research/hardware/model-03.md` and `model-04.md` | Accepted all recommended spec changes (Nov 29, section 19.2) |
+| Nov 29 | film-camera-expert, hardware-engineer, 3d-designer, brand-ux-designer | Read-only review of the 03 and 04 specs before any modelling; all four asked for a two-axis explode (section 26) | Accepted all the recommendations, including ISO 25 to 800; rejected leader lines; asked for the build in one go instead of a day-by-day schedule |
+| Nov 29–30 | 3d-designer (with Claude) | Restructured the master (shared core, one model per page, explode engine), then built Models 03 and 04 with exploded views, mechanisms and a blueprint look (section 21) | Not yet reviewed by Caitlin |
+| Nov 29–30 | film-camera-expert, hardware-engineer, code-reviewer | Reviewed the 03 and 04 builds from stills and the shared code; each returned "pass with fixes", and the fixes were applied (section 21) | Not yet reviewed by Caitlin |
+| Nov 30 | 3d-designer (with Claude) | Applied Caitlin's review edits to 03 and 04 (surface, layout, then working insides, section 22) | Chose the logo treatments, kept brass, asked for the finder to explode; said the build had not considered how the cameras work |
+| Nov 30 | film-camera-expert | Ergonomics audit of all four cameras; research on how new film cameras are built (Pentax 17, Rollei 35AF, Leica); updated the 03 and 04 spec files | Asked for the audit to cover all cameras; chose to raise 02's button; chose the metal blade shutter and the three meter lights |
+| Nov 30 | hardware-engineer | Unit architecture, wind train, blade shutter fit check and the build brief for the insides (paper estimates) | Decisions as above |
+| Nov 30 | brand-ux-designer | Film cassette label spec with more clear space around the wordmark | Asked for it ("Ask brand"); not yet reviewed |
+| Nov 30 | 3d-designer | Finish pass on the insides of 03 and 04, 04 blade shutter rebuilt, frame mark centred under the capture button (section 22.5) | Set the direction ("doesn't look finished", logo under the button); review pending |
+| Nov 30 | 3d-designer | Matte pass on the insides of 03 and 04: satin metals, matte black plates, contact shade (section 22.6) | Set the direction ("very rendered and shiny"); review pending |
+| Nov 30 | 3d-designer | Edge breaks, per-finish generated textures, softer highlight and lens ring fix on the insides of 03 and 04 (section 22.7) | Chose the PBR order and asked for better texture; review pending |
+| Nov 30 | 3d-designer | Rebuilt gears (involute teeth, thin rim, turned web), brass colour, a studio for the works metals, tighter shadows (section 22.8) | Called the gears and metal fake; approved nothing yet, review pending |
+| Dec 1 | 3d-designer | Lever, shutter arm and lens brass fixes; bottoms with tripod thread and battery cap; rewind crank; hidden halves of the controls (section 22.9) | Listed each fix; review pending |
+| Dec 1 | Claude (thread), 3d-designer | Home page outline and recommendations; blueprint fade value in the 3D master (section 22.10) | Chose 03 as lead, real camera first, blueprint take-apart, no rotation on home |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -674,6 +694,9 @@ Phone companions for the remaining desktop screens (Nov 25, Caitlin's request): 
 
 AI use: Claude made every site change in `site/`, measured the scroll behaviour with scripted phone tests, built the Figma components and re-imported the frames. Copy alternatives it offered ("press. it's yours.", "wind on. take your time.") were not taken.
 
+
+---
+
 ## 20. Checkout built on the site (Dec 8–9)
 
 20. **Request:** "can we work in the checkout flow we riffed through on Figma", then "also move the finalized version to the hi fi page" and "make sure this all follows our design system (to the degree that apple and shop let us)".
@@ -690,3 +713,176 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
 21. **Request (Dec 8, after reviewing the preview):** "Change to track your order"; billing: "There should be a check box or they can fill in their shipping"; errors: "Use red. Its a different experience from the web"; placeholder prices and "[Film name]": "That's fine". Then: "01 and 02 need to get rid of view and add the 3D view button", and the whole site as one prototype.
    **Choice:** as asked. The confirmation's teal button is **Track your order**, which opens a new tracking page (`site/track-order.html`, order at "Order placed", then Packed, Shipped, Delivered). Payment has **"Billing address is the same as shipping"**, ticked by default; unticking shows the billing address fields. Errors use the new token **status/error #B3261E** (6:1 on Paper). Product pages 01 and 02 lose the View pills; **Explore in 3D** now shows on desktop too.
    **Outcome:** code on `claude/project-thread-1pmnag`; library: `status/error`, Field Error in red, new Progress step and Order progress components; checkout hi-fi screens rebuilt from library instances (the flat imports moved to Playground). Full-site prototype (Home, four camera pages, cart, checkout, confirmation, tracking): https://claude.ai/artifact/4tBDvha4QhpMAy11BGcktS. The Model 03 and 04 pages in it are stand-ins (live 3D, look, take apart, add to cart) until their product pages are designed.
+
+
+---
+
+## 21. Models 03 and 04 built, with exploded views (Nov 29–30)
+
+1. **Request:** "Also - why are you breaking this up into days? I just want you to get it done."
+   **Choice:** the schedule in section 26 (Nov 30 to Dec 7, four still gates) was dropped. Both cameras were built in one run and are shown to Caitlin together at the end.
+   **Outcome:** nine local commits on branch `claude/project-thread-sa7g74`, all in `Assets/09 Source code/Latent cameras (master).html`. Not pushed and not published: that needs Caitlin's OK.
+2. **What was built (3d-designer):**
+   - **Master restructure.** One shared core, one build function per model, and the page starts only the model named in the address (`#01` to `#04`). Stills of 01 and 02 before and after match pixel for pixel (12 of 12 views).
+   - **Explode engine.** One value from 0 to 1, so scroll or a slider can drive it. Two axes, in teardown order (section 26).
+   - **Model 03**, 124 × 76 × 34 mm, Paper or Stone plates: lens in separate groups, leaf shutter and iris as separate parts, rangefinder unit, film path.
+   - **Model 04**, 138 × 88 × 50 mm, Ink with Stone painted trim: bayonet lens, mirror box, reflex mirror, cloth curtains on drums, focusing screen, pentaprism.
+   - **Mechanisms**, each a 0 to 1 value: wind, focus, aperture, and a full shutter release (on 04 the mirror lifts and the curtains travel).
+   - **Blueprint look:** a flat line-drawing version of either camera, assembled or exploded.
+3. **Reviews, all read-only, all "pass with fixes", all fixes applied:**
+   - film-camera-expert and hardware-engineer on Model 03 (`reviews/model-03-review-fixes.md`): unit focus, shutter and iris layout, among others.
+   - The same two on Model 04 (`reviews/model-04-review-fixes.md`): thinner shoulders, a front standard for the mirror box, a 22.5° prism roof, among others.
+   - code-reviewer on the shared code (`reviews/code-review-fixes.md`): six items, applied. Two small deviations: the blueprint buffer keeps its higher-precision format because it stores depth, and the 2048 px cap applies on phones only.
+   - The review files are in the project files folder `latent-03-04-build/reviews/`, not in the repo.
+4. **Assumptions and gaps, logged on purpose:**
+   - Every internal dimension of 03 and 04 is a design estimate from reference cameras (Canonet G-III, Pentax K1000 class), not a measurement. The outer sizes and the 46.0 mm flange come from the spec files.
+   - 04's lens release styling is assumed; hardware-engineer has not re-checked the builds after the fixes.
+   - On 04, some screws and shafts pass through plates that have no holes modelled (27 pairs). Not visible assembled.
+   - Phone speed was measured only in a software renderer (03 and 04 run at about the same speed as 02 there). Not tested on a real phone.
+   - The model's teal material is #1b948d; the token `accent/shutter` is #17807B. This predates 03 and 04 and was left unchanged for Caitlin to decide.
+   - The spec files in `research/cameras/` do not yet describe the separate iris, the shutter drums or 04's moved controls. film-camera-expert owns that update.
+   - The product pages for 03 and 04 in `site/` are not started.
+   **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-final/`, `model-04-final/`, `phone/`); the `_v2` files in `model-04-final/` are the current ones.
+
+
+---
+
+## 22. Caitlin's review of Models 03 and 04, and how the cameras work (Nov 30)
+
+1. **Request:** two lists of edits, one per camera, after seeing the first build (section 21). Among them: "I like the frame logo", "The top piece and bottom pieces (metal?) don't look realistic", "The parts on the top of the camera also look fake and cartoonish", "The capture button looks hard to press", "The top right part of the camera is really busy", and, on the film label, "designed too tightly (Ask brand)".
+   **Choice:** fix all of them. Claude had shipped 03 and 04 with the wordmark only; that was a miss, not a decision.
+   **Outcome:** thin 0.8 mm plates, a rebuilt accessory shoe (shared with 02), real lens threads, film wound on a take-up spool, leatherette that peels as a front wrap and a door panel, the pentaprism drawn as black-painted glass, the colour picker removed where a model has one colour, a new film label (`film-label-spec.md`, brand-ux-designer).
+2. **Request:** "From an ergonomics perspective (is there any agent that can speak to that) it seems difficult to use", then "have them do a bigger audit on that for all cameras".
+   **Choice:** film-camera-expert audited all four (`research/cameras/ergonomics-audit.md`). 04's capture button comes out of the lever hub to a separate position further forward. Rejected: the button-in-hub layout Claude had defended as Leica-style, because the button stood 0.5 mm above a collar that turns with the lever. 04's speed dial slims from 22 to 18 mm and the frame counter moves into the lever hub. 03's button moves inboard and its counter window moves out of the corner. 02's button top rises from 4.3 to 5.5 mm (Caitlin, decision card). 01: no change.
+   **Note:** every size in the audit is an estimate fitted to the model; no maker publishes control dimensions.
+3. **Request:** "from what i can tell there is nothing driving that counter right now", "Seems like wind lever isn't connected to anything either", then: "I do need you to think about how we've designed these cameras to work - how to stick to our premise of clean aesthetic and thoughtful design, and know that many of the reference images are from older cameras so if we are thinking about newer products - there are likely better ways to design these cameras with newer technology. How the camera works is clearly not something you've considered so here is your chance to consider it."
+   **Choice:** a design premise for 03 and 04, "built to be opened": a few self-contained units on a machined chassis, opened with one Torx driver, each unit ending in a visible coupling to the next. The film transport lifts out as one bridge. Proposed by Claude, corrected by both experts. Rejected from Claude's first proposal: "sealed modules" (contradicts opening), "one screw type" (one driver is honest), and plastic gears (a buyer would distrust them; the wind train is brass on steel).
+   **Choice (Caitlin, decision cards):** Model 04's shutter becomes a mechanically timed metal blade shutter, B and 1 to 1/2000, X at 1/125, replacing the cloth shutter at 1/1000. Rejected: keeping cloth, the hardware engineer's lower-risk option. The meter needle on 03 and 04 becomes three amber lights in the finder, on two SR44 cells in place of one. Rejected: the needle, which needed a custom movement no source was found for.
+   **Choice (Caitlin, in words):** keep the brass ("it just aesthetically looks cool"), drawn as real machined brass. The finder optics explode too.
+   **Choice (Caitlin, decision cards):** 03 carries a large empty frame in line with its two windows, like 02, with LATENT only on the lens ring. 04 keeps LATENT on the prism and adds the frame under the capture button.
+   **Outcome:** `research/hardware/architecture-03-04.md` (units, wind train 24T ratchet, 36T, 28T, 12T at module 0.4, blade shutter fit check, build brief), `research/cameras/modern-architecture.md`, updated `research/cameras/model-03.md` and `model-04.md`. The master now has a working wind train, counter drive, release path, 03 rangefinder linkage and 04 mirror and blade shutter, moved by the wind, fire and focus values.
+4. **Assumptions and gaps, logged on purpose:**
+   - Every internal dimension, tooth count and position is a paper estimate. The blade shutter's 3.5 mm thickness has no source.
+   - As first built, 04's shutter arms cross the picture area while the shutter is open. Sent to hardware-engineer; not yet fixed.
+   - The counter's step and 04's small latches are animated, not truly geared. Rewind does not animate.
+   - Caitlin's reference links (teardown photos) could not be viewed: the image hosts are blocked in the build environment. Only article text was read.
+   - Section 4.4 still describes button-in-hub as "K1000 / OM-1". That is wrong (those cameras have separate buttons) and is left for Caitlin to correct.
+   - Reviews after the insides build (camera expert, hardware, code) have not been run yet.
+   **Outcome:** stills in the project files folder `latent-03-04-build/` (`model-03-edits/`, `model-04-edits/`, `insides/`).
+5. **Finish pass on the insides (Nov 30, later the same day).**
+   **Request (Caitlin):** the insides "work, but don't look finished": gears and levers read as a diagram, the brass is flat, 04's shutter is the roughest part. The frame mark should line up with the shutter button, as she asked before. The preview does not need its own 03/04 buttons, and its Rendered/Blueprint switch should not show on 01 and 02.
+   **Choice (AI, 3d-designer, within her direction):** restyle the works as machined parts (turned posts, toothed brass gears with hubs, shaped levers) rather than add parts. Rebuild 04's blade shutter to hardware-engineer's corrected pivot layout (architecture section 12.1) so the arms stay clear of the picture area. Centre the frame mark on the capture button's axis: 03's mark is 7.2 x 4.8 mm at x -47, 04's sits at x -52. Hide the enclosed works while the camera is fully closed, which removed the stray one-pixel ticks on 03's top plate.
+   **Outcome:** master commits 5995662 (03) and 6ce9177 (04). Models 01 and 02 render pixel-identical to before. Before and after stills in `latent-03-04-build/insides-finish/`. The preview follows the camera page's own 01 to 04 switch and hides its controls on 01 and 02.
+   **Still short, logged on purpose:** 03's trip rod is a plain strip; 04's shutter control block is cramped and dark; 04's mirror levers were only restyled; 04's counter step is still eased, not geared; some turned faces blow out to white; nothing is merged for speed (04 draws about 190 to 210 objects, about 170k triangles exploded) and no phone test has been run. The expert, hardware and code reviews are still to run.
+   **For code-builder:** the hidden works use `layers.mask = 0` while explode is exactly 0, set from `scene.onBeforeRender`. Picking and export code must allow for it.
+6. **Matte pass on the insides (Nov 30, evening).**
+   **Request (Caitlin):** "the insides still look very rendered and shiny."
+   **Choice (AI, 3d-designer, within her direction):** materials and light only, no geometry. Every works metal had been set as polished metal mirroring the studio. Steels and brass are now satin (roughness about 0.5 to 0.66), black plates are non-metallic matte anodise (0.76), and only gear tooth flanks, faced shaft ends and screw heads stay bright. Roughness varies slightly across each part, and parts darken where they meet (a contact shade baked once at build, no extra render pass). All finish values are judged by eye: assumptions, not measured.
+   **Outcome:** master commit 92f06e3. Models 01 and 02 and both blueprint views are pixel-identical; draw calls and triangles are unchanged. Before and after stills in `latent-03-04-build/insides-matte/`.
+   **Still short:** the inner faces of the lens rings still blow out white when the lens is apart (they share a mesh with the lens exterior); flat plates and levers have knife-sharp edges with no edge break, which is now the main reason they read as rendered. An edge-break pass (about 5 to 10k triangles) is proposed and is Caitlin's call.
+7. **Mesh, texturing, lighting, shaders on the insides (Nov 30, night).**
+   **Request (Caitlin):** the shine being gone is "a huge improvement"; now it needs better texture. She asked whether the PBR order she had just learned (mesh, texturing, lighting, shaders) would help.
+   **Choice (AI, agreed order, with one pushback):** yes, and the mesh step had been skipped, so edges came first: texture alone on knife-edged parts reads as wallpaper. In order: (1) edge breaks of about 0.1 to 0.3 mm on plates, the 03 bench, levers and bars, shaded as a soft radius at almost no triangle cost; (2) one shared generated grain texture per camera, mapped in real millimetres, giving each finish its own surface (blast on the bench and chassis, fine grain on black plates, brushed grain along stamped levers, coarser grain on sintered parts, a weave on the board, finer turning lines on posts and gears); (3) a wider, softer highlight on the works when the camera is apart; (4) the inner faces of the lens rings no longer burn out white. No photographs or external image files were used. All sizes and scales are judged by eye: assumptions.
+   **Outcome:** master commit 905d95a. Models 01 and 02 pixel-identical; draw calls unchanged; under 2,000 extra triangles per camera. All new terms are zero with the camera closed and fade in over the first 15% of the explode. Stills in `latent-03-04-build/insides-texture/`.
+   **Still short:** turned posts and pillars keep hard chamfers; some post ends shade as facets; the flex cable is flat amber; sintered grain reads coarse (orange peel) in extreme close-up; brushed grain on levers may be too strong; cast shadows are unchanged. For code-builder: new `look.exploded` hook and one extra texture per camera.
+8. **Gears and metal rebuilt (Nov 30, late night).**
+   **Request (Caitlin):** the texture pass was "a pretty minor difference"; "the gears and a lot of the metal still looks very fake."
+   **Choice (AI diagnosis, stated to her before acting):** the earlier passes treated finish when the causes were shape, colour and what the metal reflects. Fix those on one proof view (03 wind gears) first, then the rest.
+   **Found:** tooth size was already about right. The toy look came from 2.2 to 2.3 mm solid slab wheels, straight-sided teeth, lightening holes on a flat web, and a tangent bug that streaked the tooth flanks.
+   **Outcome:** master commit 303aa74. Gears now have true 20 degree involute teeth, a 1.2 mm toothed rim, a recessed turned web and a hub boss; tooth counts, centres and meshing are unchanged. Brass is deeper (0xcdb680) when apart. The works metals see their own dark studio with soft panels and black cards when the camera is apart. Shadows between thin parts are tighter. Models 01 and 02 pixel-identical; closed 03 and 04 differ by at most 11 pixels. Triangles up 6.7% (03) and 14.6% (04); draw calls unchanged. Stills in `latent-03-04-build/insides-metal/`.
+   **Assumptions:** the 1.2 mm rim and 0.6 mm web (the hardware spec says 2.5 mm wheels; kept as hub length, needs hardware-engineer), the brass colour, every lighting and roughness value.
+   **Still short:** stamped levers read flat grey; 04's shutter arms went dark; lens brass is now paler than gear brass (matching it would change the closed camera); no reflections between parts and no true shading in tooth gaps, which is the limit of a live browser model without an extra render pass.
+9. **Last realism fixes, bottoms and control depth (Dec 1).**
+   **Request (Caitlin):** finish with the three weak spots (flat grey levers, dark 04 shutter arms, lens brass paler than gear brass). Then: the bottoms of 03 and 04 need the realism of 01 and 02 (flat, no tripod thread); the rewind crank on 04 looks flat; pulled apart, most parts that stick out of the body look flat inside.
+   **Choice (AI, 3d-designer, within her direction):** match the lens brass only when the camera is apart, so the closed camera is unchanged. Model the hidden half of every through-body control rather than restyle it.
+   **Outcome:** master commits 4fc1f11 (levers, a satin steel for 04's shutter arms, lens brass matched when apart; closed 01 to 04 pixel-identical) and 6c4cc58 (geometry). Bottoms: a threaded 1/4-20 tripod bush, a turned battery cap with a real coin slot in a pressed seat, a recessed rewind release, seated Torx screws, a stepped plate edge. Rewind crank: stepped knurled knob, arm lying in a milled channel, handle on a neck, shaft and two-prong fork below. Hidden halves built for the capture button, wind lever, 04 speed dial and counter cap, hot shoe, 03 windows and eyepiece, 04 lens release and door latch; bushes and nuts inside the plates. No new part names. Models 01 and 02 pixel-identical. Stills in `latent-03-04-build/insides-final/` and `bottoms-controls/`.
+   **Cost:** about 18 to 22k more triangles per camera (over the 15k guide; exploded totals about 214k and 223k). Phone test still not run.
+   **Assumptions:** all new sizes (plate step, cap, crank, ferrules, bushes, detent plate, tripod depth 5.2 / 6.4 mm) are by eye; no feet on the plates; 03 rewind release sits at (-26, -7.4) where research says (-26, -6).
+   **Still short:** 03's window baffles are wider than the openings they explode through; strap lugs unchanged; 04's rewind release reads like a thin pin; small unrequested pixel changes near 04's hot shoe and latch when closed.
+10. **3D realism closed; home page direction; blueprint fade (Dec 1).**
+   **Choice (Caitlin):** "I think I will call this good enough": realism work on 03 and 04 stops at master 6c4cc58. Home page before the 03 and 04 product pages. Model 03 leads the home page. It opens on the real, closed camera, then comes apart in blueprint as you scroll; the real exploded view and free rotation are kept for the product page.
+   **AI contribution:** proposed the five-part home page (one camera, one line, one button; the take-apart; the four-camera lineup as stills; film photos; a quiet close), recommended 03 as the lead, opening on the real camera, and scroll-only motion on the home page. Home page design continues in its own thread.
+   **Outcome:** master commit a958931 adds `set({ blueprint: t })`, t from 0 (render) to 1 (line drawing), alongside `set({ explode })`. At 0 and at 1 the picture is pixel-identical to before on all four cameras. Stills in `latent-03-04-build/blueprint-fade/`.
+   **Known:** it is a straight cross-fade, so the dark body reads flat grey around the midpoint; the camera's framing differs by about 1.3% between scrolling down and back up (already present before this change).
+
+
+---
+
+## 23. Component library completed and hi-fi screens linked (Dec 8)
+
+Numbered 23 because open branches already use 19 to 22.
+
+1. **Request:** "I noticed the component library is missing stuff like the menu. Can you look through everything we need. Remember our atomic design and make sure you link the hifi components to their parent component."
+   **Choice:** audit every hi-fi screen except checkout (the checkout thread was editing those frames), add every missing part as a master on Component Library · Web (shared) or · Mobile (phone-only), then replace the flat parts on the screens with instances. Rejected: building new masters only and leaving screens flat, because then edits to a master would not reach the screens, which was the point of the request.
+   **Outcome (Figma file, Dec 8):**
+   - New atoms: Text link, Photo placeholder (Bone, Paper, Line), Scrim, Zone icon, Scroll progress, Hotspot ring.
+   - New molecules: Spec row, Accordion row, Camera card (Menu, Line-up, Row), Gear card (Web, Mobile), Option tile, Filter tabs, Breadcrumb, Zone row, Fact, Frame count, Photo caption, Status line. Step row gained Web variants.
+   - New organisms: Cameras menu (the missing desktop menu), Tech specs sheet, Buy panel · Web; the phone Buy panel became a set (Model 01, 02). Header nav updated to the live site's Cameras / Film / Gear / Journal.
+   - Phone page: linked copies of every shared part, set to their phone variants. No duplicate masters.
+   - Screens relinked: Product 01 and 02 (web and phone), Home (web and phone), Gear strap page and listing (web and phone). The flat originals are kept on Playground in "Flat screens before relink (Dec 9, superseded)".
+   - Five text styles added for sizes the screens already used (section 6.4).
+   - `design-system-audit` run on both library pages; what is left open is in item 2.
+2. **Left open:** Model 02 body colours are raw hex (no colour tokens yet). Sizes that hug a single line of text (17 or 20 px tall) and the 390 and 844 phone sizes are off the 8 grid. Fills on the Pill, Nav logo, Frame mark and Lockup sets were already there. The Add-on row's 26 px strap-colour indent was already there. The checkout parts (Pay button, Line item, Order progress and others) belong to the checkout thread and will be checked once it finishes.
+3. **Checkout frames (added Dec 8, after the checkout thread rebuilt them from library instances):** audited all 10 web and 11 phone checkout screens and closed the gaps it reported.
+   - New masters: Checkout header (web 1440 x 96, phone 390 x 64; mark, page name, "Back to shop", as in `site/checkout.html`), replacing the wireframe stand-ins on those screens. Or divider. Note card.
+   - Field gained Type (Text, Select) and Viewport (Web, Mobile): Select adds the chevron, and Mobile uses 16 px input text (so iOS doesn't zoom). Phone checkout fields and the State selects now use them.
+   - Order summary is now a set: Web (16 under the title and between items, as on the site) and Mobile (350 wide, phone line items, 16 px total), used on the phone confirmation and tracking screens. Order summary bar Open lost its bottom border, as on the site.
+   - Text style Mobile/Display (Medium 36) for phone page titles.
+   - Left as local layout on purpose: the drawers box, the billing address group, the "What happens next" list and the phone order summary panel. They are arrangements of library instances whose contents change per step, so a master would only hide them.
+
+
+---
+
+## 24. Film and gear, and Depth of Field, as placeholder pages (Dec 13)
+
+24. **Request:** "Can we bring together all the pages we've spec'd already? The category page and product pages for things like gear into the prototype... Journal needs a placeholder page too. Think like a blog but more a photo journal."
+   **Choice (plan approved Dec 13):** pages in the coded site, matched to the Figma Gear listing and Strap page; no new Figma screens. One Film and gear grid (the sitemap's "Accessories, one grid") with All, Film and Gear tabs; one shared product page for every item (sitemap: "one shared template"); Depth of Field as a photo-led grid with only a title and date per entry, and one entry template that is mostly photos. Everything editable is in one data file, `site/js/catalog.js`. Left out on purpose: About, FAQ, Support and the 404 page (not asked for; empty pages add clicks without adding to the story).
+   **Outcome:** `site/shop.html`, `site/shop-item.html`, `site/journal.html`, `site/journal-entry.html`, `site/js/catalog.js`, `site/js/pages.js`, `site/css/pages.css` (PR #11). Header Film, Gear and Journal, footer Depth of Field and Order lookup, and "See all film and gear" now lead somewhere. Assumed prices: black and white film 3 rolls $36, cable release $16, lens cap $12. Black and white film was added because the sitemap lists "Color, black and white". Photos are labelled Paper boxes; the seven journal entries' titles, dates and photo notes are stand-ins. Prototype republished: https://claude.ai/artifact/4tBDvha4QhpMAy11BGcktS.
+   **AI use:** Claude planned, built and screenshot-tested the pages at 1440 and 390; the code-reviewer agent reviewed them, and its four fixes (focus after a page change, one link per card, named color dots, sizes on tokens) were applied.
+
+
+---
+
+## 25. Hi-fi frames brought up to the final site (Dec 15)
+
+**Decision (Caitlin):** build the full set of missing hi-fi frames, web and mobile, before the deadline, and add the Journal card to the library. Nothing else needed to move to the library.
+
+**What changed in Figma** (file gIOOgP0GiWYZhh5O3QkCx5):
+- Hi-Fi Wireframes - Web: Model 03 and Model 04 scroll stories (7 frames each: landing, turn, finder or taken apart, negative, print, add-ons and buy), Film and gear (all items, film item page), Depth of Field (journal, entry), Home · 7 Depth of Field and footer. Model 01/02 landing frames lost View, Wind on/Rewind and the drag hint and gained Explore in 3D, matching the site.
+- Hi-Fi Wireframes - Mobile: the same set at 390, with the phone changes (no landing tagline on 03/04, Explore in 3D bottom centre, Add accessories drawer button).
+- Component Library · Web: new Journal card variant set (Standard 3:2, Standard 2:3, Lead) in Molecules; linked copy on Component Library · Mobile.
+- Playground: superseded frames (old home photo/close screens, old gear listing, 01/02 landing before Dec 15) moved into "Superseded Dec 15", not deleted.
+
+**AI use:** Claude captured each page state from the prototype in a headless browser, rebuilt the frames in Figma from library instances (header, footer, buttons, gear and journal cards, text styles and colour variables), and audited them for overflow, unbound colours and generic layer names. Scroll-story backgrounds are flattened screenshots of the real renders; the 04 light-path frames use the stills, because the full frame sequence was too large to pull.
+
+
+---
+
+## 26. Plan for the Model 03 and 04 exploded views (Nov 29)
+
+Numbered 26 when the branches were merged on Dec 15, because 20 was already the checkout. In time it comes before 21.
+
+1. **Request:** "Let's design 03 and 04's exploded view, with realistic specs, construction, and design. It's important that these are done correctly and look the best of all the cameras as they will be the feature of the website. They should both also have the 3D action of 01 and 02. Before you design anything, refer to agents for clarity and accuracy and tell me what your plan is."
+   **Finding:** 01 and 02 have no working exploded view. Their "3D action" is the product-page scroll story (`site/js/product.js`). The master only holds an unused explode list for 02, so the explode engine is new work. It is not being added to 01 or 02 (Dec 8 freeze).
+   **Choice (Caitlin, Nov 29: "i agree with you recommendations"):**
+   - **Explode on two axes:** the lens and back move on z, the top plate and finder stack on y, the bottom on −y, in real teardown order. Rejected: the specs' front-to-back-only explode, because it drags the top plate through the lens and leaves 04's prism behind its mirror. All four agents raised this.
+   - **Labels:** part names go in a list beside the camera, and the selected group brightens in 3D. Rejected: leader lines and numbered labels over the 3D (Caitlin: "i don't like the leader lines"), which are her existing no-overlay and no-numbered-label rules.
+   - **Strap lugs and a few visible screws:** bottom plate and 04 mount ring; the rest show only when exploded.
+   - **04 Stone trim:** paint, for an exact token match. Rejected: bead-blasted clear anodise, because the colour may miss Stone.
+   - **03 ISO:** 25 to 800. Rejected: 1600, because in sun the camera runs out of speed and aperture by about 2 stops.
+   - **Finder view:** skipped (rangefinder patch, split image), to save time.
+   - **Parts added on agent advice:** 03's iris as a separate part from its leaf shutter (Canonet G-III repair manual parts list), and 04's shutter drums. The 04 mirror-box/drum clash is fixed with 7 mm drums at x ±24.5 and the box rear face at z −11 (hardware estimate).
+   - **Inspiration: the Hello World Microduck Build Lab.** Taken from it: Assembled, Exploded and Blueprint states; a drag slider for the explode in Explore 3D; a parts panel; specs that link to their sources.
+   **Outcome:** plan doc "Models 03 and 04: exploded view plan" (https://claude.ai/artifact/Tij2rSDCKLE9sgz22ZvVvz). Build schedule Nov 30 to Dec 7, with still gates Dec 1, 3, 6 and 7. Built on the product-page branch, because it changes the master.
+   **AI use:** film-camera-expert, hardware-engineer, 3d-designer and brand-ux-designer each reviewed the specs (read-only). Claude wrote the plan.
+
+
+---
+
+## 27. Repo made public, with a README (Dec 15)
+
+1. **Request:** "can we make the github public and write a readme", then "Yup update this all", "Screenshots would be good in the Readme" and "Make sure the prototype has a link in the git".
+   **Checked first:** full history of all 15 branches scanned for keys, tokens and .env files (none). Images are our own renders, boards and screenshots, AI tests, and Unsplash photos (Caitlin confirmed all were free downloads, not Unsplash+). The only personal detail in history is the SVA commit email.
+   **Choice:** before going public, bring `main` up to the reviewed prototype: merge the open branches (01/02 updates, Film and gear, Depth of Field, compare, checkout, 03/04 3D and product pages), add the home page (until now only a backup outside git), and apply the prototype's changes to the repo sources (shared cart and add-on prices on 03/04, 03/04 in the 01/02 camera menus, no "Model" on screen, closer zoom when pulled apart). 01 and 02 keep the master they were built on, as `site/camera-01-02.html`, as in the prototype. Section 20 was used twice across branches; the exploded-view plan became section 26.
+   **Outcome:** README with screenshots (`docs/screenshots/`), credits and the prototype link, which is also the repo's website link. Not included: 04's 26 MB frame packs, which exist only in the prototype, so the repo's 04 page shows its stills. No open-source license (all rights reserved).
+   **AI use:** Claude ran the scans, merged the branches, ported the prototype's changes, took the screenshots in a headless browser and wrote the README.

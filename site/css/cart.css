@@ -69,3 +69,9 @@ dialog.sheet[open]::backdrop { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet, dialog.sheet::backdrop { transition: none; }
 }
+
+/* Quantity beside Add to cart in a buy area (js/cart.js). */
+.buy-row { display: flex; align-items: center; gap: var(--space-16); }
+.buy-row .press { flex: 1; min-width: 0; }
+.buy-row .qty { flex: none; margin-top: 0; height: var(--space-48); }
+.buy-row .qty button { height: var(--space-48); }

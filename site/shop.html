@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Film and gear | Latent</title>
+<meta name="description" content="Film, straps, cases and extras for Latent cameras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/cart.css">
+</head>
+<body id="top" data-root="" data-header="site">
+<header class="site-header">
+  <a class="mark" href="index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <div class="right">
+    <nav aria-label="Main">
+      <details class="cameras">
+        <summary>Cameras</summary>
+        <ul><li><a href="product/model-01.html"><span class="tile"><img src="img/home/lineup/lineup_01.webp" alt="" width="662" height="494" loading="lazy"></span><span class="what"><span class="n"><span class="visually-hidden">Model </span>01</span><span class="kind">Half-frame</span><span class="price">$79</span></span></a></li><li><a href="product/model-02.html"><span class="tile"><img src="img/home/lineup/lineup_02.webp" alt="" width="662" height="494" loading="lazy"></span><span class="what"><span class="n"><span class="visually-hidden">Model </span>02</span><span class="kind">Zone-focus compact</span><span class="price">$179</span></span></a></li><li><a href="product/model-03.html"><span class="tile"><img src="img/home/lineup/lineup_03.webp" alt="" width="662" height="494" loading="lazy"></span><span class="what"><span class="n"><span class="visually-hidden">Model </span>03</span><span class="kind">Rangefinder</span><span class="price">$299</span></span></a></li><li><a href="product/model-04.html"><span class="tile"><img src="img/home/lineup/lineup_04.webp" alt="" width="662" height="494" loading="lazy"></span><span class="what"><span class="n"><span class="visually-hidden">Model </span>04</span><span class="kind">Manual SLR</span><span class="price">$499</span></span></a></li></ul>
+      </details>
+      <a href="shop.html#film" data-filter="film">Film</a>
+      <a href="shop.html#gear" data-filter="gear">Gear</a>
+      <a href="journal.html">Journal</a>
+      <button class="cart-link" type="button" data-open="cart">Cart (<span data-cart-count>0</span>)</button>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main" data-page="shop">
+  <div class="shop-head">
+    <h1 class="display">Film and gear</h1>
+    <nav class="tabs" aria-label="Show">
+      <a href="shop.html#all" data-filter="all">All</a>
+      <a href="shop.html#film" data-filter="film">Film</a>
+      <a href="shop.html#gear" data-filter="gear">Gear</a>
+    </nav>
+  </div>
+  <ul class="grid cards"></ul>
+</main>
+
+<footer class="site-footer">
+  <a class="mark" href="index.html" aria-label="Latent, home"><svg aria-hidden="true" width="30" height="20" viewBox="0 0 240 160" fill="none"><path d="M1 41V1H41M199 1H239V41M239 119V159H199M41 159H1V119" stroke="currentColor" stroke-width="12"/></svg></a>
+  <ul>
+    <li><a href="compare.html">Compare cameras</a></li>
+    <li><a href="#top">Support</a></li>
+    <li><a href="track-order.html">Order lookup</a></li>
+    <li><a href="journal.html">Depth of Field</a></li>
+    <li><a href="#top">Instagram</a></li>
+    <li><a href="#top">Privacy Policy</a></li>
+  </ul>
+  <span class="copy">&copy; 2026 Latent</span>
+</footer>
+
+<dialog class="sheet cart" id="cart" aria-labelledby="cart-title">
+  <header><h2 id="cart-title">Cart<span data-count></span></h2><button class="close" type="button" aria-label="Close cart">&times;</button></header>
+  <div data-empty><p>Your cart is empty.</p></div>
+  <div data-full hidden>
+    <ul class="cart-lines"></ul>
+    <div class="cart-foot">
+      <p class="cart-total"><span>Subtotal</span><span data-subtotal></span></p>
+      <p class="muted">Free shipping. Tax at checkout.</p>
+      <a class="press" href="checkout.html">Check out</a>
+    </div>
+  </div>
+</dialog>
+<!-- Names, copy, photos and journal entries: js/catalog.js. Prices: js/cart.js. -->
+<script src="js/catalog.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/site.js"></script>
+<script src="js/pages.js"></script>
+</body>
+</html>

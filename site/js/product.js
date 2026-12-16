@@ -73,6 +73,7 @@
         clearInterval(wait);
         applyLook();
         hookFocus(win['cam' + model]);
+        watchShutterTaps();
         body.classList.add('cam-ready');
       } else if (tries > 200) {
         clearInterval(wait);
@@ -83,6 +84,63 @@
   if (frame) {
     const ready = () => { try { return frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentWindow.location.href !== 'about:blank'; } catch (e) { return true; } };
     if (ready()) connectCamera(); else frame.addEventListener('load', connectCamera, { once: true });
+  }
+
+  /* ---------- Tap the shutter button ----------
+     A tap (not a drag) that lands on the shutter button presses it. Taps are read from the page and from inside the
+     camera page, because the stage only takes input on the desktop landing and in Explore; on a phone the tap reaches
+     the page instead. The target grows to at least 48 px so a finger can find it. */
+  function shutterHit(x, y) {
+    if (!camDoc || !cam3 || !body.classList.contains('cam-ready')) return false;
+    const obj = partObject('Shutter release');
+    const canvas = camDoc.querySelector(`#cam-${model} canvas`);
+    if (!obj || !canvas) return false;
+    const fr = frame.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+    const sx = fr.width / (frame.clientWidth || fr.width), sy = fr.height / (frame.clientHeight || fr.height);
+    const left = fr.left + cr.left * sx, top = fr.top + cr.top * sy, w = cr.width * sx, h = cr.height * sy;
+    const box = partOnStage(obj);
+    if (!box) return false;
+    const cx = left + box.u * w, cy = top + box.v * h;
+    const hw = Math.max(24, box.w * w / 2), hh = Math.max(24, box.h * h / 2);
+    return Math.abs(x - cx) <= hw && Math.abs(y - cy) <= hh;
+  }
+  function watchTaps(doc, toPage) {
+    let down = null;
+    doc.addEventListener('pointerdown', (e) => { down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+    doc.addEventListener('pointerup', (e) => {
+      const d = down; down = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 500) return;
+      if (e.target.closest && e.target.closest('a, button, input, label, select, summary, dialog, .site-header')) return;
+      const [x, y] = toPage(e.clientX, e.clientY);
+      if (shutterHit(x, y)) pressShutter();
+    }, true);
+    doc.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons) return;
+      const [x, y] = toPage(e.clientX, e.clientY);
+      const over = shutterHit(x, y);
+      doc.documentElement.style.cursor = over ? 'pointer' : '';
+    }, { passive: true });
+  }
+  function watchShutterTaps() {
+    watchTaps(document, (x, y) => [x, y]);
+    watchTaps(camDoc, (x, y) => {
+      const fr = frame.getBoundingClientRect();
+      return [fr.left + x * fr.width / (frame.clientWidth || fr.width), fr.top + y * fr.height / (frame.clientHeight || fr.height)];
+    });
+  }
+
+  /* Near, Middle, Far can be pressed: the page scrolls to that zone's part of the section, and the scroll does the rest. */
+  for (const zone of $$('.chapter.zone')) {
+    const rows = $$('.zones > li', zone);
+    rows.forEach((row, i) => {
+      row.setAttribute('role', 'button'); row.tabIndex = 0;
+      const go = () => {
+        const top = zone.getBoundingClientRect().top + window.scrollY, span = Math.max(1, zone.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: top + span * (i + 0.5) / rows.length, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      };
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
   }
 
   /* ---------- Controls shared by the landing rail and the buy area ---------- */
@@ -142,7 +200,7 @@
     const step = (now) => {
       const t = Math.min(1, (now - t0) / 700);
       const k = Math.sin(Math.PI * t);
-      btn.position.y = y0 - 2.4 * k;
+      btn.position.y = y0 - (model === '02' ? 1.4 : 2.4) * k;   // 02's button is shorter, so it travels less
       btn.scale.setScalar(1 - 0.12 * k);
       camApi.set({});   // asks the camera page to draw a new frame
       if (t < 1) requestAnimationFrame(step); else btn.userData.pressing = false;
@@ -281,6 +339,38 @@
 
   function setIndex(items, index) { items.forEach((el, i) => el.classList.toggle('is-on', i === index)); }
 
+  /* Zone focus (Model 02): the distance scale and the focus ring turn so the picked distance meets the index mark.
+     The numbers are engraved at set angles on the master (1 at -40, 1.5 at -18, 3 at 4, infinity at 26 degrees). */
+  let focusNow = null, focusAnim = 0;
+  function focusParts() {
+    const scale = partObject('Distance scale'), ring = partObject('Focus ring');
+    if (!scale || !ring) return null;
+    const list = [scale, ring];
+    // the engraved numbers are a plain mesh beside the scale, not a named part: the label that sits on the scale's length
+    for (const o of scale.parent.children) {
+      if (!o.isMesh || !o.geometry) continue;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox, z0 = b.min.z + o.position.z, z1 = b.max.z + o.position.z;
+      if (z0 > 10.2 && z1 < 13.7 && (b.max.x - b.min.x) > 38) list.push(o);
+    }
+    return list;
+  }
+  function turnFocus(deg) {
+    const parts = focusParts();
+    if (!parts || !camApi) return;
+    const to = deg * Math.PI / 180, from = focusNow === null ? to : parts[0].rotation.z, t0 = performance.now();
+    focusNow = to;
+    const id = ++focusAnim;
+    const step = (now) => {
+      if (id !== focusAnim) return;
+      const t = reduceMotion.matches ? 1 : Math.min(1, (now - t0) / 450), e = t * t * (3 - 2 * t);
+      for (const o of parts) o.rotation.z = from + (to - from) * e;
+      camApi.set({});
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   const scenes = {
     zone(el, p) {
       const i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
@@ -290,6 +380,14 @@
       setIndex(rows, i);
       setIndex($$('.progress span', el), i);
       for (const out of $$('[data-zone-dist]', el)) out.textContent = rows[i].dataset.dist;
+      // The picture follows the zone, and the lens turns to it.
+      const shot = $('.zone-photo img', el);
+      if (shot && rows[i].dataset.photo) {
+        shot.src = rows[i].dataset.photo; shot.alt = rows[i].dataset.alt || '';
+        shot.style.objectPosition = rows[i].dataset.pos || '';
+        const by = $('.zone-photo [data-credit]', el); if (by) by.textContent = rows[i].dataset.credit || '';
+      }
+      turnFocus(Number(rows[i].dataset.turn || 0));
     },
     advance(el, p) {
       const step = clamp(p * 4.4, 0, 4);
@@ -458,7 +556,7 @@
     const pressed = $(`[data-set="${colorKey}"][aria-pressed="true"]`);
     const shot = pressed ? $(`.buy-shot img[data-shot="${pressed.dataset.value}"]`) : null;
     const img = shot ? shot.getAttribute('src').split('../').pop() : `img/model-${model}.png`;
-    Cart.add({ sku: `model-${model}`, name: `Model ${model}`, meta: pressed ? pressed.dataset.name : '', img });
+    Cart.add({ sku: `model-${model}`, name: (model + ' ' + ({ '01': 'Half-frame', '02': 'Zone-focus compact', '03': 'Rangefinder', '04': 'Manual SLR' }[model] || '')).trim(), meta: pressed ? pressed.dataset.name : '', img });
     if (withAddons) for (const a of chosenAddons()) Cart.add(a);
     Cart.set('shop', `product/model-${model}.html`);
     openSheet(cart);

@@ -1,0 +1,20 @@
+/* Latent: the add-ons drawer on a phone, and the hold at the bottom of the buy area (see js/buy-drawer.js). */
+.buy-panel [hidden], .addons-open[hidden] { display: none !important; }
+.addons-open {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: calc(var(--space-8) * 7);
+  padding: 0; background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-size: var(--size-body); font-weight: 500; color: var(--ink); text-align: left;
+}
+.addons-open .n { font-weight: 400; color: var(--helper-muted); }
+.addons-open .n:empty::after { content: "+"; color: var(--ink); }
+.addons-sheet .addons-done {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--space-48); margin-top: var(--space-32);
+  border: 0; border-radius: var(--radius-full); background: var(--ink); color: var(--paper); font-size: var(--size-button); font-weight: 500;
+}
+@media (max-width: 760px) {
+  /* a drawer that rises from the bottom, as tall as its list */
+  dialog.addons-sheet { margin: auto 0 0; width: 100vw; height: auto; max-height: 86dvh; padding: var(--space-24) var(--margin) var(--space-32); }
+}
+/* Buy area hold (pages without their own): sticky with its bottom on the bottom of the screen, and one more screen of page after it. */
+main > section.buy[data-hold] { position: sticky; top: var(--hold-top, 0px); }
+main:has(> section.buy[data-hold])::after { content: ""; display: block; height: 100vh; }
