@@ -381,6 +381,12 @@ Specs are taken from each page's caption and part labels. Models 03 and 04 ($499
 | UI/Label | Regular | 12 | 140% | 0 |
 | Body/Lede | Regular | 20 | 140% | 0 (added Dec 8) |
 | Body/Lede Strong | Medium | 20 | 140% | 0 (added Dec 8) |
+| UI/Label Strong (added Dec 8) | Medium | 12 | 140% | 0 |
+| Mobile/Display (added Dec 8) | Medium | 36 | 100% | −2% |
+| Mobile/Body (added Dec 8) | Regular | 16 | 140% | 0 |
+| Mobile/Body Strong (added Dec 8) | Medium | 16 | 140% | 0 |
+| Mobile/Fact (added Dec 8) | Medium | 28 | 100% | as used |
+| Display/Frame count (added Dec 8) | Medium | 64 | auto | as used |
 
 ### 6.5 Grid styles
 - **Grid/Desktop 1440:** 12 columns, gutter 24, margin 48.
@@ -453,6 +459,7 @@ Added Nov 18, 2026. Each agent adds a row with the `log-decision` skill. The age
 | Dec 8–9 | code-builder (Claude) | Built the express drawer checkout in `site/` (section 20) and tested the full flow in a browser at 1440 and on an iPhone 13 size | Asked for the chosen concept built on the site, the final screens moved to the hi-fi pages, and everything kept to the design system as far as Apple and Shop Pay allow |
 | Dec 8–9 | code-reviewer | Two read-only reviews of the checkout build | Findings fixed before Caitlin saw it (section 20) |
 | Dec 8–9 | design-system-designer | New and updated checkout components in both library pages, the `size/lede` token and two text styles; ran `design-system-audit` | Not yet reviewed by Caitlin |
+| Dec 8 | design-system-designer (Claude) | Audited every non-checkout hi-fi screen against the two library pages, built the missing masters (section 23), relinked the web and phone screens to them, ran `design-system-audit` and fixed its findings | Asked for the missing parts ("the component library is missing stuff like the menu") and for every hi-fi part to link to its master; review of the result pending |
 
 ### 10.1 The agent team
 | Agent | Domain |
@@ -690,6 +697,28 @@ AI use: Claude made every site change in `site/`, measured the scroll behaviour 
 21. **Request (Dec 8, after reviewing the preview):** "Change to track your order"; billing: "There should be a check box or they can fill in their shipping"; errors: "Use red. Its a different experience from the web"; placeholder prices and "[Film name]": "That's fine". Then: "01 and 02 need to get rid of view and add the 3D view button", and the whole site as one prototype.
    **Choice:** as asked. The confirmation's teal button is **Track your order**, which opens a new tracking page (`site/track-order.html`, order at "Order placed", then Packed, Shipped, Delivered). Payment has **"Billing address is the same as shipping"**, ticked by default; unticking shows the billing address fields. Errors use the new token **status/error #B3261E** (6:1 on Paper). Product pages 01 and 02 lose the View pills; **Explore in 3D** now shows on desktop too.
    **Outcome:** code on `claude/project-thread-1pmnag`; library: `status/error`, Field Error in red, new Progress step and Order progress components; checkout hi-fi screens rebuilt from library instances (the flat imports moved to Playground). Full-site prototype (Home, four camera pages, cart, checkout, confirmation, tracking): https://claude.ai/artifact/4tBDvha4QhpMAy11BGcktS. The Model 03 and 04 pages in it are stand-ins (live 3D, look, take apart, add to cart) until their product pages are designed.
+
+## 23. Component library completed and hi-fi screens linked (Dec 8)
+
+Numbered 23 because open branches already use 19 to 22.
+
+1. **Request:** "I noticed the component library is missing stuff like the menu. Can you look through everything we need. Remember our atomic design and make sure you link the hifi components to their parent component."
+   **Choice:** audit every hi-fi screen except checkout (the checkout thread was editing those frames), add every missing part as a master on Component Library · Web (shared) or · Mobile (phone-only), then replace the flat parts on the screens with instances. Rejected: building new masters only and leaving screens flat, because then edits to a master would not reach the screens, which was the point of the request.
+   **Outcome (Figma file, Dec 8):**
+   - New atoms: Text link, Photo placeholder (Bone, Paper, Line), Scrim, Zone icon, Scroll progress, Hotspot ring.
+   - New molecules: Spec row, Accordion row, Camera card (Menu, Line-up, Row), Gear card (Web, Mobile), Option tile, Filter tabs, Breadcrumb, Zone row, Fact, Frame count, Photo caption, Status line. Step row gained Web variants.
+   - New organisms: Cameras menu (the missing desktop menu), Tech specs sheet, Buy panel · Web; the phone Buy panel became a set (Model 01, 02). Header nav updated to the live site's Cameras / Film / Gear / Journal.
+   - Phone page: linked copies of every shared part, set to their phone variants. No duplicate masters.
+   - Screens relinked: Product 01 and 02 (web and phone), Home (web and phone), Gear strap page and listing (web and phone). The flat originals are kept on Playground in "Flat screens before relink (Dec 9, superseded)".
+   - Five text styles added for sizes the screens already used (section 6.4).
+   - `design-system-audit` run on both library pages; what is left open is in item 2.
+2. **Left open:** Model 02 body colours are raw hex (no colour tokens yet). Sizes that hug a single line of text (17 or 20 px tall) and the 390 and 844 phone sizes are off the 8 grid. Fills on the Pill, Nav logo, Frame mark and Lockup sets were already there. The Add-on row's 26 px strap-colour indent was already there. The checkout parts (Pay button, Line item, Order progress and others) belong to the checkout thread and will be checked once it finishes.
+3. **Checkout frames (added Dec 8, after the checkout thread rebuilt them from library instances):** audited all 10 web and 11 phone checkout screens and closed the gaps it reported.
+   - New masters: Checkout header (web 1440 x 96, phone 390 x 64; mark, page name, "Back to shop", as in `site/checkout.html`), replacing the wireframe stand-ins on those screens. Or divider. Note card.
+   - Field gained Type (Text, Select) and Viewport (Web, Mobile): Select adds the chevron, and Mobile uses 16 px input text (so iOS doesn't zoom). Phone checkout fields and the State selects now use them.
+   - Order summary is now a set: Web (16 under the title and between items, as on the site) and Mobile (350 wide, phone line items, 16 px total), used on the phone confirmation and tracking screens. Order summary bar Open lost its bottom border, as on the site.
+   - Text style Mobile/Display (Medium 36) for phone page titles.
+   - Left as local layout on purpose: the drawers box, the billing address group, the "What happens next" list and the phone order summary panel. They are arrangements of library instances whose contents change per step, so a master would only hide them.
 
 ## 24. Film and gear, and Depth of Field, as placeholder pages (Dec 13)
 
