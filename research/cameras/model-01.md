@@ -3,6 +3,8 @@
 Owner: film-camera-expert. Written Nov 19, 2026, on branch `research/model-01-02-checks`.
 Scope: an accuracy check of Model 01's specs and features as built. Nothing was changed outside `research/cameras/`.
 
+> **Change note, Nov 30, 2026.** One correction only: this file described the shutter button inside the lever's pivot as the "K1000 / OM-1" layout. That is wrong. On the K1000 and OM-1 the release is a separate button (verified, `ergonomics-audit.md` 4.2). Corrected in section 2, row 15 of section 3, and section 6. Model 01 keeps its coaxial button; only the attribution changes. Project Record 4.4 carries the same claim and is Caitlin's to correct.
+
 **Labels used**
 - **Verified**: a cited source says so.
 - **Typical**: true of most cameras of this type, but not checked against a primary source in this pass.
@@ -50,10 +52,10 @@ The modern Kodak Ektar H35 is the right reference for Model 01. It is a half-fra
 | $49.99 | Reto/Kodak store page | verified (Nov 2026 page) |
 | Battery door position | 135compact (H35N): on the edge. The manuals.plus text says both "side" and "rear". | unknown for the H35. The H35N's is on the edge. |
 
-### Pentax K1000 and Olympus OM-1 (top-plate layout and lever references)
+### Pentax K1000 and Olympus OM-1 (lever references; not a precedent for the button-in-hub layout, corrected Nov 30)
 - **K1000**: "Ratchet-type rapid-wind lever. 160° throw and 10° play". Rewind button on the bottom. Counter resets automatically. Source: K1000 manual (Pacific Rim Camera PDF 00027); Ken Rockwell. **Verified.**
 - **OM-1 (M-1)**: "Winding angle 150°", "Play angle 30°", single or multiple strokes. Source: Olympus M-1 brochure (alanwood.net). **Verified.** The OM-1N reworked the advance lever (Wikipedia). The OM-1N's stroke figure was not found in this pass, so it is **unknown**.
-- Shutter button sitting inside the lever's pivot (the layout chosen in record 4.4): **typical** of these cameras from photographs. No text source in this pass states it. To confirm, check the nomenclature figure in the K1000 manual (Pacific Rim PDF 00027).
+- Shutter button sitting inside the lever's pivot (the layout chosen in record 4.4): **not the K1000 or OM-1 layout. Corrected Nov 30.** This line used to call it typical of these cameras from photographs; that was wrong. The K1000, OM-1 and FM2 manuals list the shutter button and the film advance lever as separate controls, and the FM2 manual puts the index finger on one and the thumb on the other (**verified**, `ergonomics-audit.md` 4.2). A coaxial release is a real layout on other cameras: the Nikon F3, F100 and EM, credited to the Contax II/III (photrio thread, **secondary**); the Leica M also (typical, from photographs). On Model 01 it works because the button is mid-depth, large and in a fixed collar (`ergonomics-audit.md` section 1).
 
 ### Canon Demi (1963): a real half-frame with a top lever
 - Half-frame, 24 × 18 mm. Top lever advance, given as "145 single or partial strokes with extra 20 stroke". The degree signs appear to be lost in the page, so read this as about 145° plus a 20° stand-off, and confirm. Source: Canon Camera Museum. **Verified (the degree units are my reading).**
@@ -77,7 +79,7 @@ The modern Kodak Ektar H35 is the right reference for Model 01. It is a half-fra
 | 12 | Flash slide switch under the flash ("Slide right to charge") | Plausible deviation. The H35 uses a ring around the lens. | typical | A deliberate, harmless deviation. The H35's ring is criticised as easy to leave on, which drains the battery (TechRadar), so a slide with a clear off position is arguably better. |
 | 13 | AAA "loaded upright through a coin-slot cap" | **Questionable.** Coin-slot screw caps are typical for coin and lithium cells (LR44, CR2). For a 44.5 mm AAA, an end cap would work, but I found no film-camera precedent. The H35N's door is on the edge (135compact). | assumed | AAA (IEC LR03): Ø 10.50 mm max, 44.50 mm max height (Energizer EN92 datasheet). The 13.5 mm cap ring clears the diameter. Upright at x = −13, z = 7, the cell spans x −18.25 to −7.75 and y 0 to about 47. That puts it right beside the light path: an 18 × 24 gate centred on the lens (x = 2) has its edge at about x = −7, leaving about 0.75 mm with no wall (calc, and the gate position is assumed). **Hand to hardware-engineer** as the blocking packaging assumption before anyone defends this in a crit. |
 | 14 | Upright viewfinder | Correct. The finder frame should be portrait when the camera is held level, because half-frame images are portrait. | verified (Decaf Journal on the H35) | The finder sits directly above the lens, so there is no sideways parallax, only vertical. That is good. A simple optical finder is typical (B&H: "Optical"). |
-| 15 | Advance **lever** around the shutter button | A deliberate deviation from the H35 (thumbwheel), logged in record 4.4 (K1000 / OM-1 layout). Fine as design. | verified (H35 uses a wheel), typical (levers on half-frame: Canon Demi, Pen FT) | No fix. This is a design choice that is already logged. |
+| 15 | Advance **lever** around the shutter button | A deliberate deviation from the H35 (thumbwheel), logged in record 4.4. Fine as design. **Corrected Nov 30:** record 4.4 and this row called it the "K1000 / OM-1 layout"; those cameras have a separate release. The coaxial precedent is the Nikon F3, F100 and EM. | verified (H35 uses a wheel; K1000, OM-1 and FM2 release separate from the lever, manuals via `ergonomics-audit.md` 4.2), secondary (F3, F100, EM coaxial, photrio), typical (levers on half-frame: Canon Demi, Pen FT) | No fix to the model. The wording in record 4.4 is Caitlin's to correct. |
 | 16 | Lever stroke about 70° "because half-frame moves the film half as far" (record 4.4 step 3, step 6 of 4.8) | **The stated reason is wrong; the number is acceptable.** Stroke angle is set by the gear train and by ergonomics, not by how far the film moves. Real levers: K1000 160°, OM-1 150°, and the half-frame Canon Demi about 145°. A half-frame advance is half the film length (4 perforations instead of 8, which is typical), but a designer can gear that to any stroke. | verified (K1000, OM-1, Demi), typical (perforation count) | 70° is shorter than any reference I found. It isn't impossible, but it reads "toy" to anyone who has used a lever-wind camera. Two options. (a) Keep 70° and change the record's reasoning to "a short stroke chosen for a small camera". (b) Go to about 120–140°, closer to real levers. Either way, a 10–30° stand-off (K1000 10°, OM-1 30°) would help the thumb catch the lever. Today the lever parks flat with no stand-off. Owner: **3d-designer** (`OUT = REST + 1.25`, line 807) if Caitlin picks (b). Caitlin or the record owner for the wording in (a). |
 | 17 | Rewind crank on the bottom | Correct for this class | verified (H35: handle on the bottom, per TechRadar and 135compact) | The Trip 35 and K1000 put the crank on top. Bottom placement is right for the H35 class. The crank sits at x = 33, which is the cassette side (opposite the advance). That is consistent. |
 | 18 | Rewind animation: two turns | Demo only | — | Rewinding a real 36-exposure roll takes many more turns. That's fine for an animation. Don't claim "two turns" in copy. |
@@ -109,7 +111,7 @@ What should *not* change: the 22 mm f/9.5 two-element lens, 1 m to infinity, AAA
 ## 6. Open unknowns and how to resolve them
 - Whether the H35 has a tripod socket, and where its battery door is: check a physical unit or the Reto PDF manual (manualshive blocked automated access).
 - The H35's frame counter range: same.
-- The K1000 and OM-1 shutter-in-lever layout: check the nomenclature figure in the K1000 manual (Pacific Rim PDF 00027) and the OM-1 manual (cameramanuals.org PDF, which had no text layer when fetched).
+- ~~The K1000 and OM-1 shutter-in-lever layout~~ **Closed Nov 30:** there is no such layout on those cameras; their manuals list the release and the lever separately (verified, `ergonomics-audit.md` 4.2). Still unknown: where exactly each sits (the manuals give no positions), and whether the Leica M's release collar turns with its lever. Handle one, or read a repair manual.
 - The Canon Demi lever units: confirm "145°" against a Demi manual.
 
 ## Sources
@@ -129,6 +131,7 @@ What should *not* change: the 22 mm f/9.5 two-element lens, 1 m to infinity, AAA
 - Canon Camera Museum, Canon Demi: https://global.canon/en/c-museum/product/film44.html
 - Wikipedia, Olympus Pen F: https://en.wikipedia.org/wiki/Olympus_Pen_F
 - Energizer EN92 (AAA) datasheet: https://assets.rs-online.com/v1698850122/Datasheets/986ebeff6fd09018d9db3bc53ec9ec3a.pdf
+- Release and lever as separate controls on the K1000, OM-1 and FM2; coaxial examples (added Nov 30): `research/cameras/ergonomics-audit.md` section 4.2 and its sources
 
 ## 7. Lever rest and swing (added Nov 19, 2026, follow-up on branch `model/01-02-realism-fixes`)
 

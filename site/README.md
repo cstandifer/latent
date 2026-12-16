@@ -6,6 +6,7 @@ Plain HTML, CSS and JavaScript. No build step and no libraries of its own.
 
 - `product/model-02.html`: Model 02 product page
 - `product/model-01.html`: Model 01 product page
+- `product/model-03.html` and `product/model-04.html`: 03 and 04 product pages (pre-rendered scroll sequences, not the live 3D story; see below)
 - `checkout.html`: checkout (express pay at the top, then the Contact, Ship to, Delivery and Payment drawers)
 - `order-confirmed.html`: order confirmation
 - `track-order.html`: track your order (footer: Order lookup)
@@ -60,3 +61,14 @@ Everything on `shop.html`, `shop-item.html`, `journal.html` and `journal-entry.h
 - **Stand-in journal entries:** the seven titles, dates and photo notes are stand-ins to replace. Text in [square brackets] is still to write.
 - The small Add to cart button by the product name adds the camera alone. Add-ons go in from the buy area at the end.
 - The cart keeps quantities (up to 9 of a line) and survives moving between pages.
+
+## Model 04
+
+Model 04 does not use `js/product.js`. Its files are `product/model-04.html`, `css/model-04.css` and `js/model-04.js`, on top of `tokens.css` and `product.css`.
+
+- The camera on the page is a list of pre-rendered frames (`img/model-04/d.json` for landscape windows, `m.json` for portrait), drawn on a canvas. The finder, film and print are ordinary page elements.
+- The sequence has five stops. The stage sticks to the top of the screen inside a container five screens tall. Stop `i` rests at the container's top plus `i` screens. Scrolling more than 6px away from a rest plays the next or previous stop and holds the page still until it ends. After the last stop the page scrolls on into the buy section.
+- Timings and frame order are in `ENTER` and `SEQ` in `model-04.js`.
+- Explore in 3D adds the live master file in a frame only when it is opened, and removes it on close. "Pull apart" calls the master's `cam04.set({ explode })`.
+- Reduced motion, or frames that fail to load: nothing is held, and the stops appear as stills (`.stills`).
+- The cart, tech specs sheet and header menu code is a copy of the same parts of `product.js`. A change to one should be made in both.
