@@ -22,8 +22,8 @@
      The scene's height is the sum of the scroll column plus one screen. The 700 in home.css is the same number for the
      moment before this file runs: keep them equal. */
   const STOPS = [
-    { frame: 0,   caption: 0, play: 0,   scroll: 100 },               // Develop a taste for it.   The real camera
-    { frame: 36,  caption: 1, play: 1.4, scroll: 100 },               // Simple on purpose.        The first full blueprint drawing
+    { frame: 0,   caption: 0, play: 0,   scroll: 100 },               // Develop a taste for it.   The real camera, on the left, its lens towards the caption
+    { frame: 36,  caption: 1, play: 1.8, scroll: 100 },               // Simple on purpose.        The camera crosses to the right as it becomes the first full blueprint drawing
     { frame: 58,  caption: 2, play: 0.9, scroll: 100 },               // Thoughtfully designed.    Back open, top lifted
     { frame: 95,  caption: 3, play: 1.4, scroll: 100 },               // Focus on the details.     The lens comes out, the view moves in on it
     { frame: 131, caption: 3, play: 2.4, scroll: 100 },               // (same caption stays)      The focus ring turns. Slow on purpose
@@ -44,7 +44,7 @@
   const FADE_OUT = 250, FADE_IN = 400;   // caption fades, milliseconds
   const TRIM = 1.06;        // worked out in steps, the slowing-down lands about 6% early. This brings each transition back to its tabled time
   /* The two sets of pictures. shift = where the picture sits, from the boards: [frame, x, y] in storyboard pixels, eased between rows.
-     Wide: the picture starts 24 higher (Main, D2) and settles at 0 as the parts spread (D3 on).
+     Wide: in the hero the picture sits mirrored, on the left (camera left, caption right): --mirror, set below, takes it across on the way to the next stop. It starts 24 higher (Main, D2) and settles at 0 as the parts spread (D3 on).
      Tall: M1 (24, 0), M2 (24, 64), M3 (0, 16). No board for the last picture: it is raised 24 so the camera stays clear of the caption. */
   const SETS = {
     wide: { dir: 'img/home/frames/desktop/', w: 1440, h: 960,  shift: [[0, 0, -24], [36, 0, -24], [54, 0, 0]] },
@@ -416,6 +416,7 @@
       canvas.dataset.playing = moving() ? '1' : '';
       const f = viewFrame(), s = shiftAt(f);
       media.style.setProperty('--dx', s[1].toFixed(2));
+      media.style.setProperty('--mirror', (1 - smooth(0, STOPS[1].frame, f)).toFixed(4));   // 1 at the hero (picture on the left), 0 from the second stop on
       media.style.setProperty('--dy', s[2].toFixed(2));
       media.style.setProperty('--reach', reachAt(f).toFixed(0));
       media.style.setProperty('--fit', (1 + (fit - 1) * smooth(STOPS[LAST - 1].frame, STOPS[LAST].frame, f)).toFixed(4));
@@ -476,7 +477,7 @@
       if (set) release(set);
       drawn = -1; canvas.dataset.frame = ''; unpackKey = ''; sparse = null; dis = null;
       media.classList.remove('is-live');
-      for (const name of ['--dx', '--dy', '--reach', '--zoom', '--fit']) media.style.removeProperty(name);
+      for (const name of ['--dx', '--dy', '--mirror', '--reach', '--zoom', '--fit']) media.style.removeProperty(name);
       caps.forEach((cap, n) => { shownOpacity[n] = ''; cap.style.opacity = ''; cap.classList.remove('is-on'); });
     }
     /* Remember how far through the scene the page is, so that when the layout changes (stacked or scroll-driven, wide or tall)
