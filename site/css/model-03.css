@@ -149,7 +149,7 @@ html.stills-on .stills { display: block; }
 svg.blades { position: absolute; inset: -6%; width: 112%; height: 112%; display: none; filter: blur(.3vmin); }
 
 /* ---------- The lines of copy sit in the bottom corners: on the landing, on the open camera, and when the print lands beside the camera ---------- */
-.line { position: absolute; margin: 0; bottom: var(--space-96); font-size: clamp(28px, 3.4vw, 56px); line-height: 1.05; font-weight: 500; letter-spacing: -.01em; color: var(--ink); pointer-events: none; }
+p.line { position: absolute; margin: 0; bottom: var(--space-96); font-size: clamp(28px, 3.4vw, 56px); line-height: 1.05; font-weight: 500; letter-spacing: -.01em; color: var(--ink); pointer-events: none; }
 .line-start { right: var(--margin); text-align: right; }
 .line-end { bottom: auto; text-align: right; }   /* placed under the print by the page script */
 .line-mid, .line-end { opacity: 0; }
@@ -175,3 +175,6 @@ p.line { display: block; padding: 0; border: 0; }
   .caption .explore-open { position: absolute; left: 50%; right: auto; bottom: 0; margin: 0; transform: translateX(-50%); }
   :is(.landing-03, .landing-04) .line-start { display: none; }
 }
+
+/* The shared cart draws each row as a grid (css/cart.css). */
+.cart-lines li.line { display: grid; justify-content: normal; }

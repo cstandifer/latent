@@ -856,7 +856,7 @@ function createStage(root, cfg, carry = null) {
   }
 
   function zoomLimits() {
-    controls.minDistance = fitNow(camera.aspect) * 0.45;
+    controls.minDistance = X.scale === 1 ? fitNow(camera.aspect) * 0.45 : fitDistance(camera.aspect) * 0.22;
     controls.maxDistance = fitNow(camera.aspect) * 1.7;
   }
   function resize() {

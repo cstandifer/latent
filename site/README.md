@@ -4,9 +4,10 @@ Plain HTML, CSS and JavaScript. No build step and no libraries of its own.
 
 ## Pages
 
-- `product/model-02.html`: Model 02 product page
-- `product/model-01.html`: Model 01 product page
-- `product/model-03.html` and `product/model-04.html`: 03 and 04 product pages (pre-rendered scroll sequences, not the live 3D story; see below)
+- `index.html`: home (pre-rendered scroll frames in `img/home/frames/`, code in `css/home.css` and `js/home.js`)
+- `product/model-01.html`, `product/model-02.html`: 01 and 02 product pages (live 3D story, `js/product.js`)
+- `product/model-03.html`, `product/model-04.html`: 03 and 04 product pages (pre-rendered scroll sequences; see below)
+- `compare.html`: all four cameras side by side (footer: Compare cameras)
 - `checkout.html`: checkout (express pay at the top, then the Contact, Ship to, Delivery and Payment drawers)
 - `order-confirmed.html`: order confirmation
 - `track-order.html`: track your order (footer: Order lookup)
@@ -17,14 +18,14 @@ Plain HTML, CSS and JavaScript. No build step and no libraries of its own.
 
 ## How to open it
 
-The pages load the live 3D camera from `Assets/09 Source code/Latent cameras (master).html`, so they must be served over http from the **repo root**. Opening the file directly (file://) shows a message instead of the camera.
+The 03 and 04 pages load the live 3D camera from `Assets/09 Source code/Latent cameras (master).html`. 01 and 02 load `camera-01-02.html`, a copy of the master as it was before 03 and 04 were added, because that is the version their scroll stories were built and reviewed on. Pages must they must be served over http from the **repo root**. Opening the file directly (file://) shows a message instead of the camera.
 
 ```
 cd latent
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/site/product/model-02.html
+Then open http://localhost:8000/site/
 
 The 3D model loads Three.js from a CDN and the pages load Hanken Grotesk from Google Fonts, so both need an internet connection.
 
@@ -62,13 +63,14 @@ Everything on `shop.html`, `shop-item.html`, `journal.html` and `journal-entry.h
 - The small Add to cart button by the product name adds the camera alone. Add-ons go in from the buy area at the end.
 - The cart keeps quantities (up to 9 of a line) and survives moving between pages.
 
-## Model 04
+## 03 and 04
 
-Model 04 does not use `js/product.js`. Its files are `product/model-04.html`, `css/model-04.css` and `js/model-04.js`, on top of `tokens.css` and `product.css`.
+03 and 04 do not use `js/product.js`. Their files are `product/model-0N.html`, `css/model-0N.css` and `js/model-0N.js`, on top of `tokens.css`, `product-0304.css` (the `product.css` they were built on), `cart.css` and `buy-drawer.css`. They use the shared cart (`js/cart.js`).
 
-- The camera on the page is a list of pre-rendered frames (`img/model-04/d.json` for landscape windows, `m.json` for portrait), drawn on a canvas. The finder, film and print are ordinary page elements.
-- The sequence has five stops. The stage sticks to the top of the screen inside a container five screens tall. Stop `i` rests at the container's top plus `i` screens. Scrolling more than 6px away from a rest plays the next or previous stop and holds the page still until it ends. After the last stop the page scrolls on into the buy section.
-- Timings and frame order are in `ENTER` and `SEQ` in `model-04.js`.
-- Explore in 3D adds the live master file in a frame only when it is opened, and removes it on close. "Pull apart" calls the master's `cam04.set({ explode })`.
-- Reduced motion, or frames that fail to load: nothing is held, and the stops appear as stills (`.stills`).
-- The cart, tech specs sheet and header menu code is a copy of the same parts of `product.js`. A change to one should be made in both.
+**04's frames are not in git.** `img/model-04/d.json` (16 MB, landscape) and `m.json` (10 MB, portrait) live only in the published prototype. Without them the page falls back to its stills.
+
+- The camera is drawn on a canvas from pre-rendered frames (03: `img/model-03/turn/`; 04: `img/model-04/d.json` and `m.json`). The finder, film and print are ordinary page elements.
+- Scroll moves the story directly, smoothed, with a speed cap so a hard scroll can't race through it (`RATE`, `PATH_RATE` in `model-0N.js`). At the end the camera glides into the buy section.
+- Explore in 3D adds the live master file in a frame only when it is opened, and removes it on close. "Pull apart" calls the master's `cam0N.set({ explode })`.
+- Reduced motion, or frames that fail to load: the stops appear as stills (`.stills`).
+- The tech specs sheet and header menu code is a copy of the same parts of `product.js`. A change to one should be made in both.

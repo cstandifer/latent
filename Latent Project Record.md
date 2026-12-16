@@ -876,3 +876,13 @@ Numbered 26 when the branches were merged on Dec 15, because 20 was already the 
    **Outcome:** plan doc "Models 03 and 04: exploded view plan" (https://claude.ai/artifact/Tij2rSDCKLE9sgz22ZvVvz). Build schedule Nov 30 to Dec 7, with still gates Dec 1, 3, 6 and 7. Built on the product-page branch, because it changes the master.
    **AI use:** film-camera-expert, hardware-engineer, 3d-designer and brand-ux-designer each reviewed the specs (read-only). Claude wrote the plan.
 
+
+---
+
+## 27. Repo made public, with a README (Dec 15)
+
+1. **Request:** "can we make the github public and write a readme", then "Yup update this all", "Screenshots would be good in the Readme" and "Make sure the prototype has a link in the git".
+   **Checked first:** full history of all 15 branches scanned for keys, tokens and .env files (none). Images are our own renders, boards and screenshots, AI tests, and Unsplash photos (Caitlin confirmed all were free downloads, not Unsplash+). The only personal detail in history is the SVA commit email.
+   **Choice:** before going public, bring `main` up to the reviewed prototype: merge the open branches (01/02 updates, Film and gear, Depth of Field, compare, checkout, 03/04 3D and product pages), add the home page (until now only a backup outside git), and apply the prototype's changes to the repo sources (shared cart and add-on prices on 03/04, 03/04 in the 01/02 camera menus, no "Model" on screen, closer zoom when pulled apart). 01 and 02 keep the master they were built on, as `site/camera-01-02.html`, as in the prototype. Section 20 was used twice across branches; the exploded-view plan became section 26.
+   **Outcome:** README with screenshots (`docs/screenshots/`), credits and the prototype link, which is also the repo's website link. Not included: 04's 26 MB frame packs, which exist only in the prototype, so the repo's 04 page shows its stills. No open-source license (all rights reserved).
+   **AI use:** Claude ran the scans, merged the branches, ported the prototype's changes, took the screenshots in a headless browser and wrote the README.

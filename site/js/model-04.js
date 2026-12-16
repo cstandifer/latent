@@ -44,22 +44,19 @@
 
   function openSheet(d) { if (d && !d.open) d.showModal(); }
   function addToCart(withAddons) {
-    const lines = [[`Model ${model}`, `$${price}`]];   // one colour, so no colour name on the line
-    if (withAddons) for (const name of chosenAddons()) lines.push([name, '[price]']);
-    const ul = $('.cart-lines', cart);
-    ul.textContent = '';
-    for (const [what, cost] of lines) {
-      const li = document.createElement('li');
-      const a = document.createElement('span'); a.textContent = what;
-      const b = document.createElement('span'); b.textContent = cost;
-      li.append(a, b); ul.appendChild(li);
+    // The shared cart (js/cart.js), the same one as every other page and the checkout.
+    const Cart = window.LatentCart;
+    Cart.add({ sku: `model-${model}`, name: (model + ' ' + ({ '01': 'Half-frame', '02': 'Zone-focus compact', '03': 'Rangefinder', '04': 'Manual SLR' }[model] || '')).trim(), meta: '', img: `img/model-${model}.png` });
+    if (withAddons) for (const input of $$('.addons input[type="checkbox"]:checked')) {
+      const li = input.closest('li');
+      const strap = $('.swatches button[aria-pressed="true"]', li);
+      Cart.add({ sku: input.dataset.sku, name: $('.what strong', li).textContent, meta: strap ? strap.dataset.name : '' });
     }
-    $('.cart-total [data-total]', cart).textContent = `$${price}` + (lines.length > 1 ? ' + add-ons' : '');
-    $('.cart [data-empty]').hidden = true;
-    $('.cart [data-full]').hidden = false;
-    for (const c of $$('[data-cart-count]')) c.textContent = '1';
+    Cart.set('shop', `product/model-${model}.html`);
     openSheet(cart);
   }
+  window.LatentCart.mountDrawer(cart, '../');
+  window.LatentCart.mountCounts();
   // The small button by the product name adds the camera alone. Add-ons only go in from the buy area, where they are visible.
   for (const b of $$('[data-act="add"]')) b.addEventListener('click', () => addToCart(Boolean(b.closest('.buy-panel'))));
   for (const b of $$('[data-open="cart"]')) b.addEventListener('click', (e) => { e.preventDefault(); openSheet(cart); });
